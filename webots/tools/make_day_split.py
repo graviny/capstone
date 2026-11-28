@@ -46,6 +46,9 @@ def main():
     ap.add_argument("--slip-p", type=float, default=SLIP_P)
     ap.add_argument("--out", type=Path, help="output folder (default logs/<split name>); e.g. a second folder "
                                               "with --slip-p 0 for the ablation")
+    ap.add_argument("--parts", nargs="+", choices=("train", "validation", "test"),
+                    default=["train", "validation", "test"],
+                    help="generate only these date partitions")
     a = ap.parse_args()
     split = json.loads(a.split.read_text(encoding="utf-8"))
     validation = split.get("validation", [])
@@ -56,9 +59,11 @@ def main():
                     ",".join(split["train"] + validation + split["test"])],
                    cwd=ROOT, check=True)
     pairs = [(d, s) for d in split["train"] for s in a.train_seeds]
-    plan = [("train", d, s, [a.levels[i % len(a.levels)]]) for i, (d, s) in enumerate(pairs)]
-    plan += [("validation", d, s, a.levels) for d in validation for s in a.validation_seeds]
-    plan += [("test", d, s, a.levels) for d in split["test"] for s in a.test_seeds]
+    plan = [("train", d, s, [a.levels[i % len(a.levels)]]) for i, (d, s) in enumerate(pairs)] if "train" in a.parts else []
+    if "validation" in a.parts:
+        plan += [("validation", d, s, a.levels) for d in validation for s in a.validation_seeds]
+    if "test" in a.parts:
+        plan += [("test", d, s, a.levels) for d in split["test"] for s in a.test_seeds]
     if not 0 <= a.slip_p <= 1:
         raise SystemExit("--slip-p must be in [0, 1]")
     out = a.out or ROOT / "logs" / split["name"]
@@ -67,7 +72,8 @@ def main():
     try:
         for part, day, seed, levels in plan:
             (out / part).mkdir(parents=True, exist_ok=True)
-            subprocess.run([sys.executable, "tools/gen_world.py", "--plain", "--date", day, "--seed", str(seed)],
+            subprocess.run([sys.executable, "tools/gen_world.py", "--config", str(a.split.resolve()),
+                            "--plain", "--date", day, "--seed", str(seed)],
                            cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
             base = json.loads((ROOT / "scenario.json").read_text(encoding="utf-8"))
             for lv in levels:
@@ -78,7 +84,7 @@ def main():
             os.chmod(ROOT / f, 0o666)
             (ROOT / f).write_bytes(tracked[f][0])
             os.chmod(ROOT / f, tracked[f][1])
-    for part in ("train", "validation", "test"):
+    for part in a.parts:
         print(f"{part}: {len(list((out / part).glob('*.json')))} scenarios in {out / part}")
 
 

@@ -7,20 +7,30 @@ class FlowMetrics:
         self.events = []
 
     def observe(self, event):
-        if event['type'] in ('ORDER_RELEASED', 'OUTBOUND_DEPARTED'):
+        if event['type'] in ('ORDER_RELEASED', 'OUTBOUND_DEPARTED') or (
+                event['type'] == 'TASK_COMPLETED' and event.get('task_type') == 'PICK'):
             self.events.append(event.copy())
 
     def summary(self, horizon):
         outstanding, area, last = 0, 0., 0.
-        released, shipped = 0, 0
+        work_outstanding, work_area = 0, 0.
+        released, shipped, processed, mis_processed = 0, 0, 0, 0
         for ev in sorted(self.events, key=lambda e: (e['t'], e.get('event_id', ''))):
             t = min(horizon, ev['t'])
             area += outstanding * max(0, t - last)
+            work_area += work_outstanding * max(0, t - last)
             last = t
             if ev['type'] == 'ORDER_RELEASED':
                 qty = sum(line['qty'] for line in ev['lines'])
                 released += qty
                 outstanding += qty
+                work_outstanding += qty
+            elif ev['type'] == 'TASK_COMPLETED':
+                if ev.get('expected_item_id') == ev.get('item_id'):
+                    processed += 1
+                    work_outstanding -= 1
+                else:
+                    mis_processed += 1
             else:
                 # Shipment count here is physical tagged shipments, not a replacement
                 # for simulator mis_shipped correctness checks.
@@ -29,9 +39,15 @@ class FlowMetrics:
                 outstanding -= qty
             if outstanding < 0:
                 raise ValueError('shipments exceed released demand')
+            if work_outstanding < 0:
+                raise ValueError('processed units exceed released demand')
         area += outstanding * max(0, horizon - last)
+        work_area += work_outstanding * max(0, horizon - last)
         return {'unit_backlog_auc_s': area, 'unit_backlog_mean': area / horizon if horizon else 0.,
-                'unit_backlog_at_end': outstanding, 'tagged_shipped': shipped, 'released': released}
+                'unit_backlog_at_end': outstanding, 'tagged_shipped': shipped, 'released': released,
+                'units_processed': processed, 'mis_processed': mis_processed,
+                'unit_processing_backlog_auc_s': work_area,
+                'unit_processing_backlog_at_end': work_outstanding}
 
 
 def order_metrics(orders, horizon):

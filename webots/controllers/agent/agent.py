@@ -257,7 +257,7 @@ def main():
                 elif msg["op"] == "place":
                     if msg["ok"]:
                         event("TASK_COMPLETED", task_id=task["task_id"], task_type=task["task_type"],
-                              item_id=holding, slot=task["destination"])
+                              item_id=holding, expected_item_id=task["item_id"], slot=task["destination"])
                         holding = None
                         finish()
                     else:

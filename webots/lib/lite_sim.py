@@ -117,8 +117,7 @@ class LiteSim:
         self.zone_x = {z: self.slots[z]["pos"][0] for z in self.zones}
         self.belt = []
         self.lanes = self.out_cfg["lanes"]
-        self.lane_state = {r: {"present": True, "loading_until": None, "back_at": None,
-                               "next_cutoff": self.out_cfg["cutoff_period_s"]} for r in self.lanes}
+        self.lane_state = {r: {"present": True, "loading_until": None, "back_at": None} for r in self.lanes}
         self.quality = RecordQuality()
         self.n = {"events": 0, "released": 0, "shipped": 0, "mis_shipped": 0, "missed_cutoffs": 0,
                   "shipments": 0, "staged_in": 0}
@@ -300,7 +299,7 @@ class LiteSim:
                 self.lane_tag[lpn] = {"order": task.get("order"), "item": task["item_id"],
                                       "region": self.slots[sid]["lane"]}
             self.emit({"type": "TASK_COMPLETED", "robot_id": rid, "task_id": tid, "task_type": task["task_type"],
-                       "item_id": self.sku_of[lpn], "slot": sid}, t)
+                       "item_id": self.sku_of[lpn], "expected_item_id": task["item_id"], "slot": sid}, t)
             r["holding"] = None
             self.finish(r, t)
 
@@ -360,13 +359,7 @@ class LiteSim:
         oc = self.out_cfg
         for region, ls in self.lane_state.items():
             staged = [s for s in self.lanes[region]["slots"] if self.occupant[s]]
-            cutoff_now = False
-            if t >= ls["next_cutoff"]:
-                if staged and not ls["present"]:
-                    self.n["missed_cutoffs"] += 1
-                cutoff_now = bool(staged) and ls["present"]
-                ls["next_cutoff"] += oc["cutoff_period_s"]
-            if ls["present"] and ls["loading_until"] is None and (len(staged) >= oc["dispatch_cartons"] or cutoff_now):
+            if ls["present"] and ls["loading_until"] is None and len(staged) >= oc["dispatch_cartons"]:
                 ls["loading_until"] = t + oc["load_s"]
             if ls["loading_until"] is not None and t >= ls["loading_until"]:
                 cartons = []
@@ -454,8 +447,8 @@ class LiteSim:
         released = [o for o in self.orders.values() if o["released_t"] <= t]
         lead_all = sorted((o["done_t"] if o["done_t"] is not None else t) - o["released_t"] for o in released)
         period = self.out_cfg["cutoff_period_s"]
-        tard = [max(0.0, (o["done_t"] if o["done_t"] is not None else t)
-                    - (o["released_t"] // period + 1) * period) for o in released]
+        tard = ([max(0.0, (o["done_t"] if o["done_t"] is not None else t)
+                     - (o["released_t"] // period + 1) * period) for o in released] if period else [])
         units = self.unit_leads + [t - r for rs in self.unit_wait.values() for r in rs]
         return {
             "duration_s": round(t, 1), "wes": self.wes.name, "simulator": "lite",

@@ -1,6 +1,6 @@
 # 물류센터 멀티로봇 WES 시뮬레이터
 
-> **현재 논문 실험(v3):** 네 명의 실행 규칙은 [CEM 실험 운영 규약](webots/docs/cem_v3_experiment_rulebook.md)과 [동결된 날짜 분할](webots/experiments/split_v3.json)을 따른다. 아래의 상위 60개 SKU·90초 웨이브·S1/S2/S3 설명은 이전 실험 기록이다.
+> **현재 논문 실험(v4):** 1시간 처리량 실험은 [CEM 실험 운영 규약](webots/docs/cem_v4_experiment_rulebook.md)과 [동결된 날짜 분할](webots/experiments/split_v4.json)을 따른다. 기존 100유닛 v3와 아래의 상위 60개 SKU·90초 웨이브·S1/S2/S3 설명은 이전 실험 기록이다.
 
 캡스톤 디자인 팀 **404 Context Not Found**의 프로젝트입니다.
 

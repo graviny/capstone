@@ -17,8 +17,8 @@ east-most free buffer zone ahead of it (zones sit on a staging table beside the
 belt, so a staged carton does not block the belt). With no free zone ahead it
 waits at the belt end and holds up the cartons behind it. The scanner reads every label.
 
-Outbound: each region's truck leaves when its lane holds dispatch_cartons or at
-every cutoff with whatever is staged, and is back after turnaround_s.
+Outbound: each region's truck leaves when its lane holds dispatch_cartons,
+and is back after turnaround_s.
 
 Record errors: only the ones the scenario starts with (initial_record_errors, applied by the
 WMS; tools/add_record_errors.py). Nothing changes the stock unrecorded during an episode.
@@ -215,7 +215,7 @@ def main():
     for region, lane in lanes.items():
         node = sup.getFromDef(f"TRUCK_{region}")
         lane_state[region] = {"node": node, "pos": node.getField("translation").getSFVec3f(), "present": True,
-                              "loading_until": None, "back_at": None, "next_cutoff": out_cfg["cutoff_period_s"]}
+                              "loading_until": None, "back_at": None}
     missed_cutoffs = 0
     shipments = 0
 
@@ -335,15 +335,7 @@ def main():
         # Outbound docks.
         for region, ls in lane_state.items():
             staged = [s for s in lanes[region]["slots"] if occupant[s]]
-            if t >= ls["next_cutoff"]:
-                if staged and not ls["present"]:
-                    missed_cutoffs += 1
-                cutoff_now = bool(staged) and ls["present"]
-                ls["next_cutoff"] += out_cfg["cutoff_period_s"]
-            else:
-                cutoff_now = False
-            if ls["present"] and ls["loading_until"] is None and (
-                    len(staged) >= out_cfg["dispatch_cartons"] or cutoff_now):
+            if ls["present"] and ls["loading_until"] is None and len(staged) >= out_cfg["dispatch_cartons"]:
                 ls["loading_until"] = t + out_cfg["load_s"]
             if ls["loading_until"] is not None and t >= ls["loading_until"]:
                 cartons = []

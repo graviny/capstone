@@ -142,6 +142,12 @@ def build_orders(args, skus):
             if chosen_units + order_units[order] <= target_units:
                 selected_orders.add(order)
                 chosen_units += order_units[order]
+    regions = data["regions"]
+    region_map = {r: r for r in regions}
+    if getattr(args, "rotate_regions_by_day", False):
+        permuted = list(regions)
+        random.Random(f"{args.date}:{args.seed}:regions").shuffle(permuted)
+        region_map = dict(zip(regions, permuted))
     waves, capped = [], 0
     for w in data["waves"]:
         lines = []
@@ -152,7 +158,7 @@ def build_orders(args, skus):
                 continue
             q = ln["qty"] if args.max_line_qty == 0 else min(ln["qty"], args.max_line_qty)
             capped += ln["qty"] - q
-            lines.append({**ln, "qty": q})
+            lines.append({**ln, "qty": q, "region": region_map[ln["region"]]})
         if lines:
             waves.append({"wave": w["wave"], "release_s": w["release_s"], "lines": lines})
     if not waves:
@@ -172,10 +178,12 @@ def build_orders(args, skus):
             "order_timing_version": "compressed-source-v2" if args.wave_interval == 0 else "min-gap-legacy-v1",
             "time_scale": round(scale, 2), "wave_interval_s": args.wave_interval, "order_sample": args.order_sample,
             "target_units": target_units,
-            "order_selection": "whole-order-hash-cap-v1" if target_units else "hash-fraction-v1",
+            "order_selection": ("whole-order-hash-cap-v1" if target_units else
+                                "all-orders-v1" if args.order_sample == 1.0 else "hash-fraction-v1"),
             "max_line_qty": args.max_line_qty, "units_capped": capped,
+            "region_map": region_map,
             "units": sum(ln["qty"] for w in waves for ln in w["lines"]), "waves": len(waves)}
-    return waves, data["regions"], meta
+    return waves, regions, meta
 
 
 def plan_stock(args, skus, waves, rack_slots, rng):
@@ -216,6 +224,8 @@ def plan_stock(args, skus, waves, rack_slots, rng):
                 if v["front_dist"] is not None}
         order = sorted(order, key=lambda s: real.get(s, float("inf")))   # stable: ABC order breaks ties
     near_out = sorted(usable, key=lambda s: (-s["pos"][0], abs(s["pos"][1])))
+    if args.stock_layout == "day_random":
+        random.Random(f"{args.date}:{args.seed}:stock").shuffle(near_out)
     stock, k = [], 0
     for s in order:
         for _ in range(init[s]):
@@ -312,7 +322,7 @@ def main():
     ap.add_argument("--seed", type=int, default=42,
                     help="scenario seed (initial stock, regions, inbound); 0 before 2026-11-16")
     ap.add_argument("--order-sample", type=float, default=1.0, help="share of orders kept (whole orders)")
-    ap.add_argument("--target-units", type=int, default=100,
+    ap.add_argument("--target-units", type=int, default=0,
                     help="whole-order sample, at most this many units after line cap (0: use order-sample)")
     ap.add_argument("--max-line-qty", type=int, default=0, help="cap units per order line (0: no cap)")
     ap.add_argument("--time-scale", type=float, default=0.0, help="real s per sim s (0: fit releases)")
@@ -333,11 +343,13 @@ def main():
                     help="base: 24 x 14 m, 160 rack slots; large: 34 x 20 m, 480 rack slots")
     ap.add_argument("--patrol-sweep", action="store_true",
                     help="idle patrols sweep the rack faces (periodic cycle count)")
-    ap.add_argument("--stock-layout", choices=["abc", "dataset"], default="abc",
+    ap.add_argument("--stock-layout", choices=["abc", "dataset", "day_random"], default="abc",
                     help="initial stock: abc = class A nearest the outbound side; dataset = in the order of "
                          "the SKUs' real storage locations (data/locations_<date>.json)")
     ap.add_argument("--inbound-scale", type=float, default=1.0,
                     help="inbound cartons per SKU x this (1: the day's uncovered demand + safety stock)")
+    ap.add_argument("--rotate-regions-by-day", action="store_true",
+                    help="permute synthetic outbound regions by date and seed")
     ap.add_argument("--run-name", default="",
                     help="added to the log folder name (logs/<date>_<WES>_seed<n>_<iri>_<run-name>_<mode>)")
     ap.add_argument("--config", type=Path,
@@ -610,10 +622,10 @@ def main():
             **order_meta,
             "regions": regions,
             "lanes": lanes,
-            # A region truck leaves when its lane holds dispatch_cartons, or at each cutoff with
-            # whatever is staged; it is back after turnaround_s.
-            "dispatch_cartons": 6,
-            "cutoff_period_s": 900.0,
+            # Full-lane departures only. A partial lane at the horizon counts as processed
+            # work, but not as shipped cartons.
+            "dispatch_cartons": len(next(iter(lanes.values()))["slots"]),
+            "cutoff_period_s": 0.0,
             "load_s": 15.0,
             "turnaround_s": 180.0,
             "waves": waves,
