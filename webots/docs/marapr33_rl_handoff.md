@@ -1,6 +1,6 @@
 # 3·4월 33일 강화학습 파일럿: 진행 기록과 인계
 
-마지막 갱신: 2026-11-29 13:17 KST. 이 문서는 세션이 중단돼도 같은 실험을 이어가기 위한 작업 기록이다. **아직 논문에 넣을 최종 성능 결과는 없다.**
+마지막 갱신: 2026-11-29 13:19 KST. 이 문서는 세션이 중단돼도 같은 실험을 이어가기 위한 작업 기록이다. **아직 논문에 넣을 최종 성능 결과는 없다.**
 
 ## 요청과 작업 위치
 
@@ -27,6 +27,7 @@
 6. 중간 부하 03-09/03-10/04-06 학습 3일 × 오류 2조건에서 ES와 기존 CEM을 같은 `iters=3, pop=6, batch=3, robots=8, rng=0`으로 **완료**했다. 각각 `models/marapr33_es_small_r0.json`, `models/marapr33_cem_small_r0.json`; 로그는 `logs/marapr33_{es,cem}_small_r0.txt`. 마지막 반복의 같은 배치 후보 비용 최선은 ES -331.3, CEM -331 (처리 유닛이 많을수록 음수). 각 모델의 최종 가중치를 이 숫자로 직접 평가한 것은 아니며, 배치 3과 학습 날짜 3개의 과적합 가능성이 크다. Webots 결과가 아니다.
 7. Webots 무오류 검증 04-21 팀 WES 점검은 물리 실행이 시작되고 시뮬레이션 약 230초까지 진행함을 확인했다 (`logs/marapr33_webots_smoke.txt`). 처음 지정한 600초 벽시계 타임아웃으로는 3600초 시뮬레이션을 끝내지 못할 것으로 판단해 **의도적으로 중단했다**. `summary.json`이 없으므로 이 부분 실행은 성능 결과가 아니다. 완주용 `tools/run_marapr33_webots.py`를 추가했다. 13:13 KST부터 오류 조건 팀 WES의 **검증 3일만** 독립 프로세스 그룹으로 실행 중이다. 진단 명령: `pgrep -af run_marapr33_webots.py`, `tail -20 logs/marapr33_webots_driver_verify_errors.txt`, `cat logs/marapr33_webots_ledger.json`. 처음 `validation test`로 시작했다가 시험을 모델 동결 전에 열지 않도록 수십 초 만에 중단·`--parts validation`으로 재시작했다. 이때 생성된 미완료 로그는 `.partial-*`로 보존했다. 시험은 아직 실행하지 않았다.
 8. 13:16 KST부터 전체 **학습 날짜 27개 × 오류 조건 2개 = 54개 시나리오를 후보마다 모두 평가하는** 본 학습을 ES와 기존 CEM에 각각 `iters=2, pop=4, batch=0, robots=8, workers=8, rng=0`으로 시작했다. 두 방법 모두 동일한 54개 시나리오와 각 반복의 4개 후보 정책, 총 432 후보 에피소드를 사용한다. 기존 CEM은 코드상 별도의 팀 WES 참조 평가 108회가 추가된다. 로그: `logs/marapr33_es_full_r0.txt`, `logs/marapr33_cem_full_r0.txt`. 모델: `models/marapr33_es_full_r0.json`, `models/marapr33_cem_full_r0.json`. 학습은 세션과 독립된 프로세스 그룹으로 시작했으므로 세션이 중단되어도 프로세스가 살아 있는지 `pgrep -af 'train_assign'`로 확인한다. 모든 반복 완료와 모델 `history` 길이 2를 확인하기 전에는 Webots에서 이 모델을 사용하지 않는다.
+9. 세션 중단에 대비해 `tools/continue_marapr33.py`를 독립 프로세스 그룹에서 실행 중이다. `logs/marapr33_orchestrator.txt`가 진행 로그다. 이 프로세스는 두 본 학습 모델의 `history`가 모두 2이고 오류 조건 검증의 팀 WES 3일이 모두 완주할 때까지 기다린다. 이후 순서대로 (a) 오류 조건 ES/CEM 검증 3일, (b) 오류 조건 WES/CEM/ES 시험 3일, 시간이 남으면 (c) 무오류 조건 ES/CEM 검증·시험 3일씩 실행한다. 누락/실패가 있으면 다음 단계로 진행하지 않는다. 월요일 10:45 KST 이후 새 실행을 시작하지 않는다. **시험 입력은 검증 완료 전에는 열지 않는다.** 완료 중간 결과는 `logs/marapr33_webots_ledger.json`과 `experiments/marapr33_webots_report.json`에 기록한다. Webots 본 실행과 orchestrator를 동시에 중복 시작하면 동일한 추적 월드/시나리오를 덮어쓰므로 수동 실행 전 `pgrep -af 'continue_marapr33|run_marapr33_webots'`를 확인한다.
 
 ## 아직 필요한 일 (우선순위)
 
@@ -46,6 +47,9 @@ git branch --show-current
 cd webots
 tail -30 logs/marapr33_es_pilot_r0.txt
 find logs/marapr33_nominal logs/marapr33_errors -name '*.json' | wc -l
+tail -30 logs/marapr33_es_full_r0.txt logs/marapr33_cem_full_r0.txt
+tail -30 logs/marapr33_webots_driver_verify_errors.txt logs/marapr33_orchestrator.txt
+pgrep -af 'train_assign|run_marapr33_webots|continue_marapr33'
 ```
 
 모델/시나리오/실행 로그는 `webots/logs/` gitignore에 의해 추적되지 않는다. 제출·공유 시에는 위 문서 및 소형 모델 파일을 커밋하고, 재현에 필요한 manifest와 결과 요약을 추적 가능한 위치에 복사하거나 로그 묶음을 별도 보관해야 한다. 아직 커밋·푸시하지 않았다.
