@@ -97,28 +97,70 @@
       }
     },
     "validation_nominal": {
-      "status": "partial",
-      "paired_dates": 0,
+      "status": "complete",
+      "paired_dates": 3,
       "expected_dates": 3,
       "rows": [
         {
           "date": "2023-04-21",
-          "policies": {},
-          "es_minus_cem": null
+          "policies": {
+            "cem": {
+              "units_processed": 380,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            },
+            "es": {
+              "units_processed": 380,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            }
+          },
+          "es_minus_cem": 0
         },
         {
           "date": "2023-04-24",
-          "policies": {},
-          "es_minus_cem": null
+          "policies": {
+            "cem": {
+              "units_processed": 440,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            },
+            "es": {
+              "units_processed": 441,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            }
+          },
+          "es_minus_cem": 1
         },
         {
           "date": "2023-04-25",
-          "policies": {},
-          "es_minus_cem": null
+          "policies": {
+            "cem": {
+              "units_processed": 329,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            },
+            "es": {
+              "units_processed": 328,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            }
+          },
+          "es_minus_cem": -1
         }
       ],
-      "mean_es_minus_cem_units_processed": null,
-      "bootstrap_95_date_cluster": null,
+      "mean_es_minus_cem_units_processed": 0,
+      "bootstrap_95_date_cluster": [
+        -1,
+        1
+      ],
       "accuracy_violations": {
         "verify": 0,
         "cem": 0,
