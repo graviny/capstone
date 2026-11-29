@@ -71,9 +71,9 @@ def main():
         for part in args.parts:
             for day in split[part]:
                 seed = 43 if part == "validation" else 54
-                subprocess.run([str(PYTHON), "tools/gen_world.py", "--config", str(SPLIT), "--date", day,
-                                "--seed", str(seed), "--plain"], cwd=ROOT, check=True,
-                               stdout=(ROOT / "logs/marapr33_webots_generate.txt").open("a"))
+                with (ROOT / "logs/marapr33_webots_generate.txt").open("a") as gen_log:
+                    subprocess.run([str(PYTHON), "tools/gen_world.py", "--config", str(SPLIT), "--date", day,
+                                    "--seed", str(seed), "--plain"], cwd=ROOT, check=True, stdout=gen_log)
                 for condition in args.conditions:
                     level = 0 if condition == "nominal" else 0.065
                     source = ROOT / f"logs/marapr33_{condition}/{part}/{day}_s{seed}_l{level:g}.json"
@@ -88,7 +88,7 @@ def main():
                             print("deadline reached; stopping before next run", flush=True)
                             return
                         output = log_folder(cfg, policy)
-                        if output.exists() and not (output / "summary.json").exists():
+                        if output.exists():
                             # Preserve partial logs for diagnosis before a retry.
                             backup = output.with_name(output.name + ".partial-" + dt.datetime.now().strftime("%Y%m%d%H%M%S"))
                             output.rename(backup)
@@ -122,6 +122,10 @@ def main():
                         result["ended_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
                         if result["status"] == "complete":
                             summary = json.loads((output / "summary.json").read_text())
+                            assert summary["duration_s"] == 3600, result
+                            assert json.loads((output / "scenario.json").read_text()) == cfg, result
+                            run_env = json.loads((output / "run_env.json").read_text())
+                            assert all(run_env.get(k) == env.get(k) for k in ("WES_MODULE", "WES_SCHEDULER", "VERIFY_POLICY", "ASSIGN_WEIGHTS")), result
                             result["metrics"] = {"units_processed": summary["research_metrics"]["units_processed"],
                                                  "mis_processed": summary["research_metrics"]["mis_processed"],
                                                  "mis_shipped": summary["mis_shipped"],

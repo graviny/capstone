@@ -1,0 +1,181 @@
+{
+  "algorithm": "antithetic_es_adam",
+  "cost": "throughput",
+  "robots": 8,
+  "features": [
+    "dist",
+    "busy",
+    "pick",
+    "putaway",
+    "verify",
+    "slack",
+    "age",
+    "truck_here",
+    "lane_fill",
+    "buffer_fill",
+    "eta"
+  ],
+  "weights": {
+    "dist": -1.1146867395930264,
+    "busy": -0.7616439240425322,
+    "pick": 2.208790386272748,
+    "putaway": 0.08843309677725271,
+    "verify": 0.001478615711889092,
+    "slack": 0.02460359618973,
+    "age": 0.04696999891524304,
+    "truck_here": 0.02503033818855839,
+    "lane_fill": -0.24159277513877248,
+    "buffer_fill": -0.12399303617921298,
+    "eta": -0.1647472113166898
+  },
+  "train": [
+    "logs/marapr33_errors/train/2023-03-09_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json",
+    "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-10_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-06_s42_l0.json"
+  ],
+  "train_sha256": {
+    "logs/marapr33_errors/train/2023-03-09_s42_l0.065.json": "7dd1f5a9b10b00b494d228f52ae5effbd5012aec79f3af09cf7d8ac70319cb38",
+    "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json": "4e845e819547ca516b06199007fc172cb58288dba4a6ecdd8f1021ba7d983f66",
+    "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json": "9262239bcceedf3a51035785a4b8beca6f858e59ea0e8a8b81d4cc500b0a934d",
+    "logs/marapr33_nominal/train/2023-03-09_s42_l0.json": "197baef0124e451556916d75013805cf669f0f3e593181e93323da270e2f03a2",
+    "logs/marapr33_nominal/train/2023-03-10_s42_l0.json": "439663b6ec39d618bee4fe3fa0f4423f55d2a0e0aa903689b993a0bf42ca6da3",
+    "logs/marapr33_nominal/train/2023-04-06_s42_l0.json": "4a878fd4322998ac16a30be44812ba9eff2101775978cc99328d6f59ef8d1b9a"
+  },
+  "parameters": {
+    "iters": 3,
+    "pop": 6,
+    "batch": 3,
+    "sigma": 0.5,
+    "lr": 0.1,
+    "workers": 6,
+    "rng": 0
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "batch": [
+        [
+          "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+          776
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+          41
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json",
+          988
+        ]
+      ],
+      "candidate_costs": [
+        -322.0,
+        -320.6666666666667,
+        -320.0,
+        -324.3333333333333,
+        -321.3333333333333,
+        -320.3333333333333
+      ],
+      "mean_cost": -321.4444444444444,
+      "best_cost": -324.3333333333333,
+      "weights": [
+        -1.0999999967884135,
+        -0.9000000002119961,
+        2.0999999991967857,
+        0.09999999961421374,
+        0.09999999873322553,
+        0.09999999886751991,
+        0.0999999991804617,
+        -0.09999999277480842,
+        -0.09999999966389757,
+        -0.09999999837760651,
+        -0.09999999968559133
+      ],
+      "elapsed_s": 303.8
+    },
+    {
+      "iteration": 2,
+      "batch": [
+        [
+          "logs/marapr33_nominal/train/2023-03-10_s42_l0.json",
+          497
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+          940
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json",
+          991
+        ]
+      ],
+      "candidate_costs": [
+        -342.3333333333333,
+        -342.0,
+        -340.6666666666667,
+        -342.0,
+        -341.3333333333333,
+        -339.3333333333333
+      ],
+      "mean_cost": -341.27777777777777,
+      "best_cost": -342.3333333333333,
+      "weights": [
+        -1.0822310478749155,
+        -0.8205134202375483,
+        2.1489226449777825,
+        0.08171699778886855,
+        0.04971817084722493,
+        0.06883832884627877,
+        0.08432340619422288,
+        -0.02871463246834835,
+        -0.17442089062054061,
+        -0.1474614501900384,
+        -0.14290742648339183
+      ],
+      "elapsed_s": 506.3
+    },
+    {
+      "iteration": 3,
+      "batch": [
+        [
+          "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+          366
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-10_s42_l0.json",
+          913
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json",
+          516
+        ]
+      ],
+      "candidate_costs": [
+        -329.0,
+        -329.6666666666667,
+        -331.3333333333333,
+        -330.6666666666667,
+        -330.3333333333333,
+        -330.0
+      ],
+      "mean_cost": -330.1666666666667,
+      "best_cost": -331.3333333333333,
+      "weights": [
+        -1.1146867395930264,
+        -0.7616439240425322,
+        2.208790386272748,
+        0.08843309677725271,
+        0.001478615711889092,
+        0.02460359618973,
+        0.04696999891524304,
+        0.02503033818855839,
+        -0.24159277513877248,
+        -0.12399303617921298,
+        -0.1647472113166898
+      ],
+      "elapsed_s": 689.3
+    }
+  ]
+}

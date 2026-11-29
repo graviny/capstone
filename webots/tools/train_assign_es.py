@@ -30,15 +30,15 @@ def main():
     ap.add_argument("--cost", choices=("throughput", "backlog_auc"), default="throughput")
     ap.add_argument("--iters", type=int, default=4)
     ap.add_argument("--pop", type=int, default=8, help="even number of perturbed policies")
-    ap.add_argument("--batch", type=int, default=4)
+    ap.add_argument("--batch", type=int, default=4, help="episodes per candidate; 0 uses every training scenario")
     ap.add_argument("--robots", type=int, default=8)
     ap.add_argument("--sigma", type=float, default=0.5)
     ap.add_argument("--lr", type=float, default=0.1)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--rng", type=int, default=0)
     args = ap.parse_args()
-    if args.pop < 2 or args.pop % 2 or min(args.iters, args.batch, args.workers) < 1:
-        ap.error("pop must be positive and even; iters, batch and workers must be positive")
+    if args.pop < 2 or args.pop % 2 or min(args.iters, args.workers) < 1 or args.batch < 0:
+        ap.error("pop must be positive and even; iters and workers positive; batch nonnegative")
     paths = sorted({p for pat in args.train for p in glob.glob(pat)})
     if not paths:
         ap.error("no training scenarios")
@@ -55,12 +55,14 @@ def main():
     started = time.time()
     with Pool(args.workers) as pool:
         for it in range(1, args.iters + 1):
-            batch = [(pick.choice(paths), pick.randrange(1000)) for _ in range(args.batch)]
+            batch = ([(p, 0) for p in paths] if args.batch == 0 else
+                     [(pick.choice(paths), pick.randrange(1000)) for _ in range(args.batch)])
             noise = rng.standard_normal((args.pop // 2, len(weights)))
             candidates = [weights + sign * args.sigma * z for z in noise for sign in (1, -1)]
             jobs = [(p, s, args.robots, list(w)) for w in candidates for p, s in batch]
             metrics = pool.map(episode, jobs)
-            costs = np.array([np.mean([COSTS[args.cost](m) for m in metrics[k * args.batch:(k + 1) * args.batch]])
+            size = len(batch)
+            costs = np.array([np.mean([COSTS[args.cost](m) for m in metrics[k * size:(k + 1) * size]])
                               for k in range(args.pop)])
             # Use a per-iteration reward scale to keep the learning rate meaningful
             # across light and heavy days, while preserving the paired direction.
