@@ -1,0 +1,165 @@
+{
+  "algorithm": "antithetic_es_adam",
+  "cost": "throughput",
+  "robots": 8,
+  "features": [
+    "dist",
+    "busy",
+    "pick",
+    "putaway",
+    "verify",
+    "slack",
+    "age",
+    "truck_here",
+    "lane_fill",
+    "buffer_fill",
+    "eta"
+  ],
+  "weights": {
+    "dist": -1.0,
+    "busy": -1.0,
+    "pick": 2.0,
+    "putaway": 0.0,
+    "verify": 0.0,
+    "slack": 0.0,
+    "age": 0.0,
+    "truck_here": 0.0,
+    "lane_fill": 0.0,
+    "buffer_fill": 0.0,
+    "eta": 0.0
+  },
+  "train": [
+    "logs/marapr33_errors/train/2023-03-01_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-28_s42_l0.065.json",
+    "logs/marapr33_nominal/train/2023-03-01_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-28_s42_l0.json"
+  ],
+  "train_sha256": {
+    "logs/marapr33_errors/train/2023-03-01_s42_l0.065.json": "e8ef74eeb3b90f86e2847078e27cefef18db6585abd88195c4babf9d779de1af",
+    "logs/marapr33_errors/train/2023-03-28_s42_l0.065.json": "13cc851b7b4df9dad745a0c639c5f39c3d309d39d5e1f0b63c79cf1a8e7285a1",
+    "logs/marapr33_nominal/train/2023-03-01_s42_l0.json": "d9c6b4d5b55659910cdcf1767bd2b92e1c64bc8e36ea39cc2fc854e642d2e9fa",
+    "logs/marapr33_nominal/train/2023-03-28_s42_l0.json": "212bf6ed9dd134551802d42b11f051738b6981834888a3c2cbf323679b6564d5"
+  },
+  "parameters": {
+    "iters": 3,
+    "pop": 6,
+    "batch": 2,
+    "sigma": 0.5,
+    "lr": 0.1,
+    "workers": 6,
+    "rng": 0
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "batch": [
+        [
+          "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+          776
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+          41
+        ]
+      ],
+      "candidate_costs": [
+        -102.0,
+        -102.0,
+        -102.0,
+        -102.0,
+        -102.0,
+        -102.0
+      ],
+      "mean_cost": -102.0,
+      "best_cost": -102.0,
+      "weights": [
+        -1.0,
+        -1.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "elapsed_s": 20.1
+    },
+    {
+      "iteration": 2,
+      "batch": [
+        [
+          "logs/marapr33_nominal/train/2023-03-01_s42_l0.json",
+          988
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+          414
+        ]
+      ],
+      "candidate_costs": [
+        -164.5,
+        -164.5,
+        -164.5,
+        -164.5,
+        -164.5,
+        -164.5
+      ],
+      "mean_cost": -164.5,
+      "best_cost": -164.5,
+      "weights": [
+        -1.0,
+        -1.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "elapsed_s": 33.7
+    },
+    {
+      "iteration": 3,
+      "batch": [
+        [
+          "logs/marapr33_nominal/train/2023-03-01_s42_l0.json",
+          991
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+          366
+        ]
+      ],
+      "candidate_costs": [
+        -164.5,
+        -164.5,
+        -164.5,
+        -164.5,
+        -164.5,
+        -164.5
+      ],
+      "mean_cost": -164.5,
+      "best_cost": -164.5,
+      "weights": [
+        -1.0,
+        -1.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "elapsed_s": 43.4
+    }
+  ]
+}
