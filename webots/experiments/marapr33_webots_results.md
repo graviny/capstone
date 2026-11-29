@@ -7,7 +7,7 @@ ES−CEM의 처리 유닛 차이가 양수면 ES가 더 많이 처리했다. 95%
 |---|---:|---:|---:|---|
 | validation_errors | 3/3 | 0.33 | [0.00, 1.00] | complete |
 | validation_nominal | 0/3 | — | — | partial |
-| test_errors | 0/3 | — | — | partial |
+| test_errors | 3/3 | 0.67 | [0.00, 2.00] | complete |
 | test_nominal | 0/3 | — | — | partial |
 
 ## 날짜별 실행
@@ -20,9 +20,9 @@ ES−CEM의 처리 유닛 차이가 양수면 ES가 더 많이 처리했다. 95%
 | validation_nominal | 2023-04-21 | — | — | — | — | 0 |
 | validation_nominal | 2023-04-24 | — | — | — | — | 0 |
 | validation_nominal | 2023-04-25 | — | — | — | — | 0 |
-| test_errors | 2023-04-26 | — | — | — | — | 0 |
-| test_errors | 2023-04-27 | — | — | — | — | 0 |
-| test_errors | 2023-04-28 | — | — | — | — | 0 |
+| test_errors | 2023-04-26 | 432 | 435 | 437 | 2 | 0 |
+| test_errors | 2023-04-27 | 287 | 287 | 287 | 0 | 0 |
+| test_errors | 2023-04-28 | 408 | 408 | 408 | 0 | 0 |
 | test_nominal | 2023-04-26 | — | — | — | — | 0 |
 | test_nominal | 2023-04-27 | — | — | — | — | 0 |
 | test_nominal | 2023-04-28 | — | — | — | — | 0 |
