@@ -257,28 +257,70 @@
       }
     },
     "test_nominal": {
-      "status": "partial",
-      "paired_dates": 0,
+      "status": "complete",
+      "paired_dates": 3,
       "expected_dates": 3,
       "rows": [
         {
           "date": "2023-04-26",
-          "policies": {},
-          "es_minus_cem": null
+          "policies": {
+            "cem": {
+              "units_processed": 440,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            },
+            "es": {
+              "units_processed": 438,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            }
+          },
+          "es_minus_cem": -2
         },
         {
           "date": "2023-04-27",
-          "policies": {},
-          "es_minus_cem": null
+          "policies": {
+            "cem": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            },
+            "es": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            }
+          },
+          "es_minus_cem": 0
         },
         {
           "date": "2023-04-28",
-          "policies": {},
-          "es_minus_cem": null
+          "policies": {
+            "cem": {
+              "units_processed": 410,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            },
+            "es": {
+              "units_processed": 410,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            }
+          },
+          "es_minus_cem": 0
         }
       ],
-      "mean_es_minus_cem_units_processed": null,
-      "bootstrap_95_date_cluster": null,
+      "mean_es_minus_cem_units_processed": -0.6666666666666666,
+      "bootstrap_95_date_cluster": [
+        -2,
+        0
+      ],
       "accuracy_violations": {
         "verify": 0,
         "cem": 0,

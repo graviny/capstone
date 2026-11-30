@@ -8,7 +8,7 @@ ES−CEM의 처리 유닛 차이가 양수면 ES가 더 많이 처리했다. 95%
 | validation_errors | 3/3 | 0.33 | [0.00, 1.00] | complete |
 | validation_nominal | 3/3 | 0.00 | [-1.00, 1.00] | complete |
 | test_errors | 3/3 | 0.67 | [0.00, 2.00] | complete |
-| test_nominal | 0/3 | — | — | partial |
+| test_nominal | 3/3 | -0.67 | [-2.00, 0.00] | complete |
 
 ## 날짜별 실행
 
@@ -23,9 +23,9 @@ ES−CEM의 처리 유닛 차이가 양수면 ES가 더 많이 처리했다. 95%
 | test_errors | 2023-04-26 | 432 | 435 | 437 | 2 | 0 |
 | test_errors | 2023-04-27 | 287 | 287 | 287 | 0 | 0 |
 | test_errors | 2023-04-28 | 408 | 408 | 408 | 0 | 0 |
-| test_nominal | 2023-04-26 | — | — | — | — | 0 |
-| test_nominal | 2023-04-27 | — | — | — | — | 0 |
-| test_nominal | 2023-04-28 | — | — | — | — | 0 |
+| test_nominal | 2023-04-26 | — | 440 | 438 | -2 | 0 |
+| test_nominal | 2023-04-27 | — | 287 | 287 | 0 | 0 |
+| test_nominal | 2023-04-28 | — | 410 | 410 | 0 | 0 |
 
 실패·타임아웃 실행: 0건. 상세는 JSON 보고서와 ledger에 있다.
 이 날짜들은 원본 신발 주문을 1시간 합성 창고에 압축한 것이며, 입고와 초기 재고는 합성이다.
