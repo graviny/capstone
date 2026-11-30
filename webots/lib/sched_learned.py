@@ -119,8 +119,6 @@ class Assign(sched_standin.Scheduler):
         if getattr(self, "w_high", None) is not None:
             self.update_load_weights(s)
         out, taken = self.reroute_waiting(s)
-        wd, wb = self.w[0], self.w[1]
-        we = self.w[FEATURES.index("eta")] if len(self.w) > FEATURES.index("eta") else 0.0
         idle = s.idle_robots()
         res = self.reserved                             # commit: task id -> busy robot that will do it next
         if self.commit:
@@ -141,9 +139,20 @@ class Assign(sched_standin.Scheduler):
         booked = set(res.values())
         busy = [(r, *fa) for r in s.robots.values() if r not in idle and r["id"] not in booked
                 for fa in [self.free_at(s, r)] if fa]
+        skip = set(res) | {o["task_id"] for o in out}
+        cands, role_of = self.score_pairs(s, taken, skip, idle, busy)
+        self.match(s, cands, role_of, idle, taken, out, res)
+        return out
+
+    def score_pairs(self, s, taken, skip, idle, busy):
+        """Every startable candidate task (not in `skip`) paired with every idle robot and every busy
+        robot (r, end, left, stops) of its role. Returns [(score, task, robot id, is_busy)] in
+        generation order and task id -> role ("transport" / "patrol")."""
+        wd, wb = self.w[0], self.w[1]
+        we = self.w[FEATURES.index("eta")] if len(self.w) > FEATURES.index("eta") else 0.0
         cands, role_of = [], {}
         for task in self.candidate_tasks(s, taken):
-            if task["task_id"] in res or any(o["task_id"] == task["task_id"] for o in out):
+            if task["task_id"] in skip:
                 continue
             ep = self.endpoints(s, task, taken)
             if ep is None:
@@ -163,7 +172,12 @@ class Assign(sched_standin.Scheduler):
             cands += [(base + wd * (left + s.dist(end, at)) / 10.0 + wb
                        + we * (self.leg_s(left, stops) + self.leg_s(s.dist(end, at))) / 60.0, task, r["id"], True)
                       for r, end, left, stops in busy if r["role"] == role]
-        cands.sort(key=lambda c: -c[0])
+        return cands, role_of
+
+    def match(self, s, cands, role_of, idle, taken, out, res):
+        """Greedy: best-scoring pairs first. Appends EXECUTE decisions to `out`, updates `taken`
+        (and `res` with commit)."""
+        cands = sorted(cands, key=lambda c: -c[0])
         used_r, used_t = set(), set()
         for _, task, rid, is_busy in cands:
             if rid in used_r or task["task_id"] in used_t:

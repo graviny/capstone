@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "lib"))
 os.environ.setdefault("VERIFY_POLICY", "event")
 
 import sched_learned  # noqa: E402
+import sched_learned_hungarian  # noqa: E402
 import sched_verify  # noqa: E402
 from lite_sim import LiteSim  # noqa: E402
 from nav import GridMap  # noqa: E402
@@ -62,8 +63,8 @@ _cfgs, _layouts = {}, {}           # per worker process: scenario path -> cfg; l
 
 
 def episode(job):
-    """job = (scenario path, seed, robots, weights or None for the stand-in) -> metrics."""
-    path, seed, robots, w = job
+    """job = (scenario path, seed, robots, weights or None for the stand-in, "greedy" | "hungarian") -> metrics."""
+    path, seed, robots, w, assign = job
     window = os.environ.get("ASSIGN_WINDOW", "feasible")
     if path not in _cfgs:
         _cfgs[path] = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -73,7 +74,8 @@ def episode(job):
     if key not in _layouts:
         _layouts[key] = (GridMap(base), {})
     grid, fields = _layouts[key]
-    sched = sched_verify.Scheduler(cfg) if w is None else sched_learned.Scheduler(cfg, weights=w)
+    learned = sched_learned_hungarian if assign == "hungarian" else sched_learned
+    sched = sched_verify.Scheduler(cfg) if w is None else learned.Scheduler(cfg, weights=w)
     if w is not None:
         sched.window = window
     with tempfile.TemporaryDirectory() as tmp:
@@ -109,6 +111,8 @@ def main():
     ap.add_argument("--out", type=Path, default=sched_learned.DEFAULT_WEIGHTS)
     ap.add_argument("--report", type=Path, help="write the test results here (JSON)")
     ap.add_argument("--rng", type=int, default=0)
+    ap.add_argument("--assign", choices=("greedy", "hungarian"), default="greedy",
+                    help="pairing of the scored pairs: greedy (sched_learned) or hungarian (sched_learned_hungarian)")
     ap.add_argument("--method", choices=("cem", "cma"), default="cem",
                     help="cem: mean of the --elite best; cma: CMA-ES (pip install cma), --elite unused")
     args = ap.parse_args()
@@ -146,8 +150,8 @@ def main():
                 pop = [np.array(es.mean)] + asked
             else:
                 pop = [mean] + [mean + sd * rng.standard_normal(len(feats)) for _ in range(args.pop - 1)]
-            jobs = [(p, s, args.robots, list(w)) for w in pop for p, s in batch]
-            jobs += [(p, s, args.robots, None) for p, s in batch]             # stand-in, for reference
+            jobs = [(p, s, args.robots, list(w), args.assign) for w in pop for p, s in batch]
+            jobs += [(p, s, args.robots, None, args.assign) for p, s in batch]             # stand-in, for reference
             res = [cost(m) for m in pool.map(episode, jobs)]
             nb = len(batch)
             costs = [statistics.mean(res[k * nb:(k + 1) * nb]) for k in range(len(pop))]
@@ -164,7 +168,7 @@ def main():
             print(f"iter {it:2d}: cost best {costs[order[0]]:.0f}, current {costs[0]:.0f}, stand-in {ref:.0f} "
                   f"| {time.time() - t0:.0f} s", flush=True)
             args.out.write_text(json.dumps({"weights": dict(zip(feats, map(float, mean))), "cost": args.cost,
-                                            "robots": args.robots, "train": train, "history": history}, indent=2),
+                                            "assign": args.assign, "robots": args.robots, "train": train, "history": history}, indent=2),
                                 encoding="utf-8")
 
         print("\nweights:", {f: round(float(v), 2) for f, v in zip(feats, mean)})
@@ -175,7 +179,7 @@ def main():
                   "results": {}}
         rows = {}
         for label, w in (("stand-in", None), ("heuristic", heur), ("trained", list(mean))):
-            rows[label] = pool.map(episode, [(p, s, args.robots, w) for p, s in eps])
+            rows[label] = pool.map(episode, [(p, s, args.robots, w, args.assign) for p, s in eps])
             report["results"][label] = {k: statistics.mean(m[k] for m in rows[label]) for k in METRICS}
         report["paired_order_all_vs_standin"] = {
             label: {"mean": statistics.mean(a["order_all"] - b["order_all"] for a, b in zip(rows[label], rows["stand-in"])),

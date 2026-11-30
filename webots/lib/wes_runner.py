@@ -93,6 +93,8 @@ class WES:
         self.wms.close()
         result = self.wms.stats()
         result['candidate_audit'] = getattr(self.sched, 'candidate_audit', None)
+        if hasattr(self.sched, 'match_stats'):          # sched_learned_hungarian only
+            result['match_stats'] = self.sched.match_stats
         cal = getattr(self.sched, 'calibration', None)
         result['verify_calibration'] = [list(x) for x in cal] if cal else None
         return result

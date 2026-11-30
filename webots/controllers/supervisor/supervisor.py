@@ -77,7 +77,8 @@ def look_at(eye, target):
 
 
 def main():
-    cfg = json.loads((ROOT / "scenario.json").read_text(encoding="utf-8"))
+    # SCENARIO_JSON: another scenario file (tools/webots_v4.py runs several scenarios at once)
+    cfg = json.loads(Path(os.environ.get("SCENARIO_JSON") or ROOT / "scenario.json").read_text(encoding="utf-8"))
     seed, belt_cfg, out_cfg = cfg["seed"], cfg["belt"], cfg["outbound"]
     wes = importlib.import_module(os.environ.get("WES_MODULE", "wes_standin")).WES(cfg)
     flow_metrics = FlowMetrics()
@@ -150,7 +151,7 @@ def main():
     (log_dir / "run_env.json").write_text(json.dumps({k: os.environ.get(k) for k in (
         "WES_MODULE", "WES_SCHEDULER", "VERIFY_POLICY", "VERIFY_PERIOD_S", "VERIFY_MAX_OPEN",
         "VERIFY_RECENT_S", "VERIFY_NEIGHBORS", "VERIFY_TICK_RULE", "ASSIGN_WEIGHTS",
-        "ASSIGN_COMMIT")}), encoding="utf-8")
+        "ASSIGN_COMMIT", "ASSIGN_MATCH_ROWS")}), encoding="utf-8")
     ev_file = open(log_dir / "events.jsonl", "w", encoding="utf-8")
     truth_file = open(log_dir / "truth.jsonl", "w", encoding="utf-8")
     ts_file = open(log_dir / "timeseries.csv", "w", newline="", encoding="utf-8")

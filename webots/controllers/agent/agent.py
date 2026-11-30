@@ -16,6 +16,7 @@ Events (to the WES): TASK_COMPLETED, TASK_FAILED, ITEM_MISMATCH, SHORT_PICK,
 DESTINATION_OCCUPIED, OBSERVATION_RESULT. Messages are delivered instantly.
 """
 import json
+import os
 import math
 import sys
 from pathlib import Path
@@ -50,7 +51,8 @@ def wrap(a):
 
 def main():
     rid = int(sys.argv[sys.argv.index("--id") + 1])
-    cfg = json.loads((ROOT / "scenario.json").read_text(encoding="utf-8"))
+    # SCENARIO_JSON: another scenario file (tools/webots_v4.py runs several scenarios at once)
+    cfg = json.loads(Path(os.environ.get("SCENARIO_JSON") or ROOT / "scenario.json").read_text(encoding="utf-8"))
     me = cfg["robots"][rid]
     nav, per = cfg["nav"], cfg["perception"]
     slots = {s["id"]: s for s in cfg["slots"]}
