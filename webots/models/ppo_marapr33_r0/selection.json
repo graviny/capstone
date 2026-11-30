@@ -1,0 +1,950 @@
+{
+ "status": "EXPLORATORY (lite_sim validation, not Webots, not test)",
+ "run": "models/ppo_marapr33_r0",
+ "rule": "(fixed before looking at the results):\n  1. Candidates = the --top checkpoints by the training-time validation score (greedy, env seed 0,\n     processed - 10000 * mis_processed), plus every --extra network (e.g. the BC start, another run's pick).\n  2. Each candidate runs greedy on every validation scenario with env seeds --seeds.\n  3. Pick = the run's candidate with the highest mean processed over all (scenario, seed) with no\n     mis_processed / mis_shipped; ties go to the earlier iteration. Extras are compared, never picked.",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "scenarios": [
+  "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+  "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+  "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+  "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+  "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+  "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json"
+ ],
+ "candidates": [
+  "iter0005",
+  "iter0035",
+  "iter0040"
+ ],
+ "extras": [
+  "bc"
+ ],
+ "summary": {
+  "iter0005": {
+   "mean_processed": 370.0,
+   "sum_processed": 11100,
+   "seed0_sum": 2222,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "per_seed_sum": {
+    "0": 2222,
+    "1": 2217,
+    "2": 2221,
+    "3": 2223,
+    "4": 2217
+   },
+   "iteration": 5,
+   "path": "models/ppo_marapr33_r0/iter0005.npz",
+   "sha256": "428a52b17acc8b59d663d8219a750aa0f80a2823fad51df71dc234982ce7317e"
+  },
+  "iter0035": {
+   "mean_processed": 369.03333333333336,
+   "sum_processed": 11071,
+   "seed0_sum": 2217,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "per_seed_sum": {
+    "0": 2217,
+    "1": 2215,
+    "2": 2210,
+    "3": 2216,
+    "4": 2213
+   },
+   "iteration": 35,
+   "path": "models/ppo_marapr33_r0/iter0035.npz",
+   "sha256": "4355281b4f1f550b42f7a8f6daee3ac633b96465a684e54201e2b66352dade95"
+  },
+  "iter0040": {
+   "mean_processed": 369.4,
+   "sum_processed": 11082,
+   "seed0_sum": 2213,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "per_seed_sum": {
+    "0": 2213,
+    "1": 2219,
+    "2": 2218,
+    "3": 2217,
+    "4": 2215
+   },
+   "iteration": 40,
+   "path": "models/ppo_marapr33_r0/iter0040.npz",
+   "sha256": "4ed6212d245715389575ff5259dd786835710eae3cdf5917feb615ba2875b936"
+  },
+  "bc": {
+   "mean_processed": 368.9,
+   "sum_processed": 11067,
+   "seed0_sum": 2216,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "per_seed_sum": {
+    "0": 2216,
+    "1": 2211,
+    "2": 2212,
+    "3": 2214,
+    "4": 2214
+   },
+   "iteration": null,
+   "path": "models/ppo_marapr33_r0/frozen_bc.npz",
+   "sha256": "b04e7a91fe86e65e510fcf0e9049728fec867c5e5716a0d44eb402304e9fbfae"
+  }
+ },
+ "pick": "iter0005",
+ "rows": {
+  "iter0005": [
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 0,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 1,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 2,
+    "processed": 373,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 3,
+    "processed": 373,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 4,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 0,
+    "processed": 405,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 1,
+    "processed": 400,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 2,
+    "processed": 403,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 3,
+    "processed": 405,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 4,
+    "processed": 400,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 0,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 1,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 2,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 3,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 4,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 0,
+    "processed": 374,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 1,
+    "processed": 374,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 2,
+    "processed": 374,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 3,
+    "processed": 374,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 4,
+    "processed": 374,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 0,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 1,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 2,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 3,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 4,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 0,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 1,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 2,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 3,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 4,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   }
+  ],
+  "iter0035": [
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 0,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 1,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 2,
+    "processed": 370,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 3,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 4,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 0,
+    "processed": 406,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 1,
+    "processed": 403,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 2,
+    "processed": 399,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 3,
+    "processed": 403,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 4,
+    "processed": 402,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 0,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 1,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 2,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 3,
+    "processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 4,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 0,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 1,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 2,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 3,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 4,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 0,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 1,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 2,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 3,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 4,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 0,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 1,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 2,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 3,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 4,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   }
+  ],
+  "iter0040": [
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 0,
+    "processed": 369,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 1,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 2,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 3,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 4,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 0,
+    "processed": 401,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 1,
+    "processed": 405,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 2,
+    "processed": 404,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 3,
+    "processed": 401,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 4,
+    "processed": 400,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 0,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 1,
+    "processed": 327,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 2,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 3,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 4,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 0,
+    "processed": 376,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 1,
+    "processed": 376,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 2,
+    "processed": 376,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 3,
+    "processed": 376,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 4,
+    "processed": 376,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 0,
+    "processed": 410,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 1,
+    "processed": 410,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 2,
+    "processed": 410,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 3,
+    "processed": 410,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 4,
+    "processed": 410,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 0,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 1,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 2,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 3,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 4,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   }
+  ],
+  "bc": [
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 0,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 1,
+    "processed": 373,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 2,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 3,
+    "processed": 373,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-21_s43_l0.065",
+    "seed": 4,
+    "processed": 371,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 0,
+    "processed": 404,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 1,
+    "processed": 397,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 2,
+    "processed": 400,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 3,
+    "processed": 401,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-24_s43_l0.065",
+    "seed": 4,
+    "processed": 402,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 0,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 1,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 2,
+    "processed": 327,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 3,
+    "processed": 327,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_errors/2023-04-25_s43_l0.065",
+    "seed": 4,
+    "processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 0,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 1,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 2,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 3,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-21_s43_l0",
+    "seed": 4,
+    "processed": 372,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 0,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 1,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 2,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 3,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-24_s43_l0",
+    "seed": 4,
+    "processed": 412,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 0,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 1,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 2,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 3,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   },
+   {
+    "scenario": "marapr33_nominal/2023-04-25_s43_l0",
+    "seed": 4,
+    "processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0
+   }
+  ]
+ },
+ "wall_s": 584.1
+}

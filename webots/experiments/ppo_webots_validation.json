@@ -1,0 +1,198 @@
+{
+ "label": "예비 실험 (exploratory): Webots validation days only, errors condition; no test data",
+ "source": "logs/ppo_webots_ledger.json",
+ "runs": [
+  {
+   "part": "validation",
+   "date": "2023-04-21",
+   "condition": "errors",
+   "policy": "bc",
+   "status": "complete",
+   "model_sha256": "911a418127f2cf164706280519aeafdf3ea6101351b0152c0285fafee01cb58e",
+   "started_utc": "2026-11-29T08:22:27.314597+00:00",
+   "ended_utc": "2026-11-29T08:43:35.086754+00:00",
+   "metrics": {
+    "units_processed": 379,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 497
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-24",
+   "condition": "errors",
+   "policy": "bc",
+   "status": "complete",
+   "model_sha256": "911a418127f2cf164706280519aeafdf3ea6101351b0152c0285fafee01cb58e",
+   "started_utc": "2026-11-29T08:43:35.770341+00:00",
+   "ended_utc": "2026-11-29T09:50:44.944306+00:00",
+   "metrics": {
+    "units_processed": 438,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 1800
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-25",
+   "condition": "errors",
+   "policy": "bc",
+   "status": "complete",
+   "model_sha256": "911a418127f2cf164706280519aeafdf3ea6101351b0152c0285fafee01cb58e",
+   "started_utc": "2026-11-29T09:50:45.526096+00:00",
+   "ended_utc": "2026-11-29T10:15:53.295289+00:00",
+   "metrics": {
+    "units_processed": 330,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 819
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-21",
+   "condition": "errors",
+   "policy": "ppo_r0",
+   "status": "complete",
+   "model_sha256": "cbb40cfa56703e908656d601bbb05a0e6d0bc68f3bee9ab4dd71407bbb0786dc",
+   "started_utc": "2026-11-29T15:03:26.650352+00:00",
+   "ended_utc": "2026-11-29T15:21:11.109077+00:00",
+   "metrics": {
+    "units_processed": 379,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 497
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-21",
+   "condition": "errors",
+   "policy": "ppo_r1",
+   "status": "complete",
+   "model_sha256": "f99d703d6e85cc7db9132f2a563520401ad136f415185c0af11718abf04375df",
+   "started_utc": "2026-11-29T15:21:11.121793+00:00",
+   "ended_utc": "2026-11-29T15:40:22.368802+00:00",
+   "metrics": {
+    "units_processed": 379,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 497
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-24",
+   "condition": "errors",
+   "policy": "ppo_r0",
+   "status": "complete",
+   "model_sha256": "cbb40cfa56703e908656d601bbb05a0e6d0bc68f3bee9ab4dd71407bbb0786dc",
+   "started_utc": "2026-11-29T15:40:23.169064+00:00",
+   "ended_utc": "2026-11-29T17:01:14.315190+00:00",
+   "metrics": {
+    "units_processed": 438,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 1800
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-24",
+   "condition": "errors",
+   "policy": "ppo_r1",
+   "status": "complete",
+   "model_sha256": "f99d703d6e85cc7db9132f2a563520401ad136f415185c0af11718abf04375df",
+   "started_utc": "2026-11-29T17:01:14.331200+00:00",
+   "ended_utc": "2026-11-29T18:24:51.284424+00:00",
+   "metrics": {
+    "units_processed": 436,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 1800
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-25",
+   "condition": "errors",
+   "policy": "ppo_r0",
+   "status": "complete",
+   "model_sha256": "cbb40cfa56703e908656d601bbb05a0e6d0bc68f3bee9ab4dd71407bbb0786dc",
+   "started_utc": "2026-11-29T18:24:51.727035+00:00",
+   "ended_utc": "2026-11-29T18:58:40.256930+00:00",
+   "metrics": {
+    "units_processed": 329,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 819
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-25",
+   "condition": "errors",
+   "policy": "ppo_r1",
+   "status": "complete",
+   "model_sha256": "f99d703d6e85cc7db9132f2a563520401ad136f415185c0af11718abf04375df",
+   "started_utc": "2026-11-29T18:58:40.272281+00:00",
+   "ended_utc": "2026-11-29T19:30:00.511024+00:00",
+   "metrics": {
+    "units_processed": 328,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 819
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-21",
+   "condition": "errors",
+   "policy": "ppo_r2",
+   "status": "complete",
+   "model_sha256": "efb0e3fea95c3c5beff27e352076ad0f290e3c09281bf0aa12d371777ca8109c",
+   "started_utc": "2026-11-29T19:30:48.264563+00:00",
+   "ended_utc": "2026-11-29T19:54:45.052839+00:00",
+   "metrics": {
+    "units_processed": 379,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 497
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-24",
+   "condition": "errors",
+   "policy": "ppo_r2",
+   "status": "complete",
+   "model_sha256": "efb0e3fea95c3c5beff27e352076ad0f290e3c09281bf0aa12d371777ca8109c",
+   "started_utc": "2026-11-29T19:54:45.617779+00:00",
+   "ended_utc": "2026-11-29T21:34:01.171490+00:00",
+   "metrics": {
+    "units_processed": 442,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 1800
+   }
+  },
+  {
+   "part": "validation",
+   "date": "2023-04-25",
+   "condition": "errors",
+   "policy": "ppo_r2",
+   "status": "complete",
+   "model_sha256": "efb0e3fea95c3c5beff27e352076ad0f290e3c09281bf0aa12d371777ca8109c",
+   "started_utc": "2026-11-29T21:34:01.565592+00:00",
+   "ended_utc": "2026-11-29T22:19:46.250312+00:00",
+   "metrics": {
+    "units_processed": 331,
+    "mis_processed": 0,
+    "mis_shipped": 0,
+    "units_released": 819
+   }
+  }
+ ]
+}

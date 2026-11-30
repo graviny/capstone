@@ -1,0 +1,74 @@
+{
+ "label": "예비 실험 (exploratory, lite_sim validation; not Webots, not test)",
+ "rule": "Fixed rule (written before results): top-3 training-time evals (score = processed - 10000 * mis) +\n    the CEM base, greedy on all validation scenarios x env seeds 0-4; pick the highest mean processed with\n    zero mis counts (ties: earlier iteration). The CEM base is compared, never picked.",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "val": [
+  "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+  "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+  "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+  "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+  "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+  "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json"
+ ],
+ "candidates": {
+  "ppo_marapr33_r2_cont/iter0020": {
+   "iteration": 20,
+   "processed_mean_per_seed": 2227.0,
+   "per_seed": [
+    2228,
+    2229,
+    2229,
+    2227,
+    2222
+   ],
+   "mis_processed": 0,
+   "mis_shipped": 0
+  },
+  "ppo_marapr33_r2/iter0015": {
+   "iteration": 15,
+   "processed_mean_per_seed": 2226.0,
+   "per_seed": [
+    2225,
+    2225,
+    2221,
+    2233,
+    2226
+   ],
+   "mis_processed": 0,
+   "mis_shipped": 0
+  },
+  "ppo_marapr33_r2/iter0010": {
+   "iteration": 10,
+   "processed_mean_per_seed": 2222.4,
+   "per_seed": [
+    2222,
+    2225,
+    2218,
+    2229,
+    2218
+   ],
+   "mis_processed": 0,
+   "mis_shipped": 0
+  },
+  "cem_base": {
+   "iteration": -1,
+   "processed_mean_per_seed": 2214.8,
+   "per_seed": [
+    2217,
+    2213,
+    2216,
+    2218,
+    2210
+   ],
+   "mis_processed": 0,
+   "mis_shipped": 0
+  }
+ },
+ "pick": "ppo_marapr33_r2_cont/iter0020"
+}

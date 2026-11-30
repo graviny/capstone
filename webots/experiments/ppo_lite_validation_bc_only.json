@@ -1,0 +1,1095 @@
+{
+ "title": "lite_sim validation exploratory comparison",
+ "simulator": "lite",
+ "status": "EXPLORATORY (not Webots, not final)",
+ "scenarios": [
+  "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+  "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+  "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+  "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+  "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+  "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json"
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "policies": {
+  "verify": "Team WES (sched_verify)",
+  "linear": "Linear HEURISTIC (ES/CEM/BC start)",
+  "cem": "CEM (27 days, 2 iters)",
+  "es": "ES (27 days, 2 iters)",
+  "bc": "BC (imitates linear)"
+ },
+ "model_files": {
+  "cem": {
+   "path": "models/marapr33_cem_full_r0.json",
+   "sha256": "4bf5f22335ed4566d6066174b8bfd280f9987c2eb071628b2c5d94bcf395ea01"
+  },
+  "es": {
+   "path": "models/marapr33_es_full_r0.json",
+   "sha256": "645ee118b10ec82eeeb189718dd0b696ad4a93afcac1ff746e5b4bd6d128e6a6"
+  },
+  "bc": {
+   "path": "/home/misys/capstone/capstone-ppo/webots/models/ppo_marapr33_r0/frozen_bc.npz",
+   "sha256": "b04e7a91fe86e65e510fcf0e9049728fec867c5e5716a0d44eb402304e9fbfae"
+  }
+ },
+ "total_processed": {
+  "verify": 6519,
+  "linear": 6658,
+  "cem": 6646,
+  "es": 6650,
+  "bc": 6639
+ },
+ "total_mis_processed": {
+  "verify": 0,
+  "linear": 0,
+  "cem": 0,
+  "es": 0,
+  "bc": 0
+ },
+ "total_mis_shipped": {
+  "verify": 0,
+  "linear": 0,
+  "cem": 0,
+  "es": 0,
+  "bc": 0
+ },
+ "paired_vs_verify": {
+  "linear": {
+   "mean_diff_per_scenario": 7.7222222222222285,
+   "ci95": [
+    4.7222222222222285,
+    10.611111111111114
+   ],
+   "wins": 6,
+   "ties": 0,
+   "losses": 0
+  },
+  "cem": {
+   "mean_diff_per_scenario": 7.055555555555553,
+   "ci95": [
+    4.166666666666676,
+    9.722222222222209
+   ],
+   "wins": 6,
+   "ties": 0,
+   "losses": 0
+  },
+  "es": {
+   "mean_diff_per_scenario": 7.277777777777781,
+   "ci95": [
+    4.5,
+    9.888888888888895
+   ],
+   "wins": 6,
+   "ties": 0,
+   "losses": 0
+  },
+  "bc": {
+   "mean_diff_per_scenario": 6.666666666666667,
+   "ci95": [
+    3.2222222222222285,
+    9.999999999999991
+   ],
+   "wins": 6,
+   "ties": 0,
+   "losses": 0
+  }
+ },
+ "rows": [
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 0,
+   "policy": "verify",
+   "processed": 360,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 34.3
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 0,
+   "policy": "linear",
+   "processed": 373,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 52.2
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 0,
+   "policy": "cem",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 44.3
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 0,
+   "policy": "es",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 44.8
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 0,
+   "policy": "bc",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 5.6
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 1,
+   "policy": "verify",
+   "processed": 362,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 3.7
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 1,
+   "policy": "linear",
+   "processed": 367,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 18.3
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 1,
+   "policy": "cem",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 16.8
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 1,
+   "policy": "es",
+   "processed": 370,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 17.0
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 1,
+   "policy": "bc",
+   "processed": 373,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 4.0
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 2,
+   "policy": "verify",
+   "processed": 360,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 2.9
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 2,
+   "policy": "linear",
+   "processed": 372,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 17.0
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 2,
+   "policy": "cem",
+   "processed": 372,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 16.7
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 2,
+   "policy": "es",
+   "processed": 368,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 20.2
+  },
+  {
+   "scenario": "errors/2023-04-21",
+   "path": "logs/marapr33_errors/validation/2023-04-21_s43_l0.065.json",
+   "seed": 2,
+   "policy": "bc",
+   "processed": 372,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 2.9
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 0,
+   "policy": "verify",
+   "processed": 397,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 15.4
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 0,
+   "policy": "linear",
+   "processed": 406,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 88.2
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 0,
+   "policy": "cem",
+   "processed": 406,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 83.1
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 0,
+   "policy": "es",
+   "processed": 403,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 92.8
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 0,
+   "policy": "bc",
+   "processed": 404,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 17.1
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 1,
+   "policy": "verify",
+   "processed": 395,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 15.2
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 1,
+   "policy": "linear",
+   "processed": 404,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 83.1
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 1,
+   "policy": "cem",
+   "processed": 403,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 98.1
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 1,
+   "policy": "es",
+   "processed": 404,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 96.8
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 1,
+   "policy": "bc",
+   "processed": 397,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 12.3
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 2,
+   "policy": "verify",
+   "processed": 391,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 14.1
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 2,
+   "policy": "linear",
+   "processed": 402,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 103.9
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 2,
+   "policy": "cem",
+   "processed": 404,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 100.0
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 2,
+   "policy": "es",
+   "processed": 405,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 95.5
+  },
+  {
+   "scenario": "errors/2023-04-24",
+   "path": "logs/marapr33_errors/validation/2023-04-24_s43_l0.065.json",
+   "seed": 2,
+   "policy": "bc",
+   "processed": 400,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 13.8
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 0,
+   "policy": "verify",
+   "processed": 325,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 9.1
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 0,
+   "policy": "linear",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 56.6
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 0,
+   "policy": "cem",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 56.8
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 0,
+   "policy": "es",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 53.6
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 0,
+   "policy": "bc",
+   "processed": 328,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 11.6
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 1,
+   "policy": "verify",
+   "processed": 327,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 8.1
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 1,
+   "policy": "linear",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 57.9
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 1,
+   "policy": "cem",
+   "processed": 328,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 52.2
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 1,
+   "policy": "es",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 51.9
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 1,
+   "policy": "bc",
+   "processed": 328,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 13.1
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 2,
+   "policy": "verify",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 9.1
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 2,
+   "policy": "linear",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 52.6
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 2,
+   "policy": "cem",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 58.3
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 2,
+   "policy": "es",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 52.1
+  },
+  {
+   "scenario": "errors/2023-04-25",
+   "path": "logs/marapr33_errors/validation/2023-04-25_s43_l0.065.json",
+   "seed": 2,
+   "policy": "bc",
+   "processed": 327,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 17.5
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 0,
+   "policy": "verify",
+   "processed": 364,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 2.8
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 0,
+   "policy": "linear",
+   "processed": 374,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 22.8
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 0,
+   "policy": "cem",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 23.2
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 0,
+   "policy": "es",
+   "processed": 375,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 15.1
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 0,
+   "policy": "bc",
+   "processed": 372,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 2.9
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 1,
+   "policy": "verify",
+   "processed": 364,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 2.5
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 1,
+   "policy": "linear",
+   "processed": 374,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 18.5
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 1,
+   "policy": "cem",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 19.2
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 1,
+   "policy": "es",
+   "processed": 375,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 23.6
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 1,
+   "policy": "bc",
+   "processed": 372,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 3.8
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 2,
+   "policy": "verify",
+   "processed": 364,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 5.1
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 2,
+   "policy": "linear",
+   "processed": 374,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 19.1
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 2,
+   "policy": "cem",
+   "processed": 371,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 19.0
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 2,
+   "policy": "es",
+   "processed": 375,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 21.9
+  },
+  {
+   "scenario": "nominal/2023-04-21",
+   "path": "logs/marapr33_nominal/validation/2023-04-21_s43_l0.json",
+   "seed": 2,
+   "policy": "bc",
+   "processed": 372,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 497,
+   "wall_s": 5.3
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 0,
+   "policy": "verify",
+   "processed": 400,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 15.3
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 0,
+   "policy": "linear",
+   "processed": 412,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 107.7
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 0,
+   "policy": "cem",
+   "processed": 410,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 105.6
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 0,
+   "policy": "es",
+   "processed": 409,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 114.5
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 0,
+   "policy": "bc",
+   "processed": 412,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 10.5
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 1,
+   "policy": "verify",
+   "processed": 400,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 19.9
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 1,
+   "policy": "linear",
+   "processed": 412,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 102.0
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 1,
+   "policy": "cem",
+   "processed": 410,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 86.5
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 1,
+   "policy": "es",
+   "processed": 409,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 86.1
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 1,
+   "policy": "bc",
+   "processed": 412,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 10.9
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 2,
+   "policy": "verify",
+   "processed": 400,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 12.9
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 2,
+   "policy": "linear",
+   "processed": 412,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 84.8
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 2,
+   "policy": "cem",
+   "processed": 410,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 87.9
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 2,
+   "policy": "es",
+   "processed": 409,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 108.1
+  },
+  {
+   "scenario": "nominal/2023-04-24",
+   "path": "logs/marapr33_nominal/validation/2023-04-24_s43_l0.json",
+   "seed": 2,
+   "policy": "bc",
+   "processed": 412,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 1800,
+   "wall_s": 15.8
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 0,
+   "policy": "verify",
+   "processed": 327,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 11.0
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 0,
+   "policy": "linear",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 73.2
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 0,
+   "policy": "cem",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 66.6
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 0,
+   "policy": "es",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 77.4
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 0,
+   "policy": "bc",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 20.9
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 1,
+   "policy": "verify",
+   "processed": 327,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 14.3
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 1,
+   "policy": "linear",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 61.1
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 1,
+   "policy": "cem",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 61.9
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 1,
+   "policy": "es",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 59.1
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 1,
+   "policy": "bc",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 16.2
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 2,
+   "policy": "verify",
+   "processed": 327,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 14.6
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 2,
+   "policy": "linear",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 62.1
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 2,
+   "policy": "cem",
+   "processed": 330,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 56.7
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 2,
+   "policy": "es",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 51.1
+  },
+  {
+   "scenario": "nominal/2023-04-25",
+   "path": "logs/marapr33_nominal/validation/2023-04-25_s43_l0.json",
+   "seed": 2,
+   "policy": "bc",
+   "processed": 329,
+   "mis_processed": 0,
+   "mis_shipped": 0,
+   "released": 819,
+   "wall_s": 15.6
+  }
+ ],
+ "wall_s": 918.3
+}
