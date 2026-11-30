@@ -1,0 +1,331 @@
+{
+  "metric": "units_processed",
+  "direction": "higher_is_better",
+  "comparison": "ES minus CEM",
+  "reference_engine": "Webots",
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261129,
+  "failure_or_timeout_runs": [],
+  "comparisons": {
+    "validation_errors": {
+      "status": "complete",
+      "paired_dates": 3,
+      "expected_dates": 3,
+      "rows": [
+        {
+          "date": "2023-04-21",
+          "policies": {
+            "verify": {
+              "units_processed": 379,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            },
+            "cem": {
+              "units_processed": 379,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            },
+            "es": {
+              "units_processed": 379,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            }
+          },
+          "es_minus_cem": 0
+        },
+        {
+          "date": "2023-04-24",
+          "policies": {
+            "verify": {
+              "units_processed": 441,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            },
+            "cem": {
+              "units_processed": 440,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            },
+            "es": {
+              "units_processed": 441,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            }
+          },
+          "es_minus_cem": 1
+        },
+        {
+          "date": "2023-04-25",
+          "policies": {
+            "verify": {
+              "units_processed": 329,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            },
+            "cem": {
+              "units_processed": 330,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            },
+            "es": {
+              "units_processed": 330,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            }
+          },
+          "es_minus_cem": 0
+        }
+      ],
+      "mean_es_minus_cem_units_processed": 0.3333333333333333,
+      "bootstrap_95_date_cluster": [
+        0,
+        1
+      ],
+      "accuracy_violations": {
+        "verify": 0,
+        "cem": 0,
+        "es": 0
+      }
+    },
+    "validation_nominal": {
+      "status": "complete",
+      "paired_dates": 3,
+      "expected_dates": 3,
+      "rows": [
+        {
+          "date": "2023-04-21",
+          "policies": {
+            "cem": {
+              "units_processed": 380,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            },
+            "es": {
+              "units_processed": 380,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 497
+            }
+          },
+          "es_minus_cem": 0
+        },
+        {
+          "date": "2023-04-24",
+          "policies": {
+            "cem": {
+              "units_processed": 440,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            },
+            "es": {
+              "units_processed": 441,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1800
+            }
+          },
+          "es_minus_cem": 1
+        },
+        {
+          "date": "2023-04-25",
+          "policies": {
+            "cem": {
+              "units_processed": 329,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            },
+            "es": {
+              "units_processed": 328,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 819
+            }
+          },
+          "es_minus_cem": -1
+        }
+      ],
+      "mean_es_minus_cem_units_processed": 0,
+      "bootstrap_95_date_cluster": [
+        -1,
+        1
+      ],
+      "accuracy_violations": {
+        "verify": 0,
+        "cem": 0,
+        "es": 0
+      }
+    },
+    "test_errors": {
+      "status": "complete",
+      "paired_dates": 3,
+      "expected_dates": 3,
+      "rows": [
+        {
+          "date": "2023-04-26",
+          "policies": {
+            "verify": {
+              "units_processed": 432,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            },
+            "cem": {
+              "units_processed": 435,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            },
+            "es": {
+              "units_processed": 437,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            }
+          },
+          "es_minus_cem": 2
+        },
+        {
+          "date": "2023-04-27",
+          "policies": {
+            "verify": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            },
+            "cem": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            },
+            "es": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            }
+          },
+          "es_minus_cem": 0
+        },
+        {
+          "date": "2023-04-28",
+          "policies": {
+            "verify": {
+              "units_processed": 408,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            },
+            "cem": {
+              "units_processed": 408,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            },
+            "es": {
+              "units_processed": 408,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            }
+          },
+          "es_minus_cem": 0
+        }
+      ],
+      "mean_es_minus_cem_units_processed": 0.6666666666666666,
+      "bootstrap_95_date_cluster": [
+        0,
+        2
+      ],
+      "accuracy_violations": {
+        "verify": 0,
+        "cem": 0,
+        "es": 0
+      }
+    },
+    "test_nominal": {
+      "status": "complete",
+      "paired_dates": 3,
+      "expected_dates": 3,
+      "rows": [
+        {
+          "date": "2023-04-26",
+          "policies": {
+            "cem": {
+              "units_processed": 440,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            },
+            "es": {
+              "units_processed": 438,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 1591
+            }
+          },
+          "es_minus_cem": -2
+        },
+        {
+          "date": "2023-04-27",
+          "policies": {
+            "cem": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            },
+            "es": {
+              "units_processed": 287,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 327
+            }
+          },
+          "es_minus_cem": 0
+        },
+        {
+          "date": "2023-04-28",
+          "policies": {
+            "cem": {
+              "units_processed": 410,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            },
+            "es": {
+              "units_processed": 410,
+              "mis_processed": 0,
+              "mis_shipped": 0,
+              "units_released": 432
+            }
+          },
+          "es_minus_cem": 0
+        }
+      ],
+      "mean_es_minus_cem_units_processed": -0.6666666666666666,
+      "bootstrap_95_date_cluster": [
+        -2,
+        0
+      ],
+      "accuracy_violations": {
+        "verify": 0,
+        "cem": 0,
+        "es": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,640 @@
+{
+  "algorithm": "antithetic_es_adam",
+  "cost": "throughput",
+  "robots": 8,
+  "features": [
+    "dist",
+    "busy",
+    "pick",
+    "putaway",
+    "verify",
+    "slack",
+    "age",
+    "truck_here",
+    "lane_fill",
+    "buffer_fill",
+    "eta"
+  ],
+  "weights": {
+    "dist": -0.9507259972176572,
+    "busy": -1.168558032930298,
+    "pick": 2.162273816630543,
+    "putaway": -0.13936203397484917,
+    "verify": -0.17189050077084556,
+    "slack": -0.19382403811905996,
+    "age": 0.08156063677432943,
+    "truck_here": 0.19688976182631882,
+    "lane_fill": 0.058958856105386724,
+    "buffer_fill": -0.19780419782826386,
+    "eta": 0.12220643193451958
+  },
+  "train": [
+    "logs/marapr33_errors/train/2023-03-01_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-02_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-03_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-06_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-07_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-08_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-09_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-12_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-14_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-15_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-16_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-17_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-22_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-27_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-28_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-03-29_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-03_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-04_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-05_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-11_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-13_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-17_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-18_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-19_s42_l0.065.json",
+    "logs/marapr33_errors/train/2023-04-20_s42_l0.065.json",
+    "logs/marapr33_nominal/train/2023-03-01_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-02_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-03_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-06_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-07_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-08_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-10_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-12_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-14_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-15_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-16_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-17_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-22_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-27_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-03-29_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-03_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-04_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-05_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-06_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-11_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-13_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-17_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-18_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-19_s42_l0.json",
+    "logs/marapr33_nominal/train/2023-04-20_s42_l0.json"
+  ],
+  "train_sha256": {
+    "logs/marapr33_errors/train/2023-03-01_s42_l0.065.json": "e8ef74eeb3b90f86e2847078e27cefef18db6585abd88195c4babf9d779de1af",
+    "logs/marapr33_errors/train/2023-03-02_s42_l0.065.json": "dd3ae70cb69660ebc2d5bbbebb6d34f3802843923d24f834d6bfc0a9a071593a",
+    "logs/marapr33_errors/train/2023-03-03_s42_l0.065.json": "42fcbfa7988084d2d1531df75393be2870f47fd5767a4b1a5271db3b2ee60567",
+    "logs/marapr33_errors/train/2023-03-06_s42_l0.065.json": "18151c3a7fd7cdb62717f0104be39507819a96608b37e2e33d442fdce22caec8",
+    "logs/marapr33_errors/train/2023-03-07_s42_l0.065.json": "b4555d35a8799cd3ed9609ac2c2743291341cfafaeeafcc21d48d37d9b98033b",
+    "logs/marapr33_errors/train/2023-03-08_s42_l0.065.json": "1bae2d82fd30cfe856219e0dbb72d482b33670c557f050c88bc8918616193025",
+    "logs/marapr33_errors/train/2023-03-09_s42_l0.065.json": "7dd1f5a9b10b00b494d228f52ae5effbd5012aec79f3af09cf7d8ac70319cb38",
+    "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json": "4e845e819547ca516b06199007fc172cb58288dba4a6ecdd8f1021ba7d983f66",
+    "logs/marapr33_errors/train/2023-03-12_s42_l0.065.json": "c34b8ec8c028eb7fdaf9236350ed39e4eb4be2c0b8c21102270444a9d6411151",
+    "logs/marapr33_errors/train/2023-03-14_s42_l0.065.json": "97e8dad30af9e1dcb70c7734429c5f4cbf0eb05fef21cd2e5ab24a9de104e126",
+    "logs/marapr33_errors/train/2023-03-15_s42_l0.065.json": "3ec11d0091599db0d104b9cce3c7ae25a0a62cc05bfcd0da87785a56305ce520",
+    "logs/marapr33_errors/train/2023-03-16_s42_l0.065.json": "806e281724bb14efc64865bfcfcb3a8966692f7583471625fd2903ce551ada3e",
+    "logs/marapr33_errors/train/2023-03-17_s42_l0.065.json": "957806f834e86d38cf4a0758143ad6414e5b7fe4fab42fc971bcd9b302f26bf9",
+    "logs/marapr33_errors/train/2023-03-22_s42_l0.065.json": "891e6ca10585deff7cac9dccac8953073d8599ff94bf7b6a9ae725083564d3b9",
+    "logs/marapr33_errors/train/2023-03-27_s42_l0.065.json": "ae8e26b89ffafb06284cf299bf8090b18e9fb2547ef507120295d278aa94804c",
+    "logs/marapr33_errors/train/2023-03-28_s42_l0.065.json": "13cc851b7b4df9dad745a0c639c5f39c3d309d39d5e1f0b63c79cf1a8e7285a1",
+    "logs/marapr33_errors/train/2023-03-29_s42_l0.065.json": "27aabd479ea5f580e6b640ae93b78642a777f3ac104219236c7ce23de93611a9",
+    "logs/marapr33_errors/train/2023-04-03_s42_l0.065.json": "a245133405962488b512d0ff59a2e1960fa6e83d96f5fefc0901db8169d8963a",
+    "logs/marapr33_errors/train/2023-04-04_s42_l0.065.json": "c12f8329d922fca26b5578a786ae40cbc13ee6095fecb77873cc04f963e61c81",
+    "logs/marapr33_errors/train/2023-04-05_s42_l0.065.json": "f1553d267d26f61764c395dcd0fa692380aa8ea56f9a38277438976dbbe5d154",
+    "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json": "9262239bcceedf3a51035785a4b8beca6f858e59ea0e8a8b81d4cc500b0a934d",
+    "logs/marapr33_errors/train/2023-04-11_s42_l0.065.json": "3a9d5631b1b2a4c6e1a0c4f34666958f3e55a39f4eb82fdc19b726ae579e8e81",
+    "logs/marapr33_errors/train/2023-04-13_s42_l0.065.json": "8d0186c56c2871457d905de2bfc928947d485bc9fa59150bf220038181b2339e",
+    "logs/marapr33_errors/train/2023-04-17_s42_l0.065.json": "3f59ece50fb997aea3a5ef6ada20d1a7f1184924bf5d75a9ea348e5186721905",
+    "logs/marapr33_errors/train/2023-04-18_s42_l0.065.json": "08bc583de48053f683425a45a96b54432c1b2b143a3e47f63c577945c0c68a54",
+    "logs/marapr33_errors/train/2023-04-19_s42_l0.065.json": "e3977ed0f1235768560a932b407011a2e48798bd2965abca0a820b04b4beae3f",
+    "logs/marapr33_errors/train/2023-04-20_s42_l0.065.json": "b1ec47d2e874c87c9ab99963318d05aa6c9db4ddd5332cba97ab66ebe13a6674",
+    "logs/marapr33_nominal/train/2023-03-01_s42_l0.json": "d9c6b4d5b55659910cdcf1767bd2b92e1c64bc8e36ea39cc2fc854e642d2e9fa",
+    "logs/marapr33_nominal/train/2023-03-02_s42_l0.json": "2170cd42a8642461516ad02b662f32f05f9136fdc83225d9e26be0290f6e6f9d",
+    "logs/marapr33_nominal/train/2023-03-03_s42_l0.json": "78523decc04a7731970aa73a6848b7f2a193bd74e3df4f4cb7c93ab3976b9df8",
+    "logs/marapr33_nominal/train/2023-03-06_s42_l0.json": "23d857d012c9ef51ce27c0acc8a5c188a5481535dcbb45ebcc6cf663ad390b1f",
+    "logs/marapr33_nominal/train/2023-03-07_s42_l0.json": "78f5fc1de7b73a18142732535b96ec164d26b448ba0f1d8ffd3e46d24d66bd75",
+    "logs/marapr33_nominal/train/2023-03-08_s42_l0.json": "05b61f43ee850f0df49fdd865e51485391cc7f789a7bd1f21f3f5e5033902dcf",
+    "logs/marapr33_nominal/train/2023-03-09_s42_l0.json": "197baef0124e451556916d75013805cf669f0f3e593181e93323da270e2f03a2",
+    "logs/marapr33_nominal/train/2023-03-10_s42_l0.json": "439663b6ec39d618bee4fe3fa0f4423f55d2a0e0aa903689b993a0bf42ca6da3",
+    "logs/marapr33_nominal/train/2023-03-12_s42_l0.json": "14ff82c8c20b3cc445e86a9ae677e393bdb5d8ec548b1f0eac26487d98602e2c",
+    "logs/marapr33_nominal/train/2023-03-14_s42_l0.json": "e42955656e35c43cef0b752bcbdcb16d70fc5c2ab0730eb8fdbcdffc178a97bf",
+    "logs/marapr33_nominal/train/2023-03-15_s42_l0.json": "664f99f5bfa205f9228ff5e940f5591a415dc70daf602779b26c99487297f8df",
+    "logs/marapr33_nominal/train/2023-03-16_s42_l0.json": "d5f7b565f3d8609b6c67764cf950a7c4abb96a476d69094a8c77c50e8281575d",
+    "logs/marapr33_nominal/train/2023-03-17_s42_l0.json": "96cfeef901dda9a4a2e42e288301d4c8689c13376626a32178c70f245fa7260b",
+    "logs/marapr33_nominal/train/2023-03-22_s42_l0.json": "c3866b020283d94f0db11ae802b77cb92971409c8cc20b3d69ba12661e2b205b",
+    "logs/marapr33_nominal/train/2023-03-27_s42_l0.json": "7e5fa7a033796afb1562c8919a8ef3cc5e86c791108f9ba3ea489f823a237b16",
+    "logs/marapr33_nominal/train/2023-03-28_s42_l0.json": "212bf6ed9dd134551802d42b11f051738b6981834888a3c2cbf323679b6564d5",
+    "logs/marapr33_nominal/train/2023-03-29_s42_l0.json": "b81bf92a8bb50bc189a405b592746350c074e774ab8ea1fbb6065feb045453c8",
+    "logs/marapr33_nominal/train/2023-04-03_s42_l0.json": "0cdf1ee15b4f440c2fdde68842902ce7f2bf1a12a8ee1a7a7a49d8379d04382c",
+    "logs/marapr33_nominal/train/2023-04-04_s42_l0.json": "31ea3fd531538967005de306f6de5994b19153820f011dc82c8ca902ac60f527",
+    "logs/marapr33_nominal/train/2023-04-05_s42_l0.json": "306861d01360a3e23cb8607df9fc672e97808166280e4ed4f5a3a14d1de6ac34",
+    "logs/marapr33_nominal/train/2023-04-06_s42_l0.json": "4a878fd4322998ac16a30be44812ba9eff2101775978cc99328d6f59ef8d1b9a",
+    "logs/marapr33_nominal/train/2023-04-11_s42_l0.json": "226b63320b2374d50cacbcd4e94b87d1a4cf59f6202a4cde16e694bb750cd60d",
+    "logs/marapr33_nominal/train/2023-04-13_s42_l0.json": "db3800c4eebae2b42763bdd88e20d5706787033d0fdccdef34847be01edbd84a",
+    "logs/marapr33_nominal/train/2023-04-17_s42_l0.json": "06ffd687cb09bbc45d736ba5e630325a79e089917646d277e50e8bb4133621ab",
+    "logs/marapr33_nominal/train/2023-04-18_s42_l0.json": "be12bdb2099b92e94a3da14677bf60808304f861f0a99c1abaac74ed46f8f967",
+    "logs/marapr33_nominal/train/2023-04-19_s42_l0.json": "a5360a2bd7567e1ccd1ef236332455fc2c8e3cb817b5d727c27ddeffda24e40a",
+    "logs/marapr33_nominal/train/2023-04-20_s42_l0.json": "998bbac18e0fa0e69f0fcaa6c44d80cc1851ef50a2295407331630e5ae2a245f"
+  },
+  "parameters": {
+    "iters": 2,
+    "pop": 4,
+    "batch": 0,
+    "sigma": 0.5,
+    "lr": 0.1,
+    "workers": 8,
+    "rng": 0
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "batch": [
+        [
+          "logs/marapr33_errors/train/2023-03-01_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-02_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-03_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-06_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-07_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-08_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-09_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-12_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-14_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-15_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-16_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-17_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-22_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-27_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-28_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-29_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-03_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-04_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-05_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-11_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-13_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-17_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-18_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-19_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-20_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-01_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-02_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-03_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-06_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-07_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-08_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-10_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-12_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-14_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-15_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-16_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-17_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-22_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-27_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-29_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-03_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-04_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-05_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-06_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-11_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-13_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-17_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-18_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-19_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-20_s42_l0.json",
+          0
+        ]
+      ],
+      "candidate_costs": [
+        -330.537037037037,
+        -328.5740740740741,
+        -330.27777777777777,
+        -327.8333333333333
+      ],
+      "mean_cost": -329.30555555555554,
+      "best_cost": -330.537037037037,
+      "weights": [
+        -0.9000000032667523,
+        -1.0999999998087997,
+        2.099999998426903,
+        -0.09999999959986164,
+        -0.0999999996001209,
+        -0.09999999816914766,
+        0.09999999936398846,
+        0.09999999960344336,
+        0.09999999902631523,
+        -0.09999999959393092,
+        0.09999999946321712
+      ],
+      "elapsed_s": 4701.1
+    },
+    {
+      "iteration": 2,
+      "batch": [
+        [
+          "logs/marapr33_errors/train/2023-03-01_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-02_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-03_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-06_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-07_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-08_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-09_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-10_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-12_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-14_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-15_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-16_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-17_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-22_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-27_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-28_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-03-29_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-03_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-04_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-05_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-06_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-11_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-13_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-17_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-18_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-19_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_errors/train/2023-04-20_s42_l0.065.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-01_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-02_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-03_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-06_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-07_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-08_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-09_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-10_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-12_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-14_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-15_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-16_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-17_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-22_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-27_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-28_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-03-29_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-03_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-04_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-05_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-06_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-11_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-13_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-17_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-18_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-19_s42_l0.json",
+          0
+        ],
+        [
+          "logs/marapr33_nominal/train/2023-04-20_s42_l0.json",
+          0
+        ]
+      ],
+      "candidate_costs": [
+        -330.14814814814815,
+        -329.7037037037037,
+        -329.0,
+        -330.24074074074076
+      ],
+      "mean_cost": -329.77314814814815,
+      "best_cost": -330.24074074074076,
+      "weights": [
+        -0.9507259972176572,
+        -1.168558032930298,
+        2.162273816630543,
+        -0.13936203397484917,
+        -0.17189050077084556,
+        -0.19382403811905996,
+        0.08156063677432943,
+        0.19688976182631882,
+        0.058958856105386724,
+        -0.19780419782826386,
+        0.12220643193451958
+      ],
+      "elapsed_s": 9410.0
+    }
+  ]
+}
