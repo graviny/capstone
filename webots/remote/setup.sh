@@ -3,7 +3,7 @@
 #   bash webots/remote/setup.sh [--skip-webots] [--with-torch]
 # Installs into <repo>/.runtime (nothing outside the clone):
 #   micromamba + Python 3.11 env (numpy, scipy, pillow, pytest), Webots R2025a (tar, no sudo),
-#   the bound-study scenarios (train + validation days only), then runs the tests and a short headless
+#   the scenarios of the studies (train + validation days only), then runs the tests and a short headless
 #   Webots episode. Everything is logged to webots/results/setup.log and summarised in
 #   webots/results/setup_report.json (it goes into the result file of the study).
 set -uo pipefail
@@ -34,7 +34,7 @@ fetch() {  # fetch URL FILE
   else echo "need curl or wget"; return 1; fi
 }
 
-STATUS_ENV=fail; STATUS_WEBOTS=skipped; STATUS_INPUTS=fail; STATUS_TESTS=fail; STATUS_SMOKE=skipped
+STATUS_ENV=fail; STATUS_WEBOTS=skipped; STATUS_INPUTS=fail; STATUS_TESTS=fail; STATUS_SMOKE=skipped; STATUS_LIBS=skipped
 
 # 1. Python environment (micromamba, conda-forge)
 if [ ! -x "$RT/bin/micromamba" ]; then
@@ -60,6 +60,10 @@ if [ "$SKIP_WEBOTS" = 0 ]; then
     fetch "$WEBOTS_URL" "$RT/webots.tar.bz2" && tar -xjf "$RT/webots.tar.bz2" -C "$RT" && rm -f "$RT/webots.tar.bz2"
   fi
   if [ -x "$RT/webots/webots" ]; then STATUS_WEBOTS=installed; else STATUS_WEBOTS=fail; fi
+  if [ "$STATUS_WEBOTS" = installed ]; then
+    echo "--- webots system libraries (no sudo: apt-get download, else a stub)"
+    if bash "$WEB/remote/webots_libs.sh" "$RT/webots" "$RT/syslibs"; then STATUS_LIBS=ok; else STATUS_LIBS=fail; fi
+  fi
 fi
 
 # 3. environment file for later shells
@@ -71,13 +75,15 @@ export WEBOTS_HOME="$RT/webots"
 export WEBOTS_PYTHON_COMMAND="$PY"
 export QT_QPA_PLATFORM=offscreen
 export PYTHONHASHSEED=0
+export LD_LIBRARY_PATH="$RT/syslibs\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+export ALSOFT_DRIVERS="-sndio"
 EOF
 # shellcheck disable=SC1091
 source "$RT/env.sh"
 
-# 4. scenarios of the bound study (train + validation days; never test)
+# 4. scenarios of the studies (train + validation days; never test)
 echo "--- scenarios"
-cd "$WEB" && "$PY" tools/bound_inputs.py && STATUS_INPUTS=ok
+cd "$WEB" && "$PY" tools/bound_inputs.py --design experiments/bound_study.json   && "$PY" tools/bound_inputs.py --design experiments/assign_study.json && STATUS_INPUTS=ok
 
 # 5. tests (the two pre-refactor checks compare against an old scenario.json and fail on the source branch too)
 echo "--- tests"
@@ -92,14 +98,14 @@ fi
 # 7. report
 cd "$WEB"
 STATUS_ENV=$STATUS_ENV STATUS_WEBOTS=$STATUS_WEBOTS STATUS_INPUTS=$STATUS_INPUTS STATUS_TESTS=$STATUS_TESTS \
-STATUS_SMOKE=$STATUS_SMOKE "$PY" - <<'PYEOF'
+STATUS_SMOKE=$STATUS_SMOKE STATUS_LIBS=$STATUS_LIBS "$PY" - <<'PYEOF'
 import json, os, platform, shutil, subprocess, sys
 def sh(*c):
     try:
         return subprocess.run(c, capture_output=True, text=True, timeout=60).stdout.strip()
     except Exception as e:
         return f"n/a ({e!r})"
-rep = {k.lower(): os.environ.get(k) for k in ("STATUS_ENV", "STATUS_WEBOTS", "STATUS_INPUTS", "STATUS_TESTS", "STATUS_SMOKE")}
+rep = {k.lower(): os.environ.get(k) for k in ("STATUS_ENV", "STATUS_WEBOTS", "STATUS_LIBS", "STATUS_INPUTS", "STATUS_TESTS", "STATUS_SMOKE")}
 rep.update(python=sys.version, platform=platform.platform(), cpu_count=os.cpu_count(),
            cpu=sh("bash", "-c", "grep -m1 'model name' /proc/cpuinfo"),
            memory=sh("bash", "-c", "grep MemTotal /proc/meminfo"),
@@ -110,9 +116,12 @@ for name in ("webots_smoke.json", "inputs_check.json"):
     p = os.path.join("results", name)
     if os.path.exists(p):
         rep[name] = json.load(open(p))
+p = os.path.join("..", ".runtime", "syslibs", "report.txt")
+if os.path.exists(p):
+    rep["webots_libs"] = open(p).read()
 json.dump(rep, open("results/setup_report.json", "w"), indent=2)
-print(json.dumps({k: rep[k] for k in ("status_env", "status_webots", "status_inputs", "status_tests", "status_smoke", "cpu_count", "gpu")}, indent=1))
+print(json.dumps({k: rep[k] for k in ("status_env", "status_webots", "status_libs", "status_inputs", "status_tests", "status_smoke", "cpu_count", "gpu")}, indent=1))
 PYEOF
 
-echo "=== setup done. Next: bash webots/remote/run_bounds.sh quick   (or full)"
+echo "=== setup done. Next: bash webots/remote/run_assign.sh   (or run_bounds.sh quick)"
 [ "$STATUS_ENV" = ok ] && [ "$STATUS_INPUTS" = ok ]

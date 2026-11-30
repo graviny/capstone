@@ -31,25 +31,38 @@ def main():
                         "--seed", "43", "--duration", f"{a.seconds:g}"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
         env = {**os.environ, "WES_MODULE": "wes_runner", "WES_SCHEDULER": "sched_verify", "VERIFY_POLICY": "event",
                "QUIT_AT_END": "1", "WEBOTS_PYTHON_COMMAND": sys.executable}
-        if sys.platform.startswith("linux"):
-            env.setdefault("QT_QPA_PLATFORM", "offscreen")      # no display needed (as on the lab server)
         env.pop("ASSIGN_WEIGHTS", None)
-        started = time.time()
+        attempts = [("default", env)]
+        if sys.platform.startswith("linux"):
+            off = {**env, "QT_QPA_PLATFORM": "offscreen"}          # no display needed (as on the lab server)
+            attempts = [("offscreen", off)]
+            if Path("/tmp/.X11-unix/X0").exists():                   # a desktop session (e.g. RustDesk) is running
+                disp = {**env, "DISPLAY": env.get("DISPLAY") or ":0"}
+                disp.pop("QT_QPA_PLATFORM", None)
+                attempts.append(("display", disp))
         (ROOT / "results").mkdir(exist_ok=True)
         log = ROOT / "results" / "webots_smoke_stdout.txt"
-        with log.open("w") as stream:
-            proc = subprocess.run([a.webots, "--batch", "--mode=fast", "--minimize", "--no-rendering", "--stdout",
-                                   "--stderr", "worlds/warehouse.wbt"], cwd=ROOT, env=env, stdout=stream,
-                                  stderr=subprocess.STDOUT, timeout=a.timeout_s)
-        out["exit_code"] = proc.returncode
-        runs = [p for p in (ROOT / "logs").glob("2023-04-21_*_batch") if p.stat().st_mtime >= started - 1]
-        summ = [p / "summary.json" for p in runs if (p / "summary.json").is_file()]
-        if summ:
-            s = json.loads(summ[0].read_text(encoding="utf-8"))
-            out.update(status="ok", log_dir=str(summ[0].parent.relative_to(ROOT)), duration_s=s.get("duration_s"),
-                       units_processed=s.get("research_metrics", {}).get("units_processed"))
-        else:
-            out.update(status="failed: no summary.json", stdout_tail=log.read_text(errors="replace")[-3000:])
+        out["attempts"] = []
+        for name, e in attempts:
+            started = time.time()
+            with log.open("w") as stream:
+                proc = subprocess.run([a.webots, "--batch", "--mode=fast", "--minimize", "--no-rendering", "--stdout",
+                                       "--stderr", "worlds/warehouse.wbt"], cwd=ROOT, env=e, stdout=stream,
+                                      stderr=subprocess.STDOUT, timeout=a.timeout_s)
+            runs = [p for p in (ROOT / "logs").glob("2023-04-21_*_batch") if p.stat().st_mtime >= started - 1]
+            summ = [p / "summary.json" for p in runs if (p / "summary.json").is_file()]
+            tail = log.read_text(errors="replace")[-3000:]
+            out["attempts"].append({"mode": name, "exit_code": proc.returncode, "ok": bool(summ),
+                                    "wall_s": round(time.time() - started, 1), "stdout_tail": None if summ else tail})
+            out["exit_code"] = proc.returncode
+            if summ:
+                s = json.loads(summ[0].read_text(encoding="utf-8"))
+                out.pop("stdout_tail", None)
+                out.update(status="ok", mode=name, log_dir=str(summ[0].parent.relative_to(ROOT)),
+                           duration_s=s.get("duration_s"),
+                           units_processed=s.get("research_metrics", {}).get("units_processed"))
+                break
+            out.update(status="failed: no summary.json", stdout_tail=tail)
     except subprocess.TimeoutExpired:
         out["status"] = f"timeout after {a.timeout_s} s"
     except Exception as e:  # noqa: BLE001

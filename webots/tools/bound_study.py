@@ -2,6 +2,7 @@
 the assignment policies under each condition? Lite simulator only; test dates are never read.
 
     python tools/bound_study.py --profile smoke|quick|full [--workers N] [--design experiments/bound_study.json]
+    python tools/bound_study.py --design experiments/assign_study.json --profile smoke|stage1|all
 
 Design (variants, policies, profiles): experiments/bound_study.json. Inputs: tools/bound_inputs.py.
 Every finished episode is appended to results/partial/<design>_<profile>.jsonl, so a stopped run resumes
@@ -46,7 +47,7 @@ from lite_sim import LiteSim  # noqa: E402
 from nav import GridMap  # noqa: E402
 from wes_runner import WES  # noqa: E402
 
-MODELS = {"cem": ROOT / "models/cem_v4_existing_r0.json", "hcem": ROOT / "models/hcem_v4_r0.json"}
+MODELS = {"cem": "models/cem_v4_existing_r0.json", "hcem": "models/hcem_v4_r0.json"}
 _cache = {}
 
 
@@ -54,8 +55,19 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def weights(name):
-    w = json.loads(MODELS[name].read_text(encoding="utf-8"))["weights"]
+def model_of(design, policy, robots):
+    """Weights file of a learned policy (relative to webots/), or None for a fixed rule. A design's
+    "models" entry is a path or {robot count: path} (weights trained for that many robots)."""
+    m = {**MODELS, **design.get("models", {})}.get(policy)
+    if isinstance(m, dict):
+        m = m.get(str(robots))
+        if m is None:
+            raise SystemExit(f"no weights of {policy} for {robots} robots in the design")
+    return m
+
+
+def weights(model):
+    w = json.loads((ROOT / model).read_text(encoding="utf-8"))["weights"]
     return [float(w.get(f, 0.0)) for f in sched_learned.FEATURES]
 
 
@@ -83,18 +95,19 @@ class HungarianCounted(sched_learned_hungarian.Scheduler):
                 st["differs_single_idle"] += differs
 
 
-def make_sched(policy, cfg):
+def make_sched(policy, cfg, model=None):
+    """Learned policies (a weights file): names starting with "hcem" pair with Hungarian, others greedily."""
     if policy == "team":
         return sched_verify.Scheduler(cfg)
     if policy == "heuristic":
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
-    if policy == "cem":
-        return sched_learned.Scheduler(cfg, weights=weights("cem"))
-    if policy == "hcem":
-        return HungarianCounted(cfg, weights=weights("hcem"))
-    raise ValueError(policy)
+    if model is None:
+        raise ValueError(f"{policy}: no weights file")
+    if policy.startswith("hcem"):
+        return HungarianCounted(cfg, weights=weights(model))
+    return sched_learned.Scheduler(cfg, weights=weights(model))
 
 
 class Probe:
@@ -176,16 +189,26 @@ def build_cfg(base, variant, env_seed):
 
 
 def run(job):
-    vname, variant, policy, path, env_seed, sample_s, duration = job
+    vname, variant, policy, path, env_seed, sample_s, duration, model, model_sha = job
     row = {"variant": vname, "policy": policy, "path": path, "env_seed": env_seed,
-           "part": Path(path).parent.name, "date": Path(path).stem.split("_")[0]}
+           "part": Path(path).parent.name, "date": Path(path).stem.split("_")[0], "robots": variant.get("robots", 8),
+           "model": model, "model_sha256": model_sha}
     t0 = time.time()
     try:
         base = _cache.get(path) or _cache.setdefault(path, json.loads(Path(path).read_text(encoding="utf-8")))
         cfg = build_cfg(base, variant, env_seed)
+        end = duration or base["episode"]["duration_s"]
+        units, orders = {}, set()
+        for w in base["outbound"]["waves"]:
+            if w["release_t"] <= end:
+                for ln in w["lines"]:
+                    units[ln["region"]] = units.get(ln["region"], 0) + ln["qty"]
+                    orders.add(ln["order"])
+        row["region_max_share"] = max(units.values()) / sum(units.values()) if units else None
+        row["orders_released"] = len(orders)
         key = json.dumps([base["world"], base["racks"], base.get("obstacles")])
         grid, fields = _cache.get(key) or _cache.setdefault(key, (GridMap(base), {}))
-        sched = make_sched(policy, cfg)
+        sched = make_sched(policy, cfg, model)
         probe = Probe(sched, cfg, sample_s)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             sim = LiteSim(cfg, WES(cfg, scheduler=probe, log_dir=tmp), grid=grid, fields=fields, **variant.get("sim", {}))
@@ -216,7 +239,7 @@ def run(job):
             never_assigned={k: v.get("never_assigned_non_cancelled") for k, v in tasks.items()},
             completed={k: v.get("completed") for k, v in tasks.items()},
         )
-        if policy == "hcem":
+        if policy.startswith("hcem"):
             row["match_stats"] = dict(sched.match_stats)
             row["match_all_steps"] = dict(sched.all_steps)
     except Exception as e:  # noqa: BLE001 - recorded; the study goes on
@@ -240,8 +263,15 @@ def plan_jobs(design, profile):
     split = json.loads((ROOT / design["split"]).read_text(encoding="utf-8"))
     variants = [v for v in design["variants"] if v["name"] in profile.get("variants", [v["name"] for v in design["variants"]])]
     policies = profile.get("policies", list(design["policies"]))
-    jobs, missing = [], []
+    jobs, missing, no_model = [], [], set()
     for v in variants:
+        models = {}
+        for policy in policies:
+            m = model_of(design, policy, v.get("robots", 8))
+            if m and not (ROOT / m).is_file():
+                no_model.add(f"{policy} ({m})")
+                continue
+            models[policy] = (m, sha(ROOT / m) if m else None)
         sset = design["scenario_sets"][v["set"]]
         for part in design["parts"]:
             seed = design["scenario_seeds"][part]
@@ -251,9 +281,13 @@ def plan_jobs(design, profile):
                     missing.append(str(path.relative_to(ROOT)))
                     continue
                 rel = str(path.relative_to(ROOT)).replace("\\", "/")
-                for policy in policies:
-                    for es in profile["env_seeds"]:
-                        jobs.append((v["name"], v, policy, rel, es, design.get("sample_s", 10.0), profile.get("duration_s")))
+                seeds = profile["env_seeds"]
+                for policy, (m, msha) in models.items():
+                    for es in (seeds.get(part, [0]) if isinstance(seeds, dict) else seeds):
+                        jobs.append((v["name"], v, policy, rel, es, design.get("sample_s", 10.0), profile.get("duration_s"),
+                                     m, msha))
+    if no_model:
+        print(f"not trained yet, skipped: {sorted(no_model)}", flush=True)
     return jobs, sorted(set(missing))
 
 
@@ -273,7 +307,10 @@ def manifest(design_path, jobs):
             "python": sys.version, "numpy": numpy.__version__, "scipy": scipy.__version__,
             "platform": platform.platform(), "cpu_count": os.cpu_count(), "host": socket.gethostname(),
             "design_sha256": sha(design_path),
-            "models": {k: {"path": str(p.relative_to(ROOT)), "sha256": sha(p)} for k, p in MODELS.items()},
+            "models": {m: {"sha256": sha(ROOT / m),
+                           **{k: v for k, v in json.loads((ROOT / m).read_text(encoding="utf-8")).items()
+                              if k in ("weights", "cost", "assign", "robots", "history")}}
+                       for m in sorted({j[7] for j in jobs if j[7]})},
             "scenarios": {p: sha(ROOT / p) for p in used}}
 
 
@@ -295,9 +332,9 @@ def main():
         print(f"WARNING: {len(missing)} scenario files missing (run tools/bound_inputs.py first), e.g. {missing[:3]}")
     if not jobs:
         raise SystemExit("no jobs: generate the inputs with tools/bound_inputs.py")
-    partial = a.out_dir / "partial" / f"{design['name']}_{a.profile}.jsonl"
+    partial = a.out_dir / "partial" / f"{design.get('partial') or design['name'] + '_' + a.profile}.jsonl"
     partial.parent.mkdir(parents=True, exist_ok=True)
-    keyf = lambda r: (r["variant"], r["policy"], r["path"], r["env_seed"])  # noqa: E731
+    keyf = lambda r: (r["variant"], r["policy"], r["path"], r["env_seed"], r.get("model_sha256"))  # noqa: E731
     done = {}
     if partial.exists():
         for line in partial.read_text(encoding="utf-8").splitlines():
@@ -305,7 +342,7 @@ def main():
                 r = json.loads(line)
                 if "error" not in r:
                     done[keyf(r)] = r
-    todo = [j for j in jobs if (j[0], j[2], j[3], j[4]) not in done]
+    todo = [j for j in jobs if (j[0], j[2], j[3], j[4], j[8]) not in done]
     started = dt.datetime.now(dt.timezone.utc)
     print(f"{len(jobs)} episodes in profile '{a.profile}', {len(done)} already done, {len(todo)} to run, "
           f"{a.workers} workers", flush=True)
@@ -322,7 +359,7 @@ def main():
                     print(f"{i}/{len(todo)} episodes, {time.time() - t0:.0f} s, about {eta / 60:.0f} min left"
                           + (f"  ERROR {r['variant']} {r['policy']} {r['date']}: {r['error'][:120]}" if "error" in r else ""),
                           flush=True)
-    planned = {(j[0], j[2], j[3], j[4]) for j in jobs}
+    planned = {(j[0], j[2], j[3], j[4], j[8]) for j in jobs}
     rows = [done[k] for k in sorted(done) if k in planned]
     failures = []
     for line in partial.read_text(encoding="utf-8").splitlines():
@@ -331,12 +368,12 @@ def main():
             if "error" in r and keyf(r) not in done:
                 failures.append(r)
     extras = {}
-    for name in ("setup_report.json", "inputs_check.json"):
+    for name in ("setup_report.json", "inputs_check.json", "training.json"):
         p = a.out_dir / name
         if p.exists():
             extras[name] = json.loads(p.read_text(encoding="utf-8"))
     stamp = started.strftime("%Y%m%d-%H%M%S")
-    out = a.out_dir / f"bound_study_{a.profile}_{stamp}.json.gz"
+    out = a.out_dir / f"{design.get('bundle', 'bound_study')}_{a.profile}_{stamp}.json.gz"
     bundle = {"format": "bound_study_bundle/1", "design": design, "profile_name": a.profile, "profile": profile,
               "started_utc": started.isoformat(), "finished_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
               "wall_s": round(time.time() - t0, 1), "episodes_planned": len(jobs), "episodes_ok": len(rows),
@@ -348,8 +385,8 @@ def main():
           f"{len(failures)} failed, {len(missing)} inputs missing)")
     try:
         sys.path.insert(0, str(ROOT / "tools"))
-        import bound_report
-        bound_report.report(bundle)
+        import importlib
+        importlib.import_module(design.get("report", "bound_report")).report(bundle)
     except Exception as e:  # noqa: BLE001
         print("report failed:", repr(e))
 

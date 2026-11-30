@@ -1,0 +1,63 @@
+{
+  "name": "assign_study_v1",
+  "purpose": "Robot assignment when robots are the bottleneck: 4, 6 and 8 robots, with the data's synthetic regions and with regions balanced over the lanes. Main question: does a learned score beat the distance Hungarian (H), and does that hold when the weights are trained for the robot count? Lite simulator only; test dates are never generated or read.",
+  "split": "experiments/split_marapr33_rl.json",
+  "parts": ["train", "validation"],
+  "scenario_seeds": {"train": 42, "validation": 43},
+  "scenario_sets": {
+    "errors": {"folder": "logs/marapr33_errors", "level": 0.065, "mix": "mixed", "slip_p": 0.01},
+    "errors_balanced": {"folder": "logs/assign_errors_balanced", "level": 0.065, "mix": "mixed", "slip_p": 0.01,
+                        "derive": {"from": "errors", "regions": "balanced"}}
+  },
+  "variants": [
+    {"name": "r4", "set": "errors", "robots": 4, "what": "4 robots, data regions"},
+    {"name": "r6", "set": "errors", "robots": 6, "what": "6 robots, data regions"},
+    {"name": "r8", "set": "errors", "robots": 8, "what": "8 robots, data regions (the v4-MA setting)"},
+    {"name": "r4_bal", "set": "errors_balanced", "robots": 4, "what": "4 robots, regions balanced over the lanes"},
+    {"name": "r6_bal", "set": "errors_balanced", "robots": 6, "what": "6 robots, regions balanced over the lanes"},
+    {"name": "r8_bal", "set": "errors_balanced", "robots": 8, "what": "8 robots, regions balanced over the lanes"}
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "heuristic": "linear HEURISTIC score, greedy pairing (CEM start)",
+    "H": "distance Hungarian (sched_hungarian)",
+    "cem8": "learned score trained with 8 robots, greedy pairing",
+    "hcem8": "learned score trained with 8 robots, Hungarian pairing",
+    "cem_r": "learned score trained for this robot count, greedy pairing",
+    "hcem_r": "learned score trained for this robot count, Hungarian pairing"
+  },
+  "models": {
+    "cem8": "models/cem_v4_existing_r0.json",
+    "hcem8": "models/hcem_v4_r0.json",
+    "cem_r": {"4": "models/assign/cem_r4.json", "6": "models/assign/cem_r6.json", "8": "models/cem_v4_existing_r0.json"},
+    "hcem_r": {"4": "models/assign/hcem_r4.json", "6": "models/assign/hcem_r6.json", "8": "models/hcem_v4_r0.json"}
+  },
+  "training": {
+    "script": "tools/train_assign.py",
+    "scenarios": "logs/marapr33_errors/train/*.json",
+    "args": ["--cost", "throughput", "--iters", "10", "--pop", "24", "--elite", "6", "--batch", "12", "--rng", "0"],
+    "runs": [
+      {"out": "models/assign/cem_r6.json", "robots": 6, "assign": "greedy"},
+      {"out": "models/assign/hcem_r6.json", "robots": 6, "assign": "hungarian"},
+      {"out": "models/assign/cem_r4.json", "robots": 4, "assign": "greedy"},
+      {"out": "models/assign/hcem_r4.json", "robots": 4, "assign": "hungarian"}
+    ],
+    "note": "Same data, cost and budget as the 8-robot models (cem_v4_existing_r0, hcem_v4_r0), so only the robot count differs. Training days only; validation and test days are never used to train."
+  },
+  "profiles": {
+    "smoke": {"days": {"train": ["2023-03-09"], "validation": ["2023-04-21"]}, "env_seeds": [0],
+              "variants": ["r6", "r6_bal"], "policies": ["team", "H", "cem8", "hcem8"], "duration_s": 600},
+    "stage1": {"days": {"train": "all", "validation": "all"}, "env_seeds": {"train": [0], "validation": [0, 1, 2, 3, 4]},
+               "policies": ["team", "heuristic", "H", "cem8", "hcem8"]},
+    "all": {"days": {"train": "all", "validation": "all"}, "env_seeds": {"train": [0], "validation": [0, 1, 2, 3, 4]}}
+  },
+  "partial": "assign_study_v1",
+  "bundle": "assign_study",
+  "report": "assign_report",
+  "sample_s": 10.0,
+  "notes": [
+    "Learned weights are trained on the training days: their training-day rows are in-sample. Claims use the validation days (3 days x 5 environment seeds).",
+    "At 8 robots cem_r and hcem_r are the 8-robot models themselves; their rows must equal cem8 and hcem8 (a determinism check).",
+    "errors_balanced changes only which lane each order goes to (synthetic in the data). A one-order day (e.g. 03-17) stays on one lane."
+  ]
+}

@@ -1,6 +1,29 @@
-# 원격 PC에서 상한 측정 실행 (Linux, sudo 없이)
+# 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 한 번에 실행
+## 배정 연구 (로봇 4·6·8대)
+
+이미 clone한 원격에서:
+
+```bash
+cd capstone
+git pull
+nohup bash webots/remote/all_assign.sh 12 > assign.log 2>&1 &
+tail -f assign.log
+```
+
+`12`는 작업자 수다. 셋업은 이미 된 부분은 건너뛰고, 고르게 나눈 지역 시나리오 생성과 Webots 라이브러리 보완(`libsndio.so.7` 등, sudo 없이)만 새로 한다. 그다음 차례로:
+
+1. `stage1`: 팀 WES, 휴리스틱, H, 8대로 학습한 가중치를 로봇 4·6·8대 × 지역 2가지에서 평가 (1260 에피소드, 약 1.5–2시간)
+2. 로봇 6대용 가중치 학습(greedy, Hungarian) 후 평가
+3. 로봇 4대용 가중치 학습 후 평가
+
+학습 한 번에 약 3–4시간이 걸려 전체는 하루 가까이 걸린다. 단계가 끝날 때마다 `RESULT FILE: .../webots/results/assign_study_<단계>_<시각>.json.gz`가 나오고, 각 파일에는 그때까지의 결과가 모두 들어 있다. **가장 최근 파일 하나만** 보내면 된다(`stage1` 파일을 먼저 보내도 된다). 중간에 끊기면 같은 명령으로 이어서 돈다(끝난 에피소드와 학습은 유지). 설계와 판정 규칙: `webots/docs/assign_study_design.md`.
+
+```bash
+scp <원격>:capstone/webots/results/assign_study_*.json.gz .
+```
+
+## 상한 측정 (한 번에 실행)
 
 ```bash
 git clone -b experiment/bound-study-20261130 https://github.com/graviny/capstone.git

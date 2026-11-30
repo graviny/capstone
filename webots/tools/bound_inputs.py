@@ -9,6 +9,11 @@ A set that already has all its files is skipped (--force regenerates). The gener
 files (scenario.json, worlds/warehouse.wbt, textures/gen); they are restored with git at the end.
 The errors and nominal sets are checked against experiments/marapr33_input_manifest.json (same files as
 the March-April runs). The check goes to results/inputs_check.json and into the result bundle.
+
+A set with "derive": {"from": <set>, "regions": "balanced"} is made from another set's files instead: the
+same scenarios with each order's synthetic outbound region reassigned in release order to the region with
+the fewest units so far (balance_regions). The regions are synthetic in the data, so this only removes
+days where one lane gets most of the demand; an order still goes to one lane.
 """
 import argparse
 import hashlib
@@ -26,6 +31,46 @@ TRACKED = ["scenario.json", "worlds/warehouse.wbt", "textures/gen", "data"]
 def sha(path):
     """Line endings normalised, so a Windows checkout compares equal to the Linux-made manifest."""
     return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def balance_regions(scn):
+    """Reassign each order's outbound region: orders in release order, each to the region (lane) with the
+    fewest units so far; ties by lane order. Changes the order lines only."""
+    ob = scn["outbound"]
+    regions = list(ob["lanes"])
+    load = dict.fromkeys(regions, 0)
+    region_of = {}
+    for w in sorted(ob["waves"], key=lambda w: (w["release_t"], w["created_t"])):
+        units = {}
+        for ln in w["lines"]:
+            if ln["order"] not in region_of:
+                units[ln["order"]] = units.get(ln["order"], 0) + ln["qty"]
+        for order, u in units.items():
+            r = min(regions, key=lambda r: (load[r], regions.index(r)))
+            region_of[order] = r
+            load[r] += u
+    for w in ob["waves"]:
+        for ln in w["lines"]:
+            ln["region"] = region_of[ln["order"]]
+    ob["region_assignment"] = {"rule": "balanced-release-order-v1", "units": load}
+    return scn
+
+
+def derive(design, split, name, sset):
+    src = design["scenario_sets"][sset["derive"]["from"]]
+    made = 0
+    for s_path, d_path in zip(expected(design, split, src), expected(design, split, sset)):
+        if not s_path.is_file():
+            continue
+        scn = json.loads(s_path.read_text(encoding="utf-8"))
+        if sset["derive"].get("regions") == "balanced":
+            scn = balance_regions(scn)
+        scn["derived_from"] = {"set": sset["derive"]["from"], "file": s_path.name, "sha256": sha(s_path),
+                               **sset["derive"]}
+        d_path.parent.mkdir(parents=True, exist_ok=True)
+        d_path.write_text(json.dumps(scn, indent=1), encoding="utf-8", newline="\n")
+        made += 1
+    print(f"{name}: derived {made} files from {sset['derive']['from']}", flush=True)
 
 
 def expected(design, split, sset):
@@ -54,6 +99,11 @@ def main():
             if not a.force and all(p.is_file() for p in files):
                 print(f"{name}: {len(files)} files already there, skipped", flush=True)
                 report["sets"][name] = {"files": len(files), "generated": False}
+                continue
+            if sset.get("derive"):
+                derive(design, split, name, sset)
+                missing = [str(p.relative_to(ROOT)) for p in files if not p.is_file()]
+                report["sets"][name] = {"files": len(files) - len(missing), "generated": True, "missing": missing}
                 continue
             sp = split_path
             if sset.get("generator"):
