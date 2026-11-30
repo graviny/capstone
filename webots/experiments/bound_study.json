@@ -1,0 +1,55 @@
+{
+  "name": "bound_study_v1",
+  "purpose": "Upper bounds per bottleneck before choosing what to learn: relax one constraint at a time and see how much the processed units rise, and how far apart the assignment policies are under each condition. Lite simulator only. Test dates are never generated or read.",
+  "split": "experiments/split_marapr33_rl.json",
+  "parts": ["train", "validation"],
+  "scenario_seeds": {"train": 42, "validation": 43},
+  "scenario_sets": {
+    "errors": {"folder": "logs/marapr33_errors", "level": 0.065, "mix": "mixed", "slip_p": 0.01},
+    "nominal": {"folder": "logs/marapr33_nominal", "level": 0, "mix": "mixed", "slip_p": 0.0},
+    "supply2_errors": {"folder": "logs/bound_supply2_errors", "level": 0.065, "mix": "mixed", "slip_p": 0.01,
+                       "generator": {"truck_cartons": 24, "truck_min_gap": 60.0}},
+    "supply2_nominal": {"folder": "logs/bound_supply2_nominal", "level": 0, "mix": "mixed", "slip_p": 0.0,
+                        "generator": {"truck_cartons": 24, "truck_min_gap": 60.0}}
+  },
+  "variants": [
+    {"name": "base", "set": "errors", "robots": 8, "what": "the v4-MA setting"},
+    {"name": "no_errors", "set": "nominal", "robots": 8, "what": "records always right: bound for handling record errors"},
+    {"name": "robots4", "set": "errors", "robots": 4, "what": "fewer robots"},
+    {"name": "robots6", "set": "errors", "robots": 6, "what": "fewer robots"},
+    {"name": "robots12", "set": "errors", "robots": 12, "what": "more robots: bound for robot capacity"},
+    {"name": "robots16", "set": "errors", "robots": 16, "what": "more robots: bound for robot capacity"},
+    {"name": "outbound_free", "set": "errors", "robots": 8, "outbound": {"load_s": 0.0, "turnaround_s": 0.0},
+     "what": "trucks load and come back at once: bound for the outbound lanes"},
+    {"name": "belt_fast", "set": "errors", "robots": 8, "belt": {"speed_mps": 1.0, "unload_s": 0.5},
+     "what": "inbound belt 4x faster: bound for inbound handling"},
+    {"name": "supply2", "set": "supply2_errors", "robots": 8, "what": "inbound trucks with twice the cartons, twice as often allowed: bound for supply"},
+    {"name": "travel_fast", "set": "errors", "robots": 8, "sim": {"slowdown": 0.25, "leg_s": 0.5, "yield_s": 0.0},
+     "what": "robots 4x faster, little turning and no giving way: bound for travel"},
+    {"name": "relaxed", "set": "supply2_errors", "robots": 8, "outbound": {"load_s": 0.0, "turnaround_s": 0.0},
+     "belt": {"speed_mps": 1.0, "unload_s": 0.5}, "what": "supply, belt and outbound relaxed together: robots become the bottleneck"},
+    {"name": "relaxed_robots4", "set": "supply2_errors", "robots": 4, "outbound": {"load_s": 0.0, "turnaround_s": 0.0},
+     "belt": {"speed_mps": 1.0, "unload_s": 0.5}, "what": "the same with 4 robots"},
+    {"name": "relaxed_no_errors", "set": "supply2_nominal", "robots": 8, "outbound": {"load_s": 0.0, "turnaround_s": 0.0},
+     "belt": {"speed_mps": 1.0, "unload_s": 0.5}, "what": "relaxed and records always right: record-error bound when robots are the bottleneck"}
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "heuristic": "linear HEURISTIC score, greedy pairing (CEM start)",
+    "H": "distance Hungarian (sched_hungarian)",
+    "cem": "learned score, greedy pairing (models/cem_v4_existing_r0.json)",
+    "hcem": "learned score, Hungarian pairing (models/hcem_v4_r0.json)"
+  },
+  "profiles": {
+    "smoke": {"days": {"train": ["2023-03-09"], "validation": ["2023-04-21"]}, "env_seeds": [0],
+              "variants": ["base", "outbound_free"], "policies": ["team", "hcem"], "duration_s": 600},
+    "quick": {"days": {"train": "every_4th", "validation": "all"}, "env_seeds": [0]},
+    "full": {"days": {"train": "all", "validation": "all"}, "env_seeds": [0, 1, 2]}
+  },
+  "sample_s": 10.0,
+  "notes": [
+    "cem and hcem were trained on these training days: their rows on train days are in-sample. The bounds come from the variants, not from the learned policies.",
+    "robots12/robots16 clone the 8 robots at the same homes (the lite simulator has no collisions).",
+    "travel_fast changes only the lite simulator's travel time model (LiteSim slowdown, leg_s, yield_s)."
+  ]
+}
