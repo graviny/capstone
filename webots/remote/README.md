@@ -35,7 +35,7 @@ scp <원격>:capstone/webots/results/bound_study_quick_*.json.gz .
 | `quick` | 학습 7일 + 검증 3일, 변형 13개, 정책 5개, 환경 시드 1개 | 650 |
 | `full` | 학습 27일 + 검증 3일, 변형 13개, 정책 5개, 환경 시드 3개 | 5850 |
 
-진행 중에 남은 시간이 표시된다. 중간에 끊겨도 같은 명령을 다시 실행하면 이어서 돈다(`results/partial/`).
+에피소드 하나는 가벼운 날 10–20초, 주문이 많은 날(예: 03-22, 5906개)은 수 분이 걸린다(랩 서버 기준 팀 WES 약 145초, Hungarian-CEM은 더 느림). 작업자 22개 정도면 `quick`은 대략 30분–1시간, `full`은 반나절 정도로 예상한다. 진행 중에 남은 시간이 표시된다. 중간에 끊겨도 같은 명령을 다시 실행하면 이어서 돈다(`results/partial/`).
 
 ```bash
 bash webots/remote/run_bounds.sh full        # 셋업이 끝난 뒤 다른 프로필만 돌릴 때
