@@ -1,6 +1,20 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 배정 연구 (로봇 4·6·8대)
+## 배정 연구 v2: 확인 작업 기한 (지금 돌릴 것)
+
+v1 실행(`run_assign.sh`)이 돌고 있으면 먼저 멈춘다. 같은 중간 결과 파일을 쓰기 때문이다.
+
+```bash
+pkill -f run_assign.sh; pkill -f assign_train.py; pkill -f train_assign.py; pkill -f bound_study.py
+cd ~/capstone
+git pull
+nohup bash webots/remote/run_deadline.sh 12 > deadline.log 2>&1 &
+tail -f deadline.log
+```
+
+약 1000 에피소드, 1.5시간 안팎. v1 stage1에서 끝난 결과는 다시 돌리지 않는다. 마지막 줄의 `RESULT FILE: .../assign_deadline_main_<시각>.json.gz` 하나를 보내면 된다. 설계와 판정 규칙: `webots/docs/assign_study_design.md`의 v2 절.
+
+## 배정 연구 v1 (로봇 4·6·8대)
 
 이미 clone한 원격에서:
 

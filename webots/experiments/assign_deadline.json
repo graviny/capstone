@@ -1,0 +1,144 @@
+{
+  "name": "assign_deadline_v2",
+  "purpose": "Assignment study v2 (2026-12-01): stage1 of v1 showed that the learned greedy weights (cem8, and cem_r6 retrained for 6 robots) beat H mainly by never assigning VERIFY tasks. v2 holds every policy to the same verify deadline (a VERIFY pending for 600 s goes first to the nearest idle robot) and checks whether the learned edge over H remains, with the weights already trained (no retraining). Lite simulator only; test dates are never generated or read.",
+  "split": "experiments/split_marapr33_rl.json",
+  "parts": [
+    "train",
+    "validation"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "scenario_sets": {
+    "errors": {
+      "folder": "logs/marapr33_errors",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01
+    }
+  },
+  "variants": [
+    {
+      "name": "r4",
+      "set": "errors",
+      "robots": 4,
+      "what": "4 robots, no deadline (rows shared with v1 stage1)"
+    },
+    {
+      "name": "r6",
+      "set": "errors",
+      "robots": 6,
+      "what": "6 robots, no deadline (rows shared with v1 stage1)"
+    },
+    {
+      "name": "r8",
+      "set": "errors",
+      "robots": 8,
+      "what": "8 robots, no deadline (rows shared with v1 stage1)"
+    },
+    {
+      "name": "r4_dl600",
+      "set": "errors",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "what": "4 robots, verify deadline 600 s"
+    },
+    {
+      "name": "r6_dl600",
+      "set": "errors",
+      "robots": 6,
+      "verify_deadline_s": 600.0,
+      "what": "6 robots, verify deadline 600 s"
+    },
+    {
+      "name": "r8_dl600",
+      "set": "errors",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "what": "8 robots, verify deadline 600 s"
+    },
+    {
+      "name": "r6_dl300",
+      "set": "errors",
+      "robots": 6,
+      "verify_deadline_s": 300.0,
+      "what": "6 robots, verify deadline 300 s (sensitivity)"
+    }
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "heuristic": "linear HEURISTIC score, greedy pairing (CEM start)",
+    "H": "distance Hungarian (sched_hungarian)",
+    "cem8": "learned score trained with 8 robots, greedy pairing",
+    "hcem8": "learned score trained with 8 robots, Hungarian pairing",
+    "cem_r": "learned score trained for this robot count, greedy pairing",
+    "hcem_r": "learned score trained for this robot count, Hungarian pairing"
+  },
+  "models": {
+    "cem8": "models/cem_v4_existing_r0.json",
+    "hcem8": "models/hcem_v4_r0.json",
+    "cem_r": {
+      "4": "models/assign/cem_r4.json",
+      "6": "models/assign/cem_r6.json"
+    },
+    "hcem_r": {
+      "4": "models/assign/hcem_r4.json",
+      "6": "models/assign/hcem_r6.json"
+    }
+  },
+  "profiles": {
+    "smoke": {
+      "days": {
+        "train": [
+          "2023-03-09"
+        ],
+        "validation": [
+          "2023-04-21"
+        ]
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "r6",
+        "r6_dl600"
+      ],
+      "policies": [
+        "team",
+        "H",
+        "cem8",
+        "hcem8"
+      ],
+      "duration_s": 900
+    },
+    "main": {
+      "days": {
+        "train": "all",
+        "validation": "all"
+      },
+      "env_seeds": {
+        "train": [
+          0
+        ],
+        "validation": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    }
+  },
+  "partial": "assign_study_v1",
+  "bundle": "assign_deadline",
+  "report": "assign_report",
+  "sample_s": 10.0,
+  "notes": [
+    "The no-deadline variants r4/r6/r8 have the same names and settings as in v1, so their finished v1 rows are reused (same partial file); only policies not run in v1 stage1 are new.",
+    "Weights not trained (e.g. cem_r4) are skipped. Weights trained for 4 robots in v1 used the throughput cost without a deadline.",
+    "Judge by day: environment seeds of the same day give nearly the same result, so the 15 validation episodes are about 3 independent samples.",
+    "At 8 robots the per-count weights are the 8-robot weights (cem8, hcem8), so cem_r and hcem_r are not run there."
+  ]
+}

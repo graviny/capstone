@@ -45,6 +45,7 @@ import sched_learned_hungarian  # noqa: E402
 import sched_verify  # noqa: E402
 from lite_sim import LiteSim  # noqa: E402
 from nav import GridMap  # noqa: E402
+from verify_deadline import Deadline  # noqa: E402
 from wes_runner import WES  # noqa: E402
 
 MODELS = {"cem": "models/cem_v4_existing_r0.json", "hcem": "models/hcem_v4_r0.json"}
@@ -60,9 +61,7 @@ def model_of(design, policy, robots):
     "models" entry is a path or {robot count: path} (weights trained for that many robots)."""
     m = {**MODELS, **design.get("models", {})}.get(policy)
     if isinstance(m, dict):
-        m = m.get(str(robots))
-        if m is None:
-            raise SystemExit(f"no weights of {policy} for {robots} robots in the design")
+        return m.get(str(robots), False)      # False: this policy is not part of the design at that robot count
     return m
 
 
@@ -209,7 +208,9 @@ def run(job):
         key = json.dumps([base["world"], base["racks"], base.get("obstacles")])
         grid, fields = _cache.get(key) or _cache.setdefault(key, (GridMap(base), {}))
         sched = make_sched(policy, cfg, model)
-        probe = Probe(sched, cfg, sample_s)
+        # verify deadline: enforced when the variant sets one, otherwise only measured (600 s)
+        dl = Deadline(sched, variant.get("verify_deadline_s", 600.0), enforce="verify_deadline_s" in variant)
+        probe = Probe(dl, cfg, sample_s)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             sim = LiteSim(cfg, WES(cfg, scheduler=probe, log_dir=tmp), grid=grid, fields=fields, **variant.get("sim", {}))
             probe.sim = sim
@@ -238,6 +239,7 @@ def run(job):
             waits={k: v.get("mean_first_assignment_wait_s") for k, v in tasks.items()},
             never_assigned={k: v.get("never_assigned_non_cancelled") for k, v in tasks.items()},
             completed={k: v.get("completed") for k, v in tasks.items()},
+            verify=dl.stats(),
         )
         if policy.startswith("hcem"):
             row["match_stats"] = dict(sched.match_stats)
@@ -268,6 +270,8 @@ def plan_jobs(design, profile):
         models = {}
         for policy in policies:
             m = model_of(design, policy, v.get("robots", 8))
+            if m is False:
+                continue
             if m and not (ROOT / m).is_file():
                 no_model.add(f"{policy} ({m})")
                 continue
@@ -289,6 +293,19 @@ def plan_jobs(design, profile):
     if no_model:
         print(f"not trained yet, skipped: {sorted(no_model)}", flush=True)
     return jobs, sorted(set(missing))
+
+
+def read_partial(path):
+    """Finished episodes of earlier runs; a line cut off by a killed run is skipped (it runs again)."""
+    if not path.exists():
+        return []
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
 
 
 def git(*args):
@@ -336,12 +353,12 @@ def main():
     partial.parent.mkdir(parents=True, exist_ok=True)
     keyf = lambda r: (r["variant"], r["policy"], r["path"], r["env_seed"], r.get("model_sha256"))  # noqa: E731
     done = {}
-    if partial.exists():
-        for line in partial.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                r = json.loads(line)
-                if "error" not in r:
-                    done[keyf(r)] = r
+    for r in read_partial(partial):
+        if "error" not in r:
+            done[keyf(r)] = r
+    if partial.exists() and partial.stat().st_size and not partial.read_bytes().endswith(b"\n"):
+        with partial.open("a", encoding="utf-8") as fh:      # a run killed mid-line: start the next row on a new line
+            fh.write("\n")
     todo = [j for j in jobs if (j[0], j[2], j[3], j[4], j[8]) not in done]
     started = dt.datetime.now(dt.timezone.utc)
     print(f"{len(jobs)} episodes in profile '{a.profile}', {len(done)} already done, {len(todo)} to run, "
@@ -362,11 +379,9 @@ def main():
     planned = {(j[0], j[2], j[3], j[4], j[8]) for j in jobs}
     rows = [done[k] for k in sorted(done) if k in planned]
     failures = []
-    for line in partial.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            r = json.loads(line)
-            if "error" in r and keyf(r) not in done:
-                failures.append(r)
+    for r in read_partial(partial):
+        if "error" in r and keyf(r) not in done:
+            failures.append(r)
     extras = {}
     for name in ("setup_report.json", "inputs_check.json", "training.json"):
         p = a.out_dir / name
