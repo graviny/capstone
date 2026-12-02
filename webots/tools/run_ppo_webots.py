@@ -26,9 +26,18 @@ MODEL = {"bc": ROOT / "models/ppo_marapr33_r0/frozen_bc.json",
          "ppo_r0": ROOT / "models/ppo_marapr33_r0/selection_frozen.json",
          "ppo_r1": ROOT / "models/ppo_marapr33_r1/selection_frozen.json",
          # r2: PPO outputs the linear weights every 300 s (tools/train_ppo_weights.py --select)
-         "ppo_r2": ROOT / "models/ppo_marapr33_r2_cont/selection_0300_frozen.json"}
+         "ppo_r2": ROOT / "models/ppo_marapr33_r2_cont/selection_0300_frozen.json",
+         # r1 variants (tools/train_ppo_group.py): r3 gamma = 1, r4 BC auxiliary loss, r5 lr 1e-3
+         "ppo_r3": ROOT / "models/ppo_marapr33_r3/selection_frozen.json",
+         "ppo_r4": ROOT / "models/ppo_marapr33_r4/selection_frozen.json",
+         "ppo_r5": ROOT / "models/ppo_marapr33_r5/selection_frozen.json"}
 POLICIES = {"bc": "sched_ppo_webots", "ppo": "sched_ppo_webots", "ppo_r0": "sched_ppo_webots",
-            "ppo_r1": "sched_ppo_webots", "ppo_r2": "sched_ppo_weights_webots"}
+            "ppo_r1": "sched_ppo_webots", "ppo_r2": "sched_ppo_weights_webots",
+            "ppo_r3": "sched_ppo_webots", "ppo_r4": "sched_ppo_webots", "ppo_r5": "sched_ppo_webots"}
+# r2 replications (training seeds 1-3) and decision-period variants; same trainer and inference as ppo_r2
+for _r in ("r2_s1", "r2_s2", "r2_s3", "r2_p150", "r2_p600"):
+    MODEL[f"ppo_{_r}"] = ROOT / f"models/ppo_marapr33_{_r}/selection_frozen.json"
+    POLICIES[f"ppo_{_r}"] = "sched_ppo_weights_webots"
 
 
 def digest(path):
@@ -101,7 +110,7 @@ def main():
                                    QT_QPA_PLATFORM="offscreen", WES_MODULE="wes_runner",
                                    WES_SCHEDULER=POLICIES[policy], VERIFY_POLICY="event", QUIT_AT_END="1")
                         env.pop("ASSIGN_WEIGHTS", None)
-                        env["PPO_WEIGHTS_JSON" if policy == "ppo_r2" else "PPO_POLICY_JSON"] = str(MODEL[policy])
+                        env["PPO_WEIGHTS_JSON" if POLICIES[policy] == "sched_ppo_weights_webots" else "PPO_POLICY_JSON"] = str(MODEL[policy])
                         started = dt.datetime.now(dt.timezone.utc).isoformat()
                         print(f"START {key} {started}", flush=True)
                         stdout_path = ROOT / f"logs/ppo_webots_{part}_{day}_{condition}_{policy}.txt"

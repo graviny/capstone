@@ -144,6 +144,10 @@ def main():
     ap.add_argument("--torch-threads", type=int, default=4)
     ap.add_argument("--rng", type=int, default=0)
     ap.add_argument("--stop-at", help="local ISO time: finish the current iteration, evaluate, stop")
+    ap.add_argument("--bc-aux", type=float, default=0.0,
+                    help="BC auxiliary loss weight (DAPG-style): cross-entropy on linear-teacher decisions, decays linearly to 0")
+    ap.add_argument("--bc-aux-batch", type=int, default=512)
+    ap.add_argument("--tag", default="r1", help="run label written to history.json")
     args = ap.parse_args()
 
     expand = lambda pats: sorted({p for pat in pats for p in glob.glob(pat)})  # noqa: E731
@@ -165,7 +169,7 @@ def main():
     with np.load(args.init) as z:
         init = {k: z[k] for k in z.files}
     log_path = args.out / "history.json"
-    hist = {"algorithm": "ppo_candidate_scoring_group_baseline",
+    hist = {"algorithm": "ppo_candidate_scoring_group_baseline", "tag": args.tag,
             "changes_vs_r0": ["4 scenarios x 4 runs per iteration (same scenario + env seed in a group, different action seeds)",
                               "advantage: leave-one-out time-indexed group baseline on discounted return-to-go",
                               "entropy coefficient 0.001 (r0 0.01)", "start from r0 BC (no BC retraining)"],
@@ -203,6 +207,13 @@ def main():
 
     with Pool(args.workers, maxtasksperchild=8) as pool:
         evaluate(pool, "bc", 0)                      # must match r0's BC eval (same network, same rule)
+        bcd = None
+        if args.bc_aux > 0:                          # teacher decisions on every training scenario (as r0's BC data)
+            teps = [e for e in pool.map(base.rollout, [(p, 0, args.robots, "teacher", None) for p in train]) if e.get("n_dec")]
+            tX, tM, tG, tA = pad(teps)
+            bcd = (torch.tensor(tX), torch.tensor(tM), torch.tensor(tG), torch.tensor(tA, dtype=torch.long))
+            hist["bc_aux_data"] = {"episodes": len(teps), "decisions": int(len(tA))}
+            log(f"bc aux data: {len(tA)} teacher decisions from {len(teps)} episodes")
         for it in range(1, args.iters + 1):
             params = to_numpy(net)
             groups = [(rng.choice(train), rng.randrange(1, 10 ** 6)) for _ in range(args.groups)]
@@ -240,6 +251,12 @@ def main():
                     ent = -(probs * logp_all.masked_fill(~Mt[b], 0.0)).sum(1).mean()
                     vl = ((v - ret[b]) ** 2).mean()
                     loss = pg + args.vf * vl - ent_c * ent
+                    if bcd is not None:
+                        bc_c = args.bc_aux * max(0.0, 1.0 - it / args.iters)
+                        tb = torch.randint(0, len(bcd[3]), (args.bc_aux_batch,))
+                        tl, _ = net(bcd[0][tb], bcd[1][tb], bcd[2][tb])
+                        bc_ce = torch.nn.functional.cross_entropy(tl, bcd[3][tb])
+                        loss = loss + bc_c * bc_ce
                     opt.zero_grad()
                     loss.backward()
                     torch.nn.utils.clip_grad_norm_(net.parameters(), 0.5)
