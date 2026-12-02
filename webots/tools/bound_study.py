@@ -94,14 +94,35 @@ class HungarianCounted(sched_learned_hungarian.Scheduler):
                 st["differs_single_idle"] += differs
 
 
+class Batch:
+    """Plans only every period_s (a batching window, as large systems match in periodic batches): robots and
+    tasks that become free in between wait for the next batch. Events are still handled at once."""
+
+    def __init__(self, sched, period_s):
+        self.sched, self.period, self.next_t = sched, float(period_s), 0.0
+
+    def plan(self, s):
+        if s.t + 1e-9 < self.next_t:
+            return []
+        self.next_t = s.t + self.period
+        return self.sched.plan(s)
+
+    def __getattr__(self, name):
+        return getattr(self.sched, name)
+
+
 def make_sched(policy, cfg, model=None):
     """Learned policies (a weights file): names starting with "hcem" pair with Hungarian, others greedily."""
     if policy == "team":
         return sched_verify.Scheduler(cfg)
-    if policy == "heuristic":
+    if policy in ("heuristic", "heur"):
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
+    if policy == "heur_commit":         # heuristic score; a busy robot that wins a task keeps it (one-step chaining)
+        sc = sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
+        sc.commit = True
+        return sc
     if model is None:
         raise ValueError(f"{policy}: no weights file")
     if policy.startswith("hcem"):
@@ -120,12 +141,25 @@ class Probe:
         self.lanes = {reg: v["slots"] for reg, v in cfg["outbound"]["lanes"].items()}
         self.acc = {"samples": 0, "idle": 0, "idle_with_work": 0, "no_work": 0, "feasible": 0,
                     "buffer_occ": 0.0, "buffer_full": 0, "lane_occ": 0.0, "any_lane_full": 0, "lanes_full": 0,
-                    "belt": 0, "pick_wait_s": {"stock": 0.0, "lane_full": 0.0, "robot": 0.0}, "pending_picks": 0}
+                    "belt": 0, "pick_wait_s": {"stock": 0.0, "stock_hidden": 0.0, "lane_full": 0.0, "robot": 0.0},
+                    "pending_picks": 0}
+        # Every decision step: idle transport robots (k) and new assignments made together (m), as histograms
+        # {k: steps}; k_assign: idle robots on the steps that assigned something (the size of the matching
+        # problem actually solved). Pairing can only matter where two or more robots are matched at once.
+        self.idle_hist, self.assign_hist, self.k_assign_hist = {}, {}, {}
 
     def plan(self, s):
         if self.sim is not None and s.t + 1e-9 >= self.next_t:
             self.sample(s)
-        return self.sched.plan(s)
+        k = sum(1 for r in s.idle_robots() if r["id"] in self.transport)
+        if k:
+            self.idle_hist[k] = self.idle_hist.get(k, 0) + 1
+        out = self.sched.plan(s)
+        m = sum(1 for d in out if d.get("action") == "EXECUTE")
+        if m:
+            self.assign_hist[m] = self.assign_hist.get(m, 0) + 1
+            self.k_assign_hist[k] = self.k_assign_hist.get(k, 0) + 1
+        return out
 
     def sample(self, s):
         dt_ = 0.0 if self.last_t is None else s.t - self.last_t
@@ -138,6 +172,8 @@ class Probe:
                        if r["item"] is not None and r["reserved_by"] is None and w.slots[sid]["kind"] == "rack"}
             lane_ok = {reg: s.lane_free_slot(reg, exclude=()) is not None for reg in self.lanes}
             pending = s.pending_tasks()
+            physical = {sim.sku_of[lpn] for sid, lpn in sim.occupant.items()
+                        if lpn is not None and sim.slots[sid]["kind"] == "rack"}
             feas = 0
             for t in pending:
                 if t["task_type"] == "PICK":
@@ -168,6 +204,8 @@ class Probe:
                 why = ("stock" if t["item_id"] not in stocked else
                        "lane_full" if not lane_ok.get(t["region"], False) else "robot")
                 a["pick_wait_s"][why] += dt_
+                if why == "stock" and t["item_id"] in physical:      # on a shelf, but not in the record
+                    a["pick_wait_s"]["stock_hidden"] += dt_
         except Exception:                                    # a probe failure must not change the run
             a["probe_errors"] = a.get("probe_errors", 0) + 1
 
@@ -208,6 +246,8 @@ def run(job):
         key = json.dumps([base["world"], base["racks"], base.get("obstacles")])
         grid, fields = _cache.get(key) or _cache.setdefault(key, (GridMap(base), {}))
         sched = make_sched(policy, cfg, model)
+        if variant.get("batch_s"):
+            sched = Batch(sched, variant["batch_s"])
         # verify deadline: enforced when the variant sets one, otherwise only measured (600 s)
         dl = Deadline(sched, variant.get("verify_deadline_s", 600.0), enforce="verify_deadline_s" in variant)
         probe = Probe(dl, cfg, sample_s)
@@ -240,6 +280,12 @@ def run(job):
             never_assigned={k: v.get("never_assigned_non_cancelled") for k, v in tasks.items()},
             completed={k: v.get("completed") for k, v in tasks.items()},
             verify=dl.stats(),
+            idle_hist={str(k): v for k, v in sorted(probe.idle_hist.items())},
+            assign_hist={str(k): v for k, v in sorted(probe.assign_hist.items())},
+            k_assign_hist={str(k): v for k, v in sorted(probe.k_assign_hist.items())},
+            robot_travel=s.get("robot_travel"), record_fix=s.get("record_fix"), passive=s.get("passive"),
+            record_quality=s.get("record_quality"),
+            n_robots=len(cfg["robots"]), rack_slots=sum(1 for sl in cfg["slots"] if sl["kind"] == "rack"),
         )
         if policy.startswith("hcem"):
             row["match_stats"] = dict(sched.match_stats)
@@ -268,7 +314,7 @@ def plan_jobs(design, profile):
     jobs, missing, no_model = [], [], set()
     for v in variants:
         models = {}
-        for policy in policies:
+        for policy in [p for p in policies if p in v.get("policies", policies)]:
             m = model_of(design, policy, v.get("robots", 8))
             if m is False:
                 continue

@@ -38,13 +38,17 @@ def table(rows, variants, policies, part, keep=lambda r: True, title=""):
         return
     print(f"{'variant':9s} {'n':>3s} {'team':>6s}  " + "  ".join(f"{p:>23s}" for p in policies if p != "team"))
     for v in variants:
-        keys = [k for k in by if k[0] == v and all(p in by[k] for p in policies)]
-        if not keys:
+        here = [p for p in policies if any(k[0] == v and p in by[k] for k in by)]   # policies run in this variant
+        keys = [k for k in by if k[0] == v and all(p in by[k] for p in here)]
+        if not keys or "team" not in here or "H" not in here:
             continue
-        tot = {p: sum(by[k][p]["processed"] for k in keys) for p in policies}
+        tot = {p: sum(by[k][p]["processed"] for k in keys) for p in here}
         cells = []
         for p in policies:
             if p == "team":
+                continue
+            if p not in here:
+                cells.append("-")
                 continue
             vs_team = (tot[p] / tot["team"] - 1) * 100 if tot["team"] else 0.0
             if p == "H":

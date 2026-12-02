@@ -1,0 +1,540 @@
+{
+  "name": "probe_v1",
+  "purpose": "Direction probes (2026-12-02): (S) how often several robots are matched at once as fleets and floors grow and when decisions are batched, and whether distance pairing still beats the team rule; (A) how much robot time is empty travel to the next task and whether one-step chaining helps; (B) how often transport robots drive past each rack slot, how fast wrong records would be seen, and what reporting those reads changes, with the current and with hidden-stock errors. Lite simulator only. Any day of the dataset except the reserved Sep-Oct holdout.",
+  "split": "experiments/split_probe_v1.json",
+  "parts": [
+    "train"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "manifest_check": false,
+  "scenario_sets": {
+    "std_mixed": {
+      "folder": "logs/probe_std_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01
+    },
+    "std_mixed_s2": {
+      "folder": "logs/probe_std_mixed_s2",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "std_hidden": {
+      "folder": "logs/probe_std_hidden20",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01
+    },
+    "lrg_mixed": {
+      "folder": "logs/probe_lrg_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_hidden": {
+      "folder": "logs/probe_lrg_hidden20",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "S_std_base_r8",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "standard layout, current constraints, 8 robots (link to earlier results)"
+    },
+    {
+      "name": "S_std_rlx_r4",
+      "set": "std_mixed_s2",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "standard layout, supply/belt/outbound relaxed (robots bind), 4 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_std_rlx_r8",
+      "set": "std_mixed_s2",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 8 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_std_rlx_r16",
+      "set": "std_mixed_s2",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 16 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_std_rlx_r32",
+      "set": "std_mixed_s2",
+      "robots": 32,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 32 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_lrg_rlx_r8",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "large layout (2x floor, 480 rack slots), relaxed, 8 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_lrg_rlx_r16",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 16 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_lrg_rlx_r32",
+      "set": "lrg_mixed",
+      "robots": 32,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 32 robots",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "S_std_rlx_r16_b5",
+      "set": "std_mixed_s2",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 16 robots, decisions in 5 s batches",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "batch_s": 5.0
+    },
+    {
+      "name": "S_lrg_rlx_r16_b5",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "heur_commit"
+      ],
+      "what": "same, 16 robots, decisions in 5 s batches",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "batch_s": 5.0
+    },
+    {
+      "name": "B_std_mixed_r4_m",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, mixed errors, passive reads measure"
+    },
+    {
+      "name": "B_std_mixed_r4_r",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, mixed errors, passive reads report"
+    },
+    {
+      "name": "B_std_mixed_r8_m",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, mixed errors, passive reads measure"
+    },
+    {
+      "name": "B_std_mixed_r8_r",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, mixed errors, passive reads report"
+    },
+    {
+      "name": "B_std_hidden_r4_m",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden errors, passive reads measure"
+    },
+    {
+      "name": "B_std_hidden_r4_r",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden errors, passive reads report"
+    },
+    {
+      "name": "B_std_hidden_r8_m",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden errors, passive reads measure"
+    },
+    {
+      "name": "B_std_hidden_r8_r",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden errors, passive reads report"
+    },
+    {
+      "name": "B_lrg_mixed_r16_m",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "large layout, relaxed, 16 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "B_lrg_mixed_r16_r",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "large layout, relaxed, 16 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "B_lrg_hidden_r16_m",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "large layout, relaxed, 16 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "B_lrg_hidden_r16_r",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "large layout, relaxed, 16 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    }
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "H": "distance Hungarian over idle robots (sched_hungarian)",
+    "heur": "linear heuristic score (distance, busy, pick), greedy pairing, busy robots as candidates",
+    "heur_commit": "heur, and a busy robot that wins a task keeps it (one-step chaining)"
+  },
+  "profiles": {
+    "smoke": {
+      "days": {
+        "train": [
+          "2023-02-01"
+        ]
+      },
+      "env_seeds": [
+        0
+      ],
+      "duration_s": 600,
+      "variants": [
+        "S_std_rlx_r8",
+        "S_lrg_rlx_r16",
+        "B_std_hidden_r8_m",
+        "B_std_hidden_r8_r"
+      ]
+    },
+    "main": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ]
+    }
+  },
+  "partial": "probe_v1",
+  "bundle": "probe_study",
+  "report": "probe_report",
+  "sample_s": 10.0,
+  "notes": [
+    "Every variant holds every policy to the same verify deadline (600 s, lib/verify_deadline.py).",
+    "Robots beyond the scenario's homes (8 standard, 14 large) are clones at the same homes; the lite simulator has no collisions, so congestion is not in these numbers.",
+    "Passive reads follow agent.visible without the camera angle (both sides of the aisle within read_m): an upper estimate of what a camera sees.",
+    "One environment seed per day: days are the samples."
+  ]
+}

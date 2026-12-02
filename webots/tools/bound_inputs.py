@@ -123,7 +123,9 @@ def main():
             report["sets"][name] = {"files": len(files) - len(missing), "generated": True, "missing": missing}
     finally:
         subprocess.run(["git", "restore", "--", *TRACKED], cwd=ROOT, check=False)
-    if MANIFEST.exists():
+        # The large layout writes textures for slots the base layout does not have (untracked, generated).
+        subprocess.run(["git", "clean", "-fq", "--", "textures/gen"], cwd=ROOT, check=False)
+    if MANIFEST.exists() and design.get("manifest_check", True):
         rows = json.loads(MANIFEST.read_text(encoding="utf-8"))["scenarios"]
         same = diff = absent = 0
         diffs = []

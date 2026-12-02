@@ -1,6 +1,19 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 배정 연구 v2: 확인 작업 기한 (지금 돌릴 것)
+## 방향 탐색 (지금 돌릴 것)
+
+규모와 짝짓기 구조, 빈 이동과 작업 잇기, 지나가며 읽기(확인 얹기)를 한 번에 잰다. 설계와 판정 규칙: `webots/docs/probe_design.md`.
+
+```bash
+cd ~/capstone
+git pull
+nohup bash webots/remote/run_probe.sh 12 > probe.log 2>&1 &
+tail -f probe.log
+```
+
+시나리오를 먼저 만들고(5묶음 × 16일, 10–20분) 1,024 에피소드를 돈다(2–3시간 예상). 마지막 줄의 `RESULT FILE: .../probe_study_main_<시각>.json.gz` 하나를 보내면 된다. 끊기면 같은 명령으로 이어서 돈다. 다른 실험이 돌고 있으면 시작하지 않는다.
+
+## 배정 연구 v2: 확인 작업 기한
 
 v1 실행(`run_assign.sh`)이 돌고 있으면 먼저 멈춘다. 같은 중간 결과 파일을 쓰기 때문이다.
 

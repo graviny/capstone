@@ -21,6 +21,15 @@ What is simpler:
   looking  a robot always reads the label (no UNREADABLE)
   shortcut: the patrol idle sweep is not modelled (off by default).
 
+Optional measurements (off by default, results unchanged when off):
+  passive="measure"  every robot's camera reads the rack labels it drives past (within read_m, same
+                     aisle side, as agent.visible), along the grid path of each leg; only counted
+                     (coverage, and how soon a wrong record would have been seen), nothing reported.
+  passive="report"   the same reads are reported to the WES as OBSERVATION_RESULT (source "passive"),
+                     so the WMS corrects the records (slots of active tasks are skipped).
+  Always: travel split into loaded / to a task / parking (m and s), and how long wrong rack records
+  stay wrong until fixed (sampled every STATS_PERIOD_S).
+
 Usage (from webots/):
   python lib/lite_sim.py [--scheduler sched_verify --policy event] [--duration 3600]
                          [--seeds 0 1 2] [--slowdown 1.0 --leg-s 2 --yield-s 1]
@@ -73,10 +82,14 @@ def distance_field(grid, goal):
 
 
 class LiteSim:
-    def __init__(self, cfg, wes, dt=0.5, slowdown=1.0, leg_s=2.0, yield_s=1.0, grid=None, fields=None, event_sink=None):
+    def __init__(self, cfg, wes, dt=0.5, slowdown=1.0, leg_s=2.0, yield_s=1.0, grid=None, fields=None, event_sink=None,
+                 passive=None):
         """grid, fields: pass the same GridMap and dict to many episodes of one layout, so the
-        distance fields are computed once."""
+        distance fields are computed once. passive: None, "measure" or "report" (module docstring)."""
+        if passive not in (None, "measure", "report"):
+            raise ValueError(f"passive: {passive}")
         self.cfg, self.wes, self.dt = cfg, wes, dt
+        self.passive = passive
         self.event_sink = event_sink
         self.slowdown, self.leg_s, self.yield_s = slowdown, leg_s, yield_s
         self.by_task = cfg["nav"].get("traffic_priority", "id") == "task"
@@ -99,7 +112,8 @@ class LiteSim:
 
         self.robots = {r["id"]: {"id": r["id"], "role": r["role"], "home": tuple(r["home"]), "pos": tuple(r["home"]),
                                  "task": None, "phase": None, "holding": None, "leg": None, "timer": None,
-                                 "idle_since": 0.0, "parked": True, "busy_s": 0.0, "dist": 0.0}
+                                 "idle_since": 0.0, "parked": True, "busy_s": 0.0, "dist": 0.0,
+                                 "travel": {"loaded": [0.0, 0.0], "to_task": [0.0, 0.0], "park": [0.0, 0.0]}}
                        for r in cfg["robots"]}
         self.task_src, self.task_dest = {}, {}
 
@@ -124,6 +138,21 @@ class LiteSim:
         self.counts = {}
         self.unit_wait = {}                # order -> release times of its units not shipped yet
         self.unit_leads = []               # release -> shipped, s, per shipped unit
+        # Wrong rack records: since when (sampled), and how long the fixed ones stayed wrong.
+        self.rack_ids = [sid for sid, sl in self.slots.items() if sl["kind"] == "rack"]
+        self.wrong_since, self.fix_delays = {}, []
+        # Passive label reads (passive="measure" / "report").
+        self.p_times, self.p_first, self.p_delays = {}, {}, []
+        self.p_detect, self.p_emitted = 0, 0
+        self._vis_cache, self._path_cache = {}, {}
+        if passive:
+            rows = [rk["y"] for rk in cfg["racks"]]
+            self._rack_xy = {sid: (self.slots[sid]["pos"][0], self.slots[sid]["pos"][1],
+                                   min(rows, key=lambda y: abs(y - self.slots[sid]["pos"][1])))
+                             for sid in self.rack_ids}
+            self._buckets = {}
+            for sid, (x, y, _) in self._rack_xy.items():
+                self._buckets.setdefault((int(math.floor(x)), int(math.floor(y))), []).append(sid)
 
     # ------------------------------------------------------------ helpers
     def gt_sku(self, sid):
@@ -174,8 +203,96 @@ class LiteSim:
         leg = r["leg"]
         if leg is not None:
             r["pos"] = self.where(r, t)
-            r["dist"] += leg["m"] * min(1.0, (t - leg["t0"]) / max(leg["t1"] - leg["t0"], 1e-9))
+            f = min(1.0, (t - leg["t0"]) / max(leg["t1"] - leg["t0"], 1e-9))
+            r["dist"] += leg["m"] * f
+            tr = r["travel"][leg.get("kind", "to_task")]
+            tr[0] += leg["m"] * f
+            tr[1] += max(0.0, min(t, leg["t1"]) - leg["t0"])
             r["leg"] = None
+            if self.passive and f > 0:
+                self.passive_reads(r, leg, f, t)
+
+    # ------------------------------------------------- passive label reads
+    def leg_cells(self, leg):
+        """Grid cells (every 3rd, 0.3 m apart) of the path a leg drives: down the goal's distance field."""
+        g = self.grid.nearest_free(self.grid.to_cell(leg["to"]), set())
+        a = self.grid.nearest_free(self.grid.to_cell(leg["from"]), set())
+        key = (a, g)
+        if key in self._path_cache:
+            return self._path_cache[key]
+        if g not in self.fields:
+            self.path_m(leg["from"], leg["to"])
+        f, nx, ny = self.fields[g], self.grid.nx, self.grid.ny
+        cur, cells = a, [a]
+        for _ in range(20000):
+            i, j = cur
+            here = f[i * ny + j]
+            if here <= 0 or here == math.inf:
+                break
+            best, bv = None, here
+            for di, dj, _w in NEIGHBORS:
+                ni, nj = i + di, j + dj
+                if 0 <= ni < nx and 0 <= nj < ny and f[ni * ny + nj] < bv:
+                    best, bv = (ni, nj), f[ni * ny + nj]
+            if best is None:
+                break
+            cur = best
+            cells.append(cur)
+        out = cells[::3] + ([cells[-1]] if len(cells) % 3 != 1 else [])
+        if len(self._path_cache) > 20000:
+            self._path_cache.clear()
+        self._path_cache[key] = out
+        return out
+
+    def visible(self, cell):
+        """Rack slots whose labels a robot at this cell can read (agent.visible without the camera angle)."""
+        if cell in self._vis_cache:
+            return self._vis_cache[cell]
+        x, y = self.grid.to_world(cell)
+        read = self.per["read_m"]
+        bx, by = int(math.floor(x)), int(math.floor(y))
+        out = []
+        for i in range(bx - 2, bx + 3):
+            for j in range(by - 2, by + 3):
+                for sid in self._buckets.get((i, j), ()):
+                    sx, sy, ry = self._rack_xy[sid]
+                    if math.hypot(sx - x, sy - y) <= read and (y - ry) * (sy - ry) > 0 and abs(y - ry) < 1.6:
+                        out.append(sid)
+        self._vis_cache[cell] = out = tuple(out)
+        return out
+
+    def busy_slots(self):
+        return {x for r in self.robots.values() if r["task"]
+                for x in (self.task_src.get(r["task"]["task_id"]), self.task_dest.get(r["task"]["task_id"])) if x}
+
+    def passive_reads(self, r, leg, f, t):
+        cells = self.leg_cells(leg)
+        if not cells:
+            return
+        k = max(1, math.ceil(f * len(cells)))
+        seen = {}
+        for idx in range(k):
+            for sid in self.visible(cells[idx]):
+                if sid not in seen:
+                    seen[sid] = leg["t0"] + (leg["t1"] - leg["t0"]) * idx / len(cells)
+        if not seen:
+            return
+        busy, rec = self.busy_slots(), self.wes.wms.rec
+        for sid, tob in seen.items():
+            self.p_times.setdefault(sid, []).append(tob)
+            if sid in busy:
+                continue
+            truth = self.gt_sku(sid)
+            if rec[sid]["item"] != truth:
+                since = self.wrong_since.get(sid)
+                if since is not None and self.p_first.get(sid) != since:   # first read of this wrong spell
+                    self.p_first[sid] = since
+                    self.p_detect += 1
+                    self.p_delays.append(max(0.0, tob - since))
+            if self.passive == "report":
+                self.p_emitted += 1
+                self.emit({"type": "OBSERVATION_RESULT", "robot_id": r["id"], "slot": sid,
+                           "observed": truth or "EMPTY", "source": "passive"}, t)
 
     def right_of_way(self, r):
         """agent.py prio_key + id (lower goes first): by task, or by id in older scenarios."""
@@ -195,7 +312,8 @@ class LiteSim:
         ahead = sum(1 for o in self.robots.values()
                     if o is not r and o["leg"] and o["leg"]["t1"] > t and self.right_of_way(o) < mine)
         dur = m / self.nav["speed_mps"] * self.slowdown + self.leg_s + self.yield_s * ahead
-        r["leg"] = {"from": r["pos"], "to": tuple(target), "t0": t, "t1": t + dur, "m": m}
+        kind = "loaded" if r["holding"] else ("to_task" if r["task"] is not None else "park")
+        r["leg"] = {"from": r["pos"], "to": tuple(target), "t0": t, "t1": t + dur, "m": m, "kind": kind}
         r["timer"] = t + dur
 
     def go_slot(self, r, sid, phase, t):
@@ -429,6 +547,12 @@ class LiteSim:
         busy = {x for r in self.robots.values() if r["task"]
                 for x in (self.task_src.get(r["task"]["task_id"]), self.task_dest.get(r["task"]["task_id"])) if x}
         self.quality.sample(t, wrong, busy)
+        for sid in self.rack_ids:
+            if sid in wrong:
+                if sid not in self.wrong_since and sid not in busy:
+                    self.wrong_since[sid] = t
+            elif sid in self.wrong_since:
+                self.fix_delays.append(t - self.wrong_since.pop(sid))
 
     def run(self, duration=None):
         duration = duration or self.cfg["episode"]["duration_s"]
@@ -473,7 +597,42 @@ class LiteSim:
             "robot_busy_share": {r["id"]: round(r["busy_s"] / t, 3) for r in self.robots.values()},
             "record_slips": {"injected": sum(not x["skipped"] for x in self.wes.wms.record_slips), "skipped": sum(x["skipped"] for x in self.wes.wms.record_slips)} if hasattr(self.wes, "wms") else None,
             "wes_stats": self.wes.stats(),
+            "robot_travel": {k: {"m": round(sum(r["travel"][k][0] for r in self.robots.values()), 1),
+                                 "s": round(sum(r["travel"][k][1] for r in self.robots.values()), 1)}
+                             for k in ("loaded", "to_task", "park")},
+            "record_fix": self.record_fix_summary(t),
+            "passive": self.passive_summary(t) if self.passive else None,
         }
+
+    def record_fix_summary(self, t):
+        fx = sorted(self.fix_delays)
+        open_ages = [t - s for s in self.wrong_since.values()]
+        return {"fixed": len(fx), "fix_delay_mean_s": round(sum(fx) / len(fx), 1) if fx else None,
+                "fix_delay_p50_s": fx[len(fx) // 2] if fx else None,
+                "open_at_end": len(open_ages),
+                "open_age_mean_s": round(sum(open_ages) / len(open_ages), 1) if open_ages else None}
+
+    def passive_summary(self, t):
+        n = len(self.rack_ids)
+        gaps, max_gaps = [], []
+        for sid in self.rack_ids:
+            ts = sorted(self.p_times.get(sid, []))
+            edges = [0.0] + ts + [t]
+            g = [b - a for a, b in zip(edges, edges[1:])]
+            max_gaps.append(max(g))
+            gaps += [b - a for a, b in zip(ts, ts[1:])]
+        gaps.sort()
+        dl = sorted(self.p_delays)
+        total = sum(len(v) for v in self.p_times.values())
+        return {"mode": self.passive, "rack_slots": n, "reads": total,
+                "slots_seen": sum(1 for sid in self.rack_ids if self.p_times.get(sid)),
+                "reads_per_slot_h": round(total / max(n, 1) / max(t / 3600.0, 1e-9), 2),
+                "revisit_p50_s": round(gaps[len(gaps) // 2], 1) if gaps else None,
+                "max_gap_mean_s": round(sum(max_gaps) / len(max_gaps), 1) if max_gaps else None,
+                "detections": self.p_detect,
+                "detect_delay_mean_s": round(sum(dl) / len(dl), 1) if dl else None,
+                "detect_delay_p50_s": dl[len(dl) // 2] if dl else None,
+                "reported": self.p_emitted}
 
 
 def main():
