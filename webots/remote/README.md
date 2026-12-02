@@ -1,6 +1,19 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 방향 탐색 (지금 돌릴 것)
+## 방향 탐색 v2 (지금 돌릴 것)
+
+잇기 상한, 지나가며 읽기를 살리는 짝짓기, 읽기 강건성, 오류 지도, 적치 칸 규칙. 설계와 판정 규칙: `webots/docs/probe2_design.md`.
+
+```bash
+cd ~/capstone
+git pull
+nohup bash webots/remote/run_probe2.sh 12 > probe2.log 2>&1 &
+tail -f probe2.log
+```
+
+새 시나리오(7묶음 × 16일, 10–20분)를 만든 뒤 약 1,500 에피소드를 돈다(3–4시간 예상). v1에서 끝난 같은 변형은 다시 돌리지 않는다(`results/partial/probe_v1.jsonl`을 지우지 말 것). 마지막 줄의 `RESULT FILE: .../probe2_study_main_<시각>.json.gz` 하나를 보내면 된다.
+
+## 방향 탐색 v1
 
 규모와 짝짓기 구조, 빈 이동과 작업 잇기, 지나가며 읽기(확인 얹기)를 한 번에 잰다. 설계와 판정 규칙: `webots/docs/probe_design.md`.
 

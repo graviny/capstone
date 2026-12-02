@@ -73,6 +73,7 @@ class MockWMS:
     def __init__(self, cfg, log_path=None, strict=True):
         """strict=False skips the checks on decisions (replaying decisions a run already accepted)."""
         self.strict = strict
+        self.putaway_fresh_s = cfg.get("putaway_fresh_s")   # optional putaway rule (choose_putaway_slot)
         self.slots = {s["id"]: s for s in cfg["slots"]}            # static: kind, pos, approach, face / lane
         self.rec = {sid: {"item": None, "lpn": None, "version": 0, "updated_t": 0.0, "observed_t": None,
                           "reserved_by": None} for sid in self.slots}
@@ -184,6 +185,12 @@ class MockWMS:
         free = self.free_slots("rack", exclude)
         if not free:
             return None
+        if self.putaway_fresh_s:
+            # Optional (scenario key putaway_fresh_s): prefer free slots a robot has seen within that many
+            # seconds, so a carton is less often sent to a slot whose "free" record is stale.
+            fresh = [s for s in free if self.rec[s]["observed_t"] is not None
+                     and self.t - self.rec[s]["observed_t"] <= self.putaway_fresh_s]
+            free = fresh or free
         pos = lambda s: self.slots[s]["pos"]                       # noqa: E731
         if near is not None:
             p = pos(near)

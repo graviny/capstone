@@ -1,0 +1,1281 @@
+{
+  "name": "probe_v2",
+  "purpose": "Direction probes v2 (2026-12-03), after probe v1 chose passive label reads (B): (C) the least empty travel any chaining could reach with the same tasks and timing; (I) pairing that values what each empty leg's camera reads, where traffic is thin or uneven; (R) whether passive reads still help with one camera side and failed reads; (E) the gain of passive reads by error type and level; (P) a putaway rule that prefers free slots seen recently. Lite simulator; probe days of v1; the Sep-Oct holdout is still not read.",
+  "split": "experiments/split_probe_v1.json",
+  "parts": [
+    "train"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "manifest_check": false,
+  "scenario_sets": {
+    "std_mixed": {
+      "folder": "logs/probe_std_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01
+    },
+    "std_mixed_s2": {
+      "folder": "logs/probe_std_mixed_s2",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "std_hidden": {
+      "folder": "logs/probe_std_hidden20",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01
+    },
+    "lrg_mixed": {
+      "folder": "logs/probe_lrg_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_hidden": {
+      "folder": "logs/probe_lrg_hidden20",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "std_abc_hidden": {
+      "folder": "logs/probe2_std_abc_hidden20",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "stock_layout": "abc"
+      }
+    },
+    "lrg_abc_hidden": {
+      "folder": "logs/probe2_lrg_abc_hidden20",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "stock_layout": "abc"
+      }
+    },
+    "std_hidden10": {
+      "folder": "logs/probe2_std_hidden10",
+      "level": 0.1,
+      "mix": "hidden",
+      "slip_p": 0.01
+    },
+    "std_hidden30": {
+      "folder": "logs/probe2_std_hidden30",
+      "level": 0.3,
+      "mix": "hidden",
+      "slip_p": 0.01
+    },
+    "std_ghost10": {
+      "folder": "logs/probe2_std_ghost10",
+      "level": 0.1,
+      "mix": "ghost",
+      "slip_p": 0.01
+    },
+    "std_ghost20": {
+      "folder": "logs/probe2_std_ghost20",
+      "level": 0.2,
+      "mix": "ghost",
+      "slip_p": 0.01
+    },
+    "std_ghost30": {
+      "folder": "logs/probe2_std_ghost30",
+      "level": 0.3,
+      "mix": "ghost",
+      "slip_p": 0.01
+    }
+  },
+  "variants": [
+    {
+      "name": "C_std_base_r8",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {},
+      "policies": [
+        "H",
+        "heur"
+      ],
+      "what": "standard layout, current constraints, 8 robots; chaining bound",
+      "chain_bound": true,
+      "group": "C"
+    },
+    {
+      "name": "C_std_rlx_r4",
+      "set": "std_mixed_s2",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {},
+      "policies": [
+        "H",
+        "heur"
+      ],
+      "what": "standard layout, relaxed (robots bind), 4 robots; chaining bound",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "chain_bound": true,
+      "group": "C"
+    },
+    {
+      "name": "C_std_rlx_r8",
+      "set": "std_mixed_s2",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {},
+      "policies": [
+        "H",
+        "heur"
+      ],
+      "what": "standard layout, relaxed, 8 robots; chaining bound",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "chain_bound": true,
+      "group": "C"
+    },
+    {
+      "name": "C_lrg_rlx_r8",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {},
+      "policies": [
+        "H",
+        "heur"
+      ],
+      "what": "large layout, relaxed, 8 robots; chaining bound",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "chain_bound": true,
+      "group": "C"
+    },
+    {
+      "name": "C_lrg_rlx_r16",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {},
+      "policies": [
+        "H",
+        "heur"
+      ],
+      "what": "large layout, relaxed, 16 robots; chaining bound",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "chain_bound": true,
+      "group": "C"
+    },
+    {
+      "name": "I_lrg_abc_r8",
+      "set": "lrg_abc_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g05",
+        "info_g1",
+        "info_g2",
+        "info_h1"
+      ],
+      "what": "large layout, ABC storage (traffic near the outbound side), relaxed, 8 robots, hidden 20%, passive reads reported",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "I",
+      "base": "I_lrg_abc_r8"
+    },
+    {
+      "name": "I_lrg_abc_r8_m",
+      "set": "lrg_abc_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "H"
+      ],
+      "what": "large layout, ABC storage (traffic near the outbound side), relaxed, 8 robots, hidden 20%, passive reads only counted",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "I0",
+      "base": "I_lrg_abc_r8"
+    },
+    {
+      "name": "I_lrg_rnd_r8",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g05",
+        "info_g1",
+        "info_g2",
+        "info_h1"
+      ],
+      "what": "large layout, random storage, relaxed, 8 robots, hidden 20%, passive reads reported",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "I",
+      "base": "I_lrg_rnd_r8"
+    },
+    {
+      "name": "I_lrg_rnd_r8_m",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "H"
+      ],
+      "what": "large layout, random storage, relaxed, 8 robots, hidden 20%, passive reads only counted",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "I0",
+      "base": "I_lrg_rnd_r8"
+    },
+    {
+      "name": "I_std_abc_r4",
+      "set": "std_abc_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g05",
+        "info_g1",
+        "info_g2",
+        "info_h1"
+      ],
+      "what": "standard layout, ABC storage, current constraints, 4 robots, hidden 20%, passive reads reported",
+      "group": "I",
+      "base": "I_std_abc_r4"
+    },
+    {
+      "name": "I_std_abc_r4_m",
+      "set": "std_abc_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "H"
+      ],
+      "what": "standard layout, ABC storage, current constraints, 4 robots, hidden 20%, passive reads only counted",
+      "group": "I0",
+      "base": "I_std_abc_r4"
+    },
+    {
+      "name": "R_std_hidden_r8_left",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "std_hidden_r8, passive reads reported, left",
+      "group": "R",
+      "pair": "B_std_hidden_r8",
+      "sensing": "left"
+    },
+    {
+      "name": "R_std_hidden_r8_fail20",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "std_hidden_r8, passive reads reported, fail20",
+      "group": "R",
+      "pair": "B_std_hidden_r8",
+      "sensing": "fail20"
+    },
+    {
+      "name": "R_std_hidden_r8_left_fail20",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "std_hidden_r8, passive reads reported, left_fail20",
+      "group": "R",
+      "pair": "B_std_hidden_r8",
+      "sensing": "left_fail20"
+    },
+    {
+      "name": "R_lrg_hidden_r16_left",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "lrg_hidden_r16, passive reads reported, left",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "R",
+      "pair": "B_lrg_hidden_r16",
+      "sensing": "left"
+    },
+    {
+      "name": "R_lrg_hidden_r16_fail20",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "lrg_hidden_r16, passive reads reported, fail20",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "R",
+      "pair": "B_lrg_hidden_r16",
+      "sensing": "fail20"
+    },
+    {
+      "name": "R_lrg_hidden_r16_left_fail20",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "lrg_hidden_r16, passive reads reported, left_fail20",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "R",
+      "pair": "B_lrg_hidden_r16",
+      "sensing": "left_fail20"
+    },
+    {
+      "name": "E_std_hidden10_r4_m",
+      "set": "std_hidden10",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden 0.1, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.1
+      },
+      "mode": "m",
+      "pair": "E_std_hidden10_r4"
+    },
+    {
+      "name": "E_std_hidden10_r4_r",
+      "set": "std_hidden10",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden 0.1, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.1
+      },
+      "mode": "r",
+      "pair": "E_std_hidden10_r4"
+    },
+    {
+      "name": "E_std_hidden10_r8_m",
+      "set": "std_hidden10",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden 0.1, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.1
+      },
+      "mode": "m",
+      "pair": "E_std_hidden10_r8"
+    },
+    {
+      "name": "E_std_hidden10_r8_r",
+      "set": "std_hidden10",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden 0.1, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.1
+      },
+      "mode": "r",
+      "pair": "E_std_hidden10_r8"
+    },
+    {
+      "name": "E_std_hidden30_r4_m",
+      "set": "std_hidden30",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden 0.3, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.3
+      },
+      "mode": "m",
+      "pair": "E_std_hidden30_r4"
+    },
+    {
+      "name": "E_std_hidden30_r4_r",
+      "set": "std_hidden30",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden 0.3, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.3
+      },
+      "mode": "r",
+      "pair": "E_std_hidden30_r4"
+    },
+    {
+      "name": "E_std_hidden30_r8_m",
+      "set": "std_hidden30",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden 0.3, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.3
+      },
+      "mode": "m",
+      "pair": "E_std_hidden30_r8"
+    },
+    {
+      "name": "E_std_hidden30_r8_r",
+      "set": "std_hidden30",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden 0.3, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "hidden",
+        "level": 0.3
+      },
+      "mode": "r",
+      "pair": "E_std_hidden30_r8"
+    },
+    {
+      "name": "E_std_ghost10_r4_m",
+      "set": "std_ghost10",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, ghost 0.1, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.1
+      },
+      "mode": "m",
+      "pair": "E_std_ghost10_r4"
+    },
+    {
+      "name": "E_std_ghost10_r4_r",
+      "set": "std_ghost10",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, ghost 0.1, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.1
+      },
+      "mode": "r",
+      "pair": "E_std_ghost10_r4"
+    },
+    {
+      "name": "E_std_ghost10_r8_m",
+      "set": "std_ghost10",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, ghost 0.1, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.1
+      },
+      "mode": "m",
+      "pair": "E_std_ghost10_r8"
+    },
+    {
+      "name": "E_std_ghost10_r8_r",
+      "set": "std_ghost10",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, ghost 0.1, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.1
+      },
+      "mode": "r",
+      "pair": "E_std_ghost10_r8"
+    },
+    {
+      "name": "E_std_ghost20_r4_m",
+      "set": "std_ghost20",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, ghost 0.2, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.2
+      },
+      "mode": "m",
+      "pair": "E_std_ghost20_r4"
+    },
+    {
+      "name": "E_std_ghost20_r4_r",
+      "set": "std_ghost20",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, ghost 0.2, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.2
+      },
+      "mode": "r",
+      "pair": "E_std_ghost20_r4"
+    },
+    {
+      "name": "E_std_ghost20_r8_m",
+      "set": "std_ghost20",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, ghost 0.2, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.2
+      },
+      "mode": "m",
+      "pair": "E_std_ghost20_r8"
+    },
+    {
+      "name": "E_std_ghost20_r8_r",
+      "set": "std_ghost20",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, ghost 0.2, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.2
+      },
+      "mode": "r",
+      "pair": "E_std_ghost20_r8"
+    },
+    {
+      "name": "E_std_ghost30_r4_m",
+      "set": "std_ghost30",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, ghost 0.3, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.3
+      },
+      "mode": "m",
+      "pair": "E_std_ghost30_r4"
+    },
+    {
+      "name": "E_std_ghost30_r4_r",
+      "set": "std_ghost30",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, ghost 0.3, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.3
+      },
+      "mode": "r",
+      "pair": "E_std_ghost30_r4"
+    },
+    {
+      "name": "E_std_ghost30_r8_m",
+      "set": "std_ghost30",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, ghost 0.3, passive reads measure",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.3
+      },
+      "mode": "m",
+      "pair": "E_std_ghost30_r8"
+    },
+    {
+      "name": "E_std_ghost30_r8_r",
+      "set": "std_ghost30",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, ghost 0.3, passive reads report",
+      "group": "E",
+      "err": {
+        "type": "ghost",
+        "level": 0.3
+      },
+      "mode": "r",
+      "pair": "E_std_ghost30_r8"
+    },
+    {
+      "name": "B_std_hidden_r4_m",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden errors, passive reads measure",
+      "group": "B",
+      "err": {
+        "type": "hidden",
+        "level": 0.2
+      },
+      "mode": "m",
+      "pair": "B_std_hidden_r4"
+    },
+    {
+      "name": "B_std_hidden_r4_r",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, hidden errors, passive reads report",
+      "group": "B",
+      "err": {
+        "type": "hidden",
+        "level": 0.2
+      },
+      "mode": "r",
+      "pair": "B_std_hidden_r4"
+    },
+    {
+      "name": "B_std_hidden_r8_m",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden errors, passive reads measure",
+      "group": "B",
+      "err": {
+        "type": "hidden",
+        "level": 0.2
+      },
+      "mode": "m",
+      "pair": "B_std_hidden_r8"
+    },
+    {
+      "name": "B_std_hidden_r8_r",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, hidden errors, passive reads report",
+      "group": "B",
+      "err": {
+        "type": "hidden",
+        "level": 0.2
+      },
+      "mode": "r",
+      "pair": "B_std_hidden_r8"
+    },
+    {
+      "name": "B_std_mixed_r4_m",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, mixed errors, passive reads measure",
+      "group": "B",
+      "err": {
+        "type": "mixed",
+        "level": 0.065
+      },
+      "mode": "m",
+      "pair": "B_std_mixed_r4"
+    },
+    {
+      "name": "B_std_mixed_r4_r",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 4 robots, mixed errors, passive reads report",
+      "group": "B",
+      "err": {
+        "type": "mixed",
+        "level": 0.065
+      },
+      "mode": "r",
+      "pair": "B_std_mixed_r4"
+    },
+    {
+      "name": "B_std_mixed_r8_m",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, mixed errors, passive reads measure",
+      "group": "B",
+      "err": {
+        "type": "mixed",
+        "level": 0.065
+      },
+      "mode": "m",
+      "pair": "B_std_mixed_r8"
+    },
+    {
+      "name": "B_std_mixed_r8_r",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "standard layout, current constraints, 8 robots, mixed errors, passive reads report",
+      "group": "B",
+      "err": {
+        "type": "mixed",
+        "level": 0.065
+      },
+      "mode": "r",
+      "pair": "B_std_mixed_r8"
+    },
+    {
+      "name": "B_lrg_hidden_r16_m",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "large layout, relaxed, 16 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "B",
+      "err": {
+        "type": "hidden",
+        "level": 0.2
+      },
+      "mode": "m",
+      "pair": "B_lrg_hidden_r16"
+    },
+    {
+      "name": "B_lrg_hidden_r16_r",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "large layout, relaxed, 16 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "B",
+      "err": {
+        "type": "hidden",
+        "level": 0.2
+      },
+      "mode": "r",
+      "pair": "B_lrg_hidden_r16"
+    },
+    {
+      "name": "P_std_hidden_r8_m",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "std_hidden_r8, putaway prefers slots seen within 300 s, passive reads measure",
+      "group": "P",
+      "wms": {
+        "putaway_fresh_s": 300.0
+      },
+      "pair": "B_std_hidden_r8",
+      "mode": "m"
+    },
+    {
+      "name": "P_std_hidden_r8_r",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "std_hidden_r8, putaway prefers slots seen within 300 s, passive reads report",
+      "group": "P",
+      "wms": {
+        "putaway_fresh_s": 300.0
+      },
+      "pair": "B_std_hidden_r8",
+      "mode": "r"
+    },
+    {
+      "name": "P_lrg_hidden_r16_m",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "lrg_hidden_r16, putaway prefers slots seen within 300 s, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "P",
+      "wms": {
+        "putaway_fresh_s": 300.0
+      },
+      "pair": "B_lrg_hidden_r16",
+      "mode": "m"
+    },
+    {
+      "name": "P_lrg_hidden_r16_r",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "what": "lrg_hidden_r16, putaway prefers slots seen within 300 s, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "group": "P",
+      "wms": {
+        "putaway_fresh_s": 300.0
+      },
+      "pair": "B_lrg_hidden_r16",
+      "mode": "r"
+    }
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "H": "distance Hungarian over idle robots (sched_hungarian)",
+    "heur": "linear heuristic score (distance, busy, pick), greedy pairing, busy robots as candidates",
+    "heur_commit": "heur, and a busy robot that wins a task keeps it (one-step chaining)",
+    "info_g05": "heur + 0.5 x what the empty leg's camera reads (stale slots), greedy (lib/sched_info.py)",
+    "info_g1": "same, weight 1, greedy",
+    "info_g2": "same, weight 2, greedy",
+    "info_h1": "same, weight 1, Hungarian over idle robots"
+  },
+  "profiles": {
+    "smoke": {
+      "days": {
+        "train": [
+          "2023-02-01"
+        ]
+      },
+      "env_seeds": [
+        0
+      ],
+      "duration_s": 900,
+      "variants": [
+        "C_std_rlx_r8",
+        "I_lrg_abc_r8",
+        "R_std_hidden_r8_left_fail20",
+        "E_std_ghost30_r4_r",
+        "P_std_hidden_r8_m"
+      ]
+    },
+    "main": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ]
+    }
+  },
+  "partial": "probe_v1",
+  "bundle": "probe2_study",
+  "report": "probe2_report",
+  "sample_s": 10.0,
+  "notes": [
+    "Shares the partial file of probe v1: the v1 variants listed here (B_*) have the same names and settings, so their finished rows are reused.",
+    "Every variant holds every policy to the same verify deadline (600 s).",
+    "Info policies and passive reads use the lite simulator's grid paths (an approximation of the driven route).",
+    "One environment seed per day: days are the samples."
+  ]
+}

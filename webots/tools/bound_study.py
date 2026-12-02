@@ -45,6 +45,8 @@ import sched_learned_hungarian  # noqa: E402
 import sched_verify  # noqa: E402
 from lite_sim import LiteSim  # noqa: E402
 from nav import GridMap  # noqa: E402
+import sched_info  # noqa: E402
+from chain_bound import ChainLog, chain_bound  # noqa: E402
 from verify_deadline import Deadline  # noqa: E402
 from wes_runner import WES  # noqa: E402
 
@@ -119,6 +121,11 @@ def make_sched(policy, cfg, model=None):
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
+    if policy.startswith("info_"):      # info_g05 / info_g1 / info_h1: lam 0.5 / 1 / 1, greedy (g) or Hungarian (h)
+        kind, digits = policy[5], policy[6:]
+        lam = float(digits) / 10 if digits.startswith("0") else float(digits)
+        cls = sched_info.GreedyScheduler if kind == "g" else sched_info.HungarianScheduler
+        return cls(cfg, lam=lam)
     if policy == "heur_commit":         # heuristic score; a busy robot that wins a task keeps it (one-step chaining)
         sc = sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
         sc.commit = True
@@ -222,6 +229,7 @@ def build_cfg(base, variant, env_seed):
         cfg["outbound"] = {**base["outbound"], **variant["outbound"]}
     if "belt" in variant:
         cfg["belt"] = {**base["belt"], **variant["belt"]}
+    cfg.update(variant.get("wms", {}))            # e.g. putaway_fresh_s (lib/wms.py choose_putaway_slot)
     return cfg
 
 
@@ -245,16 +253,22 @@ def run(job):
         row["orders_released"] = len(orders)
         key = json.dumps([base["world"], base["racks"], base.get("obstacles")])
         grid, fields = _cache.get(key) or _cache.setdefault(key, (GridMap(base), {}))
-        sched = make_sched(policy, cfg, model)
+        sched = raw = make_sched(policy, cfg, model)
         if variant.get("batch_s"):
             sched = Batch(sched, variant["batch_s"])
         # verify deadline: enforced when the variant sets one, otherwise only measured (600 s)
         dl = Deadline(sched, variant.get("verify_deadline_s", 600.0), enforce="verify_deadline_s" in variant)
         probe = Probe(dl, cfg, sample_s)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            sim = LiteSim(cfg, WES(cfg, scheduler=probe, log_dir=tmp), grid=grid, fields=fields, **variant.get("sim", {}))
+            chain = ChainLog() if variant.get("chain_bound") else None
+            sim = LiteSim(cfg, WES(cfg, scheduler=probe, log_dir=tmp), grid=grid, fields=fields,
+                          event_sink=chain.sink if chain else None, **variant.get("sim", {}))
             probe.sim = sim
+            if hasattr(raw, "sim"):
+                raw.sim = sim                         # sched_info: routes and visible slots
             s = sim.run(duration) if duration else sim.run()
+            if chain:
+                row["chain"] = chain_bound(chain, sim)
         rm, a = s["research_metrics"], probe.acc
         n = max(1, a["samples"])
         transport = [b for r, b in s["robot_busy_share"].items() if s["robot_roles"][r] == "transport"]
@@ -288,8 +302,8 @@ def run(job):
             n_robots=len(cfg["robots"]), rack_slots=sum(1 for sl in cfg["slots"] if sl["kind"] == "rack"),
         )
         if policy.startswith("hcem"):
-            row["match_stats"] = dict(sched.match_stats)
-            row["match_all_steps"] = dict(sched.all_steps)
+            row["match_stats"] = dict(raw.match_stats)
+            row["match_all_steps"] = dict(raw.all_steps)
     except Exception as e:  # noqa: BLE001 - recorded; the study goes on
         row["error"] = repr(e)
         row["traceback"] = traceback.format_exc()[-2000:]

@@ -175,16 +175,17 @@ def wins_pair(by, m, r_, p):
 def rules(b, by, rv, tot, S, pairs, dur):
     print("\nR) decision rules fixed before the run (docs/probe_design.md)")
     # Scale framing
+    batched = {v["name"] for v in b["design"]["variants"] if v.get("batch_s")}
     for lay in ("std_rlx", "lrg_rlx"):
         pts = sorted((rv(v, "H")[0]["n_robots"], v, share_ge2(merge(r["k_assign_hist"] for r in rv(v, "H"))),
                       share_ge2(merge(r["assign_hist"] for r in rv(v, "H"))))
-                     for v in S if lay in v and "_b" not in v and rv(v, "H"))
+                     for v in S if lay in v and v not in batched and rv(v, "H"))
         if pts:
             big = pts[-1][2]
             print(f"   S  {lay}: P(k>=2 | assigning step) by robots "
                   + ", ".join(f"{n}: {x:.2f} (m>=2 {m:.2f})" for n, _, x, m in pts if x is not None and m is not None)
                   + (f" -> largest fleet {'>= 0.3: frame pairing by k' if big >= 0.3 else '< 0.3'}" if big is not None else ""))
-    for v in [v for v in S if "_b" in v and rv(v, "H") and rv(v, "heur")]:
+    for v in [v for v in S if v in batched and rv(v, "H") and rv(v, "heur")]:
         m = share_ge2(merge(r["assign_hist"] for r in rv(v, "H")))
         w, lo, k = wins(by, v, "H", "heur")
         g = pct(tot(v, "H"), tot(v, "heur"))

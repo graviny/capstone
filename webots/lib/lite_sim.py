@@ -27,6 +27,8 @@ Optional measurements (off by default, results unchanged when off):
                      (coverage, and how soon a wrong record would have been seen), nothing reported.
   passive="report"   the same reads are reported to the WES as OBSERVATION_RESULT (source "passive"),
                      so the WMS corrects the records (slots of active tasks are skipped).
+  passive_side="left" reads only the side the camera faces (left of the driving direction, as agent.py's
+                     camera yaw); read_fail_p: share of reads that fail (nothing reported, not counted).
   Always: travel split into loaded / to a task / parking (m and s), and how long wrong rack records
   stay wrong until fixed (sampled every STATS_PERIOD_S).
 
@@ -44,6 +46,7 @@ import importlib
 import json
 import math
 import os
+import random
 import sys
 import time
 from pathlib import Path
@@ -83,13 +86,16 @@ def distance_field(grid, goal):
 
 class LiteSim:
     def __init__(self, cfg, wes, dt=0.5, slowdown=1.0, leg_s=2.0, yield_s=1.0, grid=None, fields=None, event_sink=None,
-                 passive=None):
+                 passive=None, passive_side="both", read_fail_p=0.0):
         """grid, fields: pass the same GridMap and dict to many episodes of one layout, so the
         distance fields are computed once. passive: None, "measure" or "report" (module docstring)."""
         if passive not in (None, "measure", "report"):
             raise ValueError(f"passive: {passive}")
+        if passive_side not in ("both", "left"):
+            raise ValueError(f"passive_side: {passive_side}")
         self.cfg, self.wes, self.dt = cfg, wes, dt
-        self.passive = passive
+        self.passive, self.passive_side, self.read_fail_p = passive, passive_side, float(read_fail_p)
+        self._read_rng = random.Random(f"{cfg.get('seed', 0)}:passive-reads")
         self.event_sink = event_sink
         self.slowdown, self.leg_s, self.yield_s = slowdown, leg_s, yield_s
         self.by_task = cfg["nav"].get("traffic_priority", "id") == "task"
@@ -145,14 +151,14 @@ class LiteSim:
         self.p_times, self.p_first, self.p_delays = {}, {}, []
         self.p_detect, self.p_emitted = 0, 0
         self._vis_cache, self._path_cache = {}, {}
-        if passive:
-            rows = [rk["y"] for rk in cfg["racks"]]
-            self._rack_xy = {sid: (self.slots[sid]["pos"][0], self.slots[sid]["pos"][1],
-                                   min(rows, key=lambda y: abs(y - self.slots[sid]["pos"][1])))
-                             for sid in self.rack_ids}
-            self._buckets = {}
-            for sid, (x, y, _) in self._rack_xy.items():
-                self._buckets.setdefault((int(math.floor(x)), int(math.floor(y))), []).append(sid)
+        # Rack slots by position, for visible() (passive reads, and schedulers that value what a route passes).
+        rows = [rk["y"] for rk in cfg["racks"]]
+        self._rack_xy = {sid: (self.slots[sid]["pos"][0], self.slots[sid]["pos"][1],
+                               min(rows, key=lambda y: abs(y - self.slots[sid]["pos"][1])))
+                         for sid in self.rack_ids}
+        self._buckets = {}
+        for sid, (x, y, _) in self._rack_xy.items():
+            self._buckets.setdefault((int(math.floor(x)), int(math.floor(y))), []).append(sid)
 
     # ------------------------------------------------------------ helpers
     def gt_sku(self, sid):
@@ -271,10 +277,20 @@ class LiteSim:
             return
         k = max(1, math.ceil(f * len(cells)))
         seen = {}
+        n = len(cells)
         for idx in range(k):
-            for sid in self.visible(cells[idx]):
+            vis = self.visible(cells[idx])
+            if vis and self.passive_side == "left" and n > 1:
+                (ai, aj), (bi, bj) = cells[max(idx - 1, 0)], cells[min(idx + 1, n - 1)]
+                hx, hy = bi - ai, bj - aj                       # driving direction (cells)
+                x, y = self.grid.to_world(cells[idx])
+                vis = [sid for sid in vis
+                       if hx * (self._rack_xy[sid][1] - y) - hy * (self._rack_xy[sid][0] - x) > 0]
+            for sid in vis:
                 if sid not in seen:
-                    seen[sid] = leg["t0"] + (leg["t1"] - leg["t0"]) * idx / len(cells)
+                    seen[sid] = leg["t0"] + (leg["t1"] - leg["t0"]) * idx / n
+        if self.read_fail_p > 0:
+            seen = {sid: tob for sid, tob in seen.items() if self._read_rng.random() >= self.read_fail_p}
         if not seen:
             return
         busy, rec = self.busy_slots(), self.wes.wms.rec
