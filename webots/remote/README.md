@@ -1,6 +1,19 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 방향 탐색 v2 (지금 돌릴 것)
+## 탐색 v3: 지나가며 읽기 주 효과 (지금 돌릴 것)
+
+주 효과(레이아웃·밀도·오류 종류, 32일), 강건성, 짝짓기 곡선. 설계와 판정 규칙: `webots/docs/probe3_design.md`.
+
+```bash
+cd ~/capstone
+git pull
+nohup bash webots/remote/run_probe3.sh 12 > probe3.log 2>&1 &
+tail -f probe3.log
+```
+
+시나리오(10묶음 × 32일, 약 30분) → `core`(3,328 에피소드, 약 5시간) → `frontier`(768, 약 2시간) → `all`(합치기만). 단계마다 `RESULT FILE`이 나온다. 마지막 파일을 보내면 되고, 중간에 멈춰야 하면 `core` 파일만 보내도 주 효과·밀도·강건성은 판정할 수 있다.
+
+## 방향 탐색 v2
 
 잇기 상한, 지나가며 읽기를 살리는 짝짓기, 읽기 강건성, 오류 지도, 적치 칸 규칙. 설계와 판정 규칙: `webots/docs/probe2_design.md`.
 

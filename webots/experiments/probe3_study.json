@@ -1,0 +1,1660 @@
+{
+  "name": "probe_v3",
+  "purpose": "Probe v3 (2026-12-03): passive label reads as the main method. (M) the gain of reporting the reads, by layout, fleet density (robots per 100 rack slots) and error type, on 32 days; (R) with a one-sided camera and 20% failed reads; (F) the throughput / record-accuracy frontier of pairing that values what the empty leg reads (weights up to 16). Lite simulator. Sep-Oct holdout not read.",
+  "split": "experiments/split_probe_v3.json",
+  "parts": [
+    "train"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "manifest_check": false,
+  "scenario_sets": {
+    "std_mixed": {
+      "folder": "logs/probe3_std_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01
+    },
+    "std_hidden": {
+      "folder": "logs/probe3_std_hidden",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01
+    },
+    "std_ghost": {
+      "folder": "logs/probe3_std_ghost",
+      "level": 0.2,
+      "mix": "ghost",
+      "slip_p": 0.01
+    },
+    "s2_mixed": {
+      "folder": "logs/probe3_s2_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "s2_hidden": {
+      "folder": "logs/probe3_s2_hidden",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "s2_ghost": {
+      "folder": "logs/probe3_s2_ghost",
+      "level": 0.2,
+      "mix": "ghost",
+      "slip_p": 0.01,
+      "generator": {
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_mixed": {
+      "folder": "logs/probe3_lrg_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_hidden": {
+      "folder": "logs/probe3_lrg_hidden",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_ghost": {
+      "folder": "logs/probe3_lrg_ghost",
+      "level": 0.2,
+      "mix": "ghost",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_abc_hidden": {
+      "folder": "logs/probe3_lrg_abc_hidden",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "stock_layout": "abc"
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "M_std_base_r4_mixed_m",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_std_base_r4_mixed",
+      "density": 2.5,
+      "what": "std_base, 4 robots, mixed errors, passive reads measure"
+    },
+    {
+      "name": "M_std_base_r4_mixed_r",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_std_base_r4_mixed",
+      "density": 2.5,
+      "what": "std_base, 4 robots, mixed errors, passive reads report"
+    },
+    {
+      "name": "M_std_base_r4_hidden_m",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_std_base_r4_hidden",
+      "density": 2.5,
+      "what": "std_base, 4 robots, hidden errors, passive reads measure"
+    },
+    {
+      "name": "M_std_base_r4_hidden_r",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_std_base_r4_hidden",
+      "density": 2.5,
+      "what": "std_base, 4 robots, hidden errors, passive reads report"
+    },
+    {
+      "name": "M_std_base_r4_ghost_m",
+      "set": "std_ghost",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_std_base_r4_ghost",
+      "density": 2.5,
+      "what": "std_base, 4 robots, ghost errors, passive reads measure"
+    },
+    {
+      "name": "M_std_base_r4_ghost_r",
+      "set": "std_ghost",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_std_base_r4_ghost",
+      "density": 2.5,
+      "what": "std_base, 4 robots, ghost errors, passive reads report"
+    },
+    {
+      "name": "M_std_base_r8_mixed_m",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_std_base_r8_mixed",
+      "density": 5.0,
+      "what": "std_base, 8 robots, mixed errors, passive reads measure"
+    },
+    {
+      "name": "M_std_base_r8_mixed_r",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_std_base_r8_mixed",
+      "density": 5.0,
+      "what": "std_base, 8 robots, mixed errors, passive reads report"
+    },
+    {
+      "name": "M_std_base_r8_hidden_m",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_std_base_r8_hidden",
+      "density": 5.0,
+      "what": "std_base, 8 robots, hidden errors, passive reads measure"
+    },
+    {
+      "name": "M_std_base_r8_hidden_r",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_std_base_r8_hidden",
+      "density": 5.0,
+      "what": "std_base, 8 robots, hidden errors, passive reads report"
+    },
+    {
+      "name": "M_std_base_r8_ghost_m",
+      "set": "std_ghost",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_std_base_r8_ghost",
+      "density": 5.0,
+      "what": "std_base, 8 robots, ghost errors, passive reads measure"
+    },
+    {
+      "name": "M_std_base_r8_ghost_r",
+      "set": "std_ghost",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_base",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_std_base_r8_ghost",
+      "density": 5.0,
+      "what": "std_base, 8 robots, ghost errors, passive reads report"
+    },
+    {
+      "name": "M_std_rlx_r4_mixed_m",
+      "set": "s2_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_std_rlx_r4_mixed",
+      "density": 2.5,
+      "what": "std_rlx, 4 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r4_mixed_r",
+      "set": "s2_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_std_rlx_r4_mixed",
+      "density": 2.5,
+      "what": "std_rlx, 4 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r4_hidden_m",
+      "set": "s2_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_std_rlx_r4_hidden",
+      "density": 2.5,
+      "what": "std_rlx, 4 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r4_hidden_r",
+      "set": "s2_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_std_rlx_r4_hidden",
+      "density": 2.5,
+      "what": "std_rlx, 4 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r4_ghost_m",
+      "set": "s2_ghost",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_std_rlx_r4_ghost",
+      "density": 2.5,
+      "what": "std_rlx, 4 robots, ghost errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r4_ghost_r",
+      "set": "s2_ghost",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_std_rlx_r4_ghost",
+      "density": 2.5,
+      "what": "std_rlx, 4 robots, ghost errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r8_mixed_m",
+      "set": "s2_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_std_rlx_r8_mixed",
+      "density": 5.0,
+      "what": "std_rlx, 8 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r8_mixed_r",
+      "set": "s2_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_std_rlx_r8_mixed",
+      "density": 5.0,
+      "what": "std_rlx, 8 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r8_hidden_m",
+      "set": "s2_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_std_rlx_r8_hidden",
+      "density": 5.0,
+      "what": "std_rlx, 8 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r8_hidden_r",
+      "set": "s2_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_std_rlx_r8_hidden",
+      "density": 5.0,
+      "what": "std_rlx, 8 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r8_ghost_m",
+      "set": "s2_ghost",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_std_rlx_r8_ghost",
+      "density": 5.0,
+      "what": "std_rlx, 8 robots, ghost errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_std_rlx_r8_ghost_r",
+      "set": "s2_ghost",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "std_rlx",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_std_rlx_r8_ghost",
+      "density": 5.0,
+      "what": "std_rlx, 8 robots, ghost errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r4_mixed_m",
+      "set": "lrg_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r4_mixed",
+      "density": 0.83,
+      "what": "lrg_rlx, 4 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r4_mixed_r",
+      "set": "lrg_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r4_mixed",
+      "density": 0.83,
+      "what": "lrg_rlx, 4 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r4_hidden_m",
+      "set": "lrg_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r4_hidden",
+      "density": 0.83,
+      "what": "lrg_rlx, 4 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r4_hidden_r",
+      "set": "lrg_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r4_hidden",
+      "density": 0.83,
+      "what": "lrg_rlx, 4 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r4_ghost_m",
+      "set": "lrg_ghost",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r4_ghost",
+      "density": 0.83,
+      "what": "lrg_rlx, 4 robots, ghost errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r4_ghost_r",
+      "set": "lrg_ghost",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r4_ghost",
+      "density": 0.83,
+      "what": "lrg_rlx, 4 robots, ghost errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r8_mixed_m",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r8_mixed",
+      "density": 1.67,
+      "what": "lrg_rlx, 8 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r8_mixed_r",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r8_mixed",
+      "density": 1.67,
+      "what": "lrg_rlx, 8 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r8_hidden_m",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r8_hidden",
+      "density": 1.67,
+      "what": "lrg_rlx, 8 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r8_hidden_r",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r8_hidden",
+      "density": 1.67,
+      "what": "lrg_rlx, 8 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r8_ghost_m",
+      "set": "lrg_ghost",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r8_ghost",
+      "density": 1.67,
+      "what": "lrg_rlx, 8 robots, ghost errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r8_ghost_r",
+      "set": "lrg_ghost",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r8_ghost",
+      "density": 1.67,
+      "what": "lrg_rlx, 8 robots, ghost errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r12_mixed_m",
+      "set": "lrg_mixed",
+      "robots": 12,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r12_mixed",
+      "density": 2.5,
+      "what": "lrg_rlx, 12 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r12_mixed_r",
+      "set": "lrg_mixed",
+      "robots": 12,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r12_mixed",
+      "density": 2.5,
+      "what": "lrg_rlx, 12 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r12_hidden_m",
+      "set": "lrg_hidden",
+      "robots": 12,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r12_hidden",
+      "density": 2.5,
+      "what": "lrg_rlx, 12 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r12_hidden_r",
+      "set": "lrg_hidden",
+      "robots": 12,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r12_hidden",
+      "density": 2.5,
+      "what": "lrg_rlx, 12 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r12_ghost_m",
+      "set": "lrg_ghost",
+      "robots": 12,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r12_ghost",
+      "density": 2.5,
+      "what": "lrg_rlx, 12 robots, ghost errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r12_ghost_r",
+      "set": "lrg_ghost",
+      "robots": 12,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r12_ghost",
+      "density": 2.5,
+      "what": "lrg_rlx, 12 robots, ghost errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r16_mixed_m",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r16_mixed",
+      "density": 3.33,
+      "what": "lrg_rlx, 16 robots, mixed errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r16_mixed_r",
+      "set": "lrg_mixed",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r16_mixed",
+      "density": 3.33,
+      "what": "lrg_rlx, 16 robots, mixed errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r16_hidden_m",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r16_hidden",
+      "density": 3.33,
+      "what": "lrg_rlx, 16 robots, hidden errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r16_hidden_r",
+      "set": "lrg_hidden",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r16_hidden",
+      "density": 3.33,
+      "what": "lrg_rlx, 16 robots, hidden errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r16_ghost_m",
+      "set": "lrg_ghost",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "m",
+      "pair": "M_lrg_rlx_r16_ghost",
+      "density": 3.33,
+      "what": "lrg_rlx, 16 robots, ghost errors, passive reads measure",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "M_lrg_rlx_r16_ghost_r",
+      "set": "lrg_ghost",
+      "robots": 16,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "M",
+      "cond": "lrg_rlx",
+      "err": "ghost",
+      "mode": "r",
+      "pair": "M_lrg_rlx_r16_ghost",
+      "density": 3.33,
+      "what": "lrg_rlx, 16 robots, ghost errors, passive reads report",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "R_std_base_r8_mixed",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "R",
+      "pair": "M_std_base_r8_mixed",
+      "what": "std_base, 8 robots, mixed errors, reads reported, left camera only, 20% failed reads"
+    },
+    {
+      "name": "R_std_base_r8_hidden",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "R",
+      "pair": "M_std_base_r8_hidden",
+      "what": "std_base, 8 robots, hidden errors, reads reported, left camera only, 20% failed reads"
+    },
+    {
+      "name": "R_lrg_rlx_r8_mixed",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "R",
+      "pair": "M_lrg_rlx_r8_mixed",
+      "what": "lrg_rlx, 8 robots, mixed errors, reads reported, left camera only, 20% failed reads",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "R_lrg_rlx_r8_hidden",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report",
+        "passive_side": "left",
+        "read_fail_p": 0.2
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "R",
+      "pair": "M_lrg_rlx_r8_hidden",
+      "what": "lrg_rlx, 8 robots, hidden errors, reads reported, left camera only, 20% failed reads",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "F_lrg_rlx_r8_hidden",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g1",
+        "info_g2",
+        "info_g4",
+        "info_g8",
+        "info_g16"
+      ],
+      "group": "F",
+      "what": "large layout, relaxed, 8 robots, random storage, hidden 20%, reads reported; pairing frontier",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "F_lrg_rlx_r8_abc_hidden",
+      "set": "lrg_abc_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g1",
+        "info_g2",
+        "info_g4",
+        "info_g8",
+        "info_g16"
+      ],
+      "group": "F",
+      "what": "large layout, relaxed, 8 robots, ABC storage, hidden 20%, reads reported; pairing frontier",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "F_lrg_rlx_r8_mixed",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g1",
+        "info_g2",
+        "info_g4",
+        "info_g8",
+        "info_g16"
+      ],
+      "group": "F",
+      "what": "large layout, relaxed, 8 robots, random storage, mixed 6.5%, reads reported; pairing frontier",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    }
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "H": "distance Hungarian over idle robots (sched_hungarian)",
+    "heur": "linear heuristic score (distance, busy, pick), greedy pairing, busy robots as candidates",
+    "info_g1": "same, weight 1, greedy",
+    "info_g2": "same, weight 2, greedy",
+    "info_g4": "heur + 4 x what the empty leg's camera reads (stale slots), greedy",
+    "info_g8": "same, weight 8",
+    "info_g16": "same, weight 16"
+  },
+  "profiles": {
+    "smoke": {
+      "days": {
+        "train": [
+          "2023-02-01"
+        ]
+      },
+      "env_seeds": [
+        0
+      ],
+      "duration_s": 900,
+      "variants": [
+        "M_std_base_r4_mixed_m",
+        "M_std_base_r4_mixed_r",
+        "M_lrg_rlx_r12_ghost_r",
+        "R_std_base_r8_hidden",
+        "F_lrg_rlx_r8_abc_hidden"
+      ]
+    },
+    "core": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "M_std_base_r4_mixed_m",
+        "M_std_base_r4_mixed_r",
+        "M_std_base_r4_hidden_m",
+        "M_std_base_r4_hidden_r",
+        "M_std_base_r4_ghost_m",
+        "M_std_base_r4_ghost_r",
+        "M_std_base_r8_mixed_m",
+        "M_std_base_r8_mixed_r",
+        "M_std_base_r8_hidden_m",
+        "M_std_base_r8_hidden_r",
+        "M_std_base_r8_ghost_m",
+        "M_std_base_r8_ghost_r",
+        "M_std_rlx_r4_mixed_m",
+        "M_std_rlx_r4_mixed_r",
+        "M_std_rlx_r4_hidden_m",
+        "M_std_rlx_r4_hidden_r",
+        "M_std_rlx_r4_ghost_m",
+        "M_std_rlx_r4_ghost_r",
+        "M_std_rlx_r8_mixed_m",
+        "M_std_rlx_r8_mixed_r",
+        "M_std_rlx_r8_hidden_m",
+        "M_std_rlx_r8_hidden_r",
+        "M_std_rlx_r8_ghost_m",
+        "M_std_rlx_r8_ghost_r",
+        "M_lrg_rlx_r4_mixed_m",
+        "M_lrg_rlx_r4_mixed_r",
+        "M_lrg_rlx_r4_hidden_m",
+        "M_lrg_rlx_r4_hidden_r",
+        "M_lrg_rlx_r4_ghost_m",
+        "M_lrg_rlx_r4_ghost_r",
+        "M_lrg_rlx_r8_mixed_m",
+        "M_lrg_rlx_r8_mixed_r",
+        "M_lrg_rlx_r8_hidden_m",
+        "M_lrg_rlx_r8_hidden_r",
+        "M_lrg_rlx_r8_ghost_m",
+        "M_lrg_rlx_r8_ghost_r",
+        "M_lrg_rlx_r12_mixed_m",
+        "M_lrg_rlx_r12_mixed_r",
+        "M_lrg_rlx_r12_hidden_m",
+        "M_lrg_rlx_r12_hidden_r",
+        "M_lrg_rlx_r12_ghost_m",
+        "M_lrg_rlx_r12_ghost_r",
+        "M_lrg_rlx_r16_mixed_m",
+        "M_lrg_rlx_r16_mixed_r",
+        "M_lrg_rlx_r16_hidden_m",
+        "M_lrg_rlx_r16_hidden_r",
+        "M_lrg_rlx_r16_ghost_m",
+        "M_lrg_rlx_r16_ghost_r",
+        "R_std_base_r8_mixed",
+        "R_std_base_r8_hidden",
+        "R_lrg_rlx_r8_mixed",
+        "R_lrg_rlx_r8_hidden"
+      ]
+    },
+    "frontier": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "F_lrg_rlx_r8_hidden",
+        "F_lrg_rlx_r8_abc_hidden",
+        "F_lrg_rlx_r8_mixed"
+      ]
+    },
+    "all": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ]
+    }
+  },
+  "partial": "probe_v3",
+  "bundle": "probe3_study",
+  "report": "probe3_report",
+  "sample_s": 10.0,
+  "notes": [
+    "Every variant holds every policy to the same verify deadline (600 s).",
+    "Relaxed = supply, inbound belt and outbound relaxed so robots are the binding resource.",
+    "Robots beyond the scenario's homes are clones at the same homes; no collisions in the lite simulator.",
+    "One environment seed per day: days are the samples."
+  ]
+}
