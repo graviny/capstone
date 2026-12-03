@@ -13,6 +13,19 @@ tail -f probe3.log
 
 시나리오(10묶음 × 32일, 약 30분) → `core`(3,328 에피소드, 약 5시간) → `frontier`(768, 약 2시간) → `all`(합치기만). 단계마다 `RESULT FILE`이 나온다. 마지막 파일을 보내면 되고, 중간에 멈춰야 하면 `core` 파일만 보내도 주 효과·밀도·강건성은 판정할 수 있다.
 
+## Webots 확인: 지나가며 읽기 (v3와 같이 돌릴 것)
+
+v3를 시작한 뒤 아무 때나 실행하면 된다. v3가 시나리오를 다 만들 때까지 기다렸다가 시작한다.
+
+```bash
+cd ~/capstone
+git pull
+nohup bash webots/remote/run_webots_passive.sh 2 > webots_passive.log 2>&1 &
+tail -f webots_passive.log
+```
+
+`2`는 동시에 띄우는 Webots 수다. 24회(3일 × ghost·hidden 20% × team·H × 읽기 끔/켬), 로봇 4대, 기본 레이아웃. v3와 함께 돌면 4–6시간 예상. 마지막 줄의 `RESULT FILE: .../webots_passive_<시각>.json.gz`를 보내면 된다. 끊기면 같은 명령으로 이어서 돈다.
+
 ## 방향 탐색 v2
 
 잇기 상한, 지나가며 읽기를 살리는 짝짓기, 읽기 강건성, 오류 지도, 적치 칸 규칙. 설계와 판정 규칙: `webots/docs/probe2_design.md`.

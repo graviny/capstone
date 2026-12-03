@@ -74,6 +74,9 @@ class MockWMS:
         """strict=False skips the checks on decisions (replaying decisions a run already accepted)."""
         self.strict = strict
         self.putaway_fresh_s = cfg.get("putaway_fresh_s")   # optional putaway rule (choose_putaway_slot)
+        # Optional (scenario key passive_skip_reserved): a passive read of a slot that a task has reserved is
+        # ignored, as the lite simulator skips the slots of active tasks (a carton may be on its way in or out).
+        self.passive_skip_reserved = bool(cfg.get("passive_skip_reserved"))
         self.slots = {s["id"]: s for s in cfg["slots"]}            # static: kind, pos, approach, face / lane
         self.rec = {sid: {"item": None, "lpn": None, "version": 0, "updated_t": 0.0, "observed_t": None,
                           "reserved_by": None} for sid in self.slots}
@@ -536,6 +539,9 @@ class MockWMS:
 
     def _on_observation_result(self, ev):
         sid, seen = ev["slot"], ev["observed"]
+        if self.passive_skip_reserved and ev.get("source") == "passive" and self.rec[sid]["reserved_by"] is not None:
+            self.count("passive_reads_skipped_reserved")
+            return
         task = self.tasks.get(ev.get("task_id"))
         if task is not None and task["status"] == ASSIGNED:
             self.set_status(task, IN_PROGRESS, "OBSERVATION_RESULT")

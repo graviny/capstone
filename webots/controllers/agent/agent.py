@@ -6,6 +6,9 @@ Roles
   patrol     VERIFY: drive to a slot and report what is there. With "patrol.idle_sweep"
              (gen_world --patrol-sweep) an idle patrol also sweeps the rack faces and
              reports every slot it passes (OBSERVATION_RESULT); otherwise it waits.
+  Passive reads (scenario key "passive_reads": true): a transport also reports the rack labels
+  its camera passes while it works (OBSERVATION_RESULT, source "passive"), at most once per slot
+  every PASSIVE_REPEAT_S, with the patrol's reading rule (near the camera axis, within read_m).
 
 A robot only knows what its camera shows (labels within read_m); the supervisor
 checks that a pick / place is physically possible. A robot does not notice a
@@ -36,6 +39,8 @@ PASS_M = 0.4               # robots this close beside the way are passed slowly,
 PASS_TURN = 1.5
 MOVING_M = 0.01            # a robot that moved this far between two pose broadcasts is moving
 SWEEP_ANGLE = 0.3          # patrol reports a slot when it is this close to the camera axis
+PASSIVE_PERIOD_S = 0.25    # passive reads: how often a transport looks for readable rack labels
+PASSIVE_REPEAT_S = 10.0    # ... and the shortest time between two reports of the same slot
 IDLE_PARK_S = 20.0
 ARRIVE_M = 0.35            # a path that ends farther than this from the goal is replanned
 MAX_RETRIES = 3
@@ -132,6 +137,9 @@ def main():
     n_faces = len(cfg["faces"])
     k0 = patrol_ids.index(rid) * n_faces // len(patrol_ids) if rid in patrol_ids else 0
     sweep = {"face": None, "mode": None, "seen": set(), "k": k0 - 1}
+    passive = me["role"] == "transport" and bool(cfg.get("passive_reads"))
+    rack_slots = [s for s in slots.values() if s["kind"] == "rack"]
+    last_read, next_read = {}, 0.0
     parked, idle_since = False, None
     plan_retries, act_retries = 0, 0
     aside, aside_until, aside_ready, aside_replan = None, 0.0, 0.0, False
@@ -336,6 +344,13 @@ def main():
                     if s.get("face") == fid and s["id"] not in sweep["seen"] and visible(s, x, y, yaw, SWEEP_ANGLE):
                         sweep["seen"].add(s["id"])
                         event("OBSERVATION_RESULT", slot=s["id"], observed=observe(s, objs), source="patrol")
+        # ---- passive reads: the rack labels this transport's camera passes, while it works ----
+        if passive and t >= next_read:
+            next_read = t + PASSIVE_PERIOD_S
+            for s in rack_slots:
+                if t - last_read.get(s["id"], -1e9) >= PASSIVE_REPEAT_S and visible(s, x, y, yaw, SWEEP_ANGLE):
+                    last_read[s["id"]] = t
+                    event("OBSERVATION_RESULT", slot=s["id"], observed=observe(s, objs), source="passive")
 
         # ---- motion ----
         # Stepping aside: yielding by stopping alone can lock robots in a cycle (A waits for B,
