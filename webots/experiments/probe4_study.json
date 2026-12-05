@@ -1,0 +1,1309 @@
+{
+  "name": "probe_v4",
+  "purpose": "Probe v4 (2026-12-05): (X) passive reads against explicit verification (periodic sweep every 60 s / 30 s, value-ranked checks every 60 s, all on top of the event checks) and passive + sweep; (L) pairing scores learned with passive reads on, with a cost that counts wrong records (mu = 0 and 20), trained on 16 of the 32 probe days and evaluated on the other 16. The holdout is in holdout_study.json.",
+  "split": "experiments/split_probe_v3.json",
+  "parts": [
+    "train"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "manifest_check": false,
+  "scenario_sets": {
+    "std_mixed": {
+      "folder": "logs/probe3_std_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01
+    },
+    "std_hidden": {
+      "folder": "logs/probe3_std_hidden",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01
+    },
+    "lrg_mixed": {
+      "folder": "logs/probe3_lrg_mixed",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_hidden": {
+      "folder": "logs/probe3_lrg_hidden",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "X_std_base_r4_mixed_event",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r4_mixed",
+      "check": "event",
+      "what": "std_base, 4 robots, mixed errors: event"
+    },
+    {
+      "name": "X_std_base_r4_mixed_passive",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r4_mixed",
+      "check": "passive",
+      "what": "std_base, 4 robots, mixed errors: passive"
+    },
+    {
+      "name": "X_std_base_r4_mixed_sweep60",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r4_mixed",
+      "check": "sweep60",
+      "what": "std_base, 4 robots, mixed errors: sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r4_mixed_sweep30",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r4_mixed",
+      "check": "sweep30",
+      "what": "std_base, 4 robots, mixed errors: sweep30",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 30
+      }
+    },
+    {
+      "name": "X_std_base_r4_mixed_value60",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r4_mixed",
+      "check": "value60",
+      "what": "std_base, 4 robots, mixed errors: value60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "value",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r4_mixed_pas_sweep60",
+      "set": "std_mixed",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r4_mixed",
+      "check": "pas_sweep60",
+      "what": "std_base, 4 robots, mixed errors: pas_sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r4_hidden_event",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r4_hidden",
+      "check": "event",
+      "what": "std_base, 4 robots, hidden errors: event"
+    },
+    {
+      "name": "X_std_base_r4_hidden_passive",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r4_hidden",
+      "check": "passive",
+      "what": "std_base, 4 robots, hidden errors: passive"
+    },
+    {
+      "name": "X_std_base_r4_hidden_sweep60",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r4_hidden",
+      "check": "sweep60",
+      "what": "std_base, 4 robots, hidden errors: sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r4_hidden_sweep30",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r4_hidden",
+      "check": "sweep30",
+      "what": "std_base, 4 robots, hidden errors: sweep30",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 30
+      }
+    },
+    {
+      "name": "X_std_base_r4_hidden_value60",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r4_hidden",
+      "check": "value60",
+      "what": "std_base, 4 robots, hidden errors: value60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "value",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r4_hidden_pas_sweep60",
+      "set": "std_hidden",
+      "robots": 4,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r4_hidden",
+      "check": "pas_sweep60",
+      "what": "std_base, 4 robots, hidden errors: pas_sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r8_mixed_event",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r8_mixed",
+      "check": "event",
+      "what": "std_base, 8 robots, mixed errors: event"
+    },
+    {
+      "name": "X_std_base_r8_mixed_passive",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r8_mixed",
+      "check": "passive",
+      "what": "std_base, 8 robots, mixed errors: passive"
+    },
+    {
+      "name": "X_std_base_r8_mixed_sweep60",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r8_mixed",
+      "check": "sweep60",
+      "what": "std_base, 8 robots, mixed errors: sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r8_mixed_sweep30",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r8_mixed",
+      "check": "sweep30",
+      "what": "std_base, 8 robots, mixed errors: sweep30",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 30
+      }
+    },
+    {
+      "name": "X_std_base_r8_mixed_value60",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r8_mixed",
+      "check": "value60",
+      "what": "std_base, 8 robots, mixed errors: value60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "value",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r8_mixed_pas_sweep60",
+      "set": "std_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "mixed",
+      "base": "X_std_base_r8_mixed",
+      "check": "pas_sweep60",
+      "what": "std_base, 8 robots, mixed errors: pas_sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r8_hidden_event",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r8_hidden",
+      "check": "event",
+      "what": "std_base, 8 robots, hidden errors: event"
+    },
+    {
+      "name": "X_std_base_r8_hidden_passive",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r8_hidden",
+      "check": "passive",
+      "what": "std_base, 8 robots, hidden errors: passive"
+    },
+    {
+      "name": "X_std_base_r8_hidden_sweep60",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r8_hidden",
+      "check": "sweep60",
+      "what": "std_base, 8 robots, hidden errors: sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r8_hidden_sweep30",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r8_hidden",
+      "check": "sweep30",
+      "what": "std_base, 8 robots, hidden errors: sweep30",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 30
+      }
+    },
+    {
+      "name": "X_std_base_r8_hidden_value60",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r8_hidden",
+      "check": "value60",
+      "what": "std_base, 8 robots, hidden errors: value60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "value",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_std_base_r8_hidden_pas_sweep60",
+      "set": "std_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "std_base",
+      "err": "hidden",
+      "base": "X_std_base_r8_hidden",
+      "check": "pas_sweep60",
+      "what": "std_base, 8 robots, hidden errors: pas_sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_mixed_event",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "base": "X_lrg_rlx_r8_mixed",
+      "check": "event",
+      "what": "lrg_rlx, 8 robots, mixed errors: event",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_mixed_passive",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "base": "X_lrg_rlx_r8_mixed",
+      "check": "passive",
+      "what": "lrg_rlx, 8 robots, mixed errors: passive",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_mixed_sweep60",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "base": "X_lrg_rlx_r8_mixed",
+      "check": "sweep60",
+      "what": "lrg_rlx, 8 robots, mixed errors: sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_mixed_sweep30",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "base": "X_lrg_rlx_r8_mixed",
+      "check": "sweep30",
+      "what": "lrg_rlx, 8 robots, mixed errors: sweep30",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 30
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_mixed_value60",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "base": "X_lrg_rlx_r8_mixed",
+      "check": "value60",
+      "what": "lrg_rlx, 8 robots, mixed errors: value60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "value",
+        "VERIFY_PERIOD_S": 60
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_mixed_pas_sweep60",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "mixed",
+      "base": "X_lrg_rlx_r8_mixed",
+      "check": "pas_sweep60",
+      "what": "lrg_rlx, 8 robots, mixed errors: pas_sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_hidden_event",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "base": "X_lrg_rlx_r8_hidden",
+      "check": "event",
+      "what": "lrg_rlx, 8 robots, hidden errors: event",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_hidden_passive",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "base": "X_lrg_rlx_r8_hidden",
+      "check": "passive",
+      "what": "lrg_rlx, 8 robots, hidden errors: passive",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_hidden_sweep60",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "base": "X_lrg_rlx_r8_hidden",
+      "check": "sweep60",
+      "what": "lrg_rlx, 8 robots, hidden errors: sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_hidden_sweep30",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "base": "X_lrg_rlx_r8_hidden",
+      "check": "sweep30",
+      "what": "lrg_rlx, 8 robots, hidden errors: sweep30",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 30
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_hidden_value60",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "measure"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "base": "X_lrg_rlx_r8_hidden",
+      "check": "value60",
+      "what": "lrg_rlx, 8 robots, hidden errors: value60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "value",
+        "VERIFY_PERIOD_S": 60
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "X_lrg_rlx_r8_hidden_pas_sweep60",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H"
+      ],
+      "group": "X",
+      "cond": "lrg_rlx",
+      "err": "hidden",
+      "base": "X_lrg_rlx_r8_hidden",
+      "check": "pas_sweep60",
+      "what": "lrg_rlx, 8 robots, hidden errors: pas_sweep60",
+      "verify": {
+        "VERIFY_POLICY": "both",
+        "VERIFY_TICK_RULE": "sweep",
+        "VERIFY_PERIOD_S": 60
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "T_lrg_rlx_r8_mixed",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "learned_info"
+      ],
+      "group": "T",
+      "what": "training only: large, relaxed, 8 robots, mixed, reads reported",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "F_lrg_rlx_r8_mixed",
+      "set": "lrg_mixed",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g1",
+        "info_g2",
+        "info_g4",
+        "info_g8",
+        "info_g16",
+        "learned_info_mu0",
+        "learned_info_mu20"
+      ],
+      "group": "L",
+      "what": "large layout, relaxed, 8 robots, random storage, mixed 6.5%, reads reported; pairing frontier",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "days": [
+        "2023-01-11",
+        "2023-01-24",
+        "2023-01-31",
+        "2023-02-13",
+        "2023-02-21",
+        "2023-03-16",
+        "2023-03-17",
+        "2023-04-03",
+        "2023-04-21",
+        "2023-04-27",
+        "2023-05-05",
+        "2023-05-09",
+        "2023-06-20",
+        "2023-07-07",
+        "2023-08-15",
+        "2023-08-31"
+      ]
+    },
+    {
+      "name": "T_lrg_rlx_r8_hidden",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "learned_info"
+      ],
+      "group": "T",
+      "what": "training only: large, relaxed, 8 robots, hidden, reads reported",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "F_lrg_rlx_r8_hidden",
+      "set": "lrg_hidden",
+      "robots": 8,
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "policies": [
+        "team",
+        "H",
+        "heur",
+        "info_g1",
+        "info_g2",
+        "info_g4",
+        "info_g8",
+        "info_g16",
+        "learned_info_mu0",
+        "learned_info_mu20"
+      ],
+      "group": "L",
+      "what": "large layout, relaxed, 8 robots, random storage, hidden 20%, reads reported; pairing frontier",
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "days": [
+        "2023-01-11",
+        "2023-01-24",
+        "2023-01-31",
+        "2023-02-13",
+        "2023-02-21",
+        "2023-03-16",
+        "2023-03-17",
+        "2023-04-03",
+        "2023-04-21",
+        "2023-04-27",
+        "2023-05-05",
+        "2023-05-09",
+        "2023-06-20",
+        "2023-07-07",
+        "2023-08-15",
+        "2023-08-31"
+      ]
+    }
+  ],
+  "policies": {
+    "team": "team WES (sched_verify): oldest first, nearest idle robot",
+    "H": "distance Hungarian over idle robots (sched_hungarian)",
+    "heur": "linear heuristic score (distance, busy, pick), greedy pairing, busy robots as candidates",
+    "info_g1": "same, weight 1, greedy",
+    "info_g2": "same, weight 2, greedy",
+    "info_g4": "heur + 4 x what the empty leg's camera reads (stale slots), greedy",
+    "info_g8": "same, weight 8",
+    "info_g16": "same, weight 16",
+    "learned_info_mu0": "weights + info weight learned by CEM with passive reads, cost = -processed",
+    "learned_info_mu20": "the same, cost = -processed + 20 x mean wrong rack records"
+  },
+  "models": {
+    "learned_info_mu0": "models/info/learned_info_mu0.json",
+    "learned_info_mu20": "models/info/learned_info_mu20.json"
+  },
+  "training": {
+    "variants": [
+      "T_lrg_rlx_r8_mixed",
+      "T_lrg_rlx_r8_hidden"
+    ],
+    "days": [
+      "2023-01-17",
+      "2023-02-01",
+      "2023-02-03",
+      "2023-02-19",
+      "2023-03-02",
+      "2023-03-06",
+      "2023-05-03",
+      "2023-05-08",
+      "2023-05-23",
+      "2023-05-29",
+      "2023-06-15",
+      "2023-06-16",
+      "2023-07-13",
+      "2023-08-10",
+      "2023-08-16",
+      "2023-08-17"
+    ],
+    "runs": [
+      {
+        "mu": 0,
+        "out": "models/info/learned_info_mu0.json"
+      },
+      {
+        "mu": 20,
+        "out": "models/info/learned_info_mu20.json"
+      }
+    ],
+    "iters": 8,
+    "pop": 12,
+    "elite": 4,
+    "batch": 8,
+    "sigma": 1.0,
+    "rng": 0,
+    "start": {
+      "weights": {
+        "dist": -1.0,
+        "busy": -1.0,
+        "pick": 2.0
+      },
+      "lam": 2.0
+    }
+  },
+  "profiles": {
+    "smoke": {
+      "days": {
+        "train": [
+          "2023-02-01"
+        ]
+      },
+      "env_seeds": [
+        0
+      ],
+      "duration_s": 900,
+      "variants": [
+        "X_std_base_r4_mixed_event",
+        "X_std_base_r4_mixed_value60",
+        "X_std_base_r4_mixed_pas_sweep60"
+      ]
+    },
+    "baselines": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "X_std_base_r4_mixed_event",
+        "X_std_base_r4_mixed_passive",
+        "X_std_base_r4_mixed_sweep60",
+        "X_std_base_r4_mixed_sweep30",
+        "X_std_base_r4_mixed_value60",
+        "X_std_base_r4_mixed_pas_sweep60",
+        "X_std_base_r4_hidden_event",
+        "X_std_base_r4_hidden_passive",
+        "X_std_base_r4_hidden_sweep60",
+        "X_std_base_r4_hidden_sweep30",
+        "X_std_base_r4_hidden_value60",
+        "X_std_base_r4_hidden_pas_sweep60",
+        "X_std_base_r8_mixed_event",
+        "X_std_base_r8_mixed_passive",
+        "X_std_base_r8_mixed_sweep60",
+        "X_std_base_r8_mixed_sweep30",
+        "X_std_base_r8_mixed_value60",
+        "X_std_base_r8_mixed_pas_sweep60",
+        "X_std_base_r8_hidden_event",
+        "X_std_base_r8_hidden_passive",
+        "X_std_base_r8_hidden_sweep60",
+        "X_std_base_r8_hidden_sweep30",
+        "X_std_base_r8_hidden_value60",
+        "X_std_base_r8_hidden_pas_sweep60",
+        "X_lrg_rlx_r8_mixed_event",
+        "X_lrg_rlx_r8_mixed_passive",
+        "X_lrg_rlx_r8_mixed_sweep60",
+        "X_lrg_rlx_r8_mixed_sweep30",
+        "X_lrg_rlx_r8_mixed_value60",
+        "X_lrg_rlx_r8_mixed_pas_sweep60",
+        "X_lrg_rlx_r8_hidden_event",
+        "X_lrg_rlx_r8_hidden_passive",
+        "X_lrg_rlx_r8_hidden_sweep60",
+        "X_lrg_rlx_r8_hidden_sweep30",
+        "X_lrg_rlx_r8_hidden_value60",
+        "X_lrg_rlx_r8_hidden_pas_sweep60"
+      ]
+    },
+    "learned": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "F_lrg_rlx_r8_mixed",
+        "F_lrg_rlx_r8_hidden"
+      ]
+    },
+    "all": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "X_std_base_r4_mixed_event",
+        "X_std_base_r4_mixed_passive",
+        "X_std_base_r4_mixed_sweep60",
+        "X_std_base_r4_mixed_sweep30",
+        "X_std_base_r4_mixed_value60",
+        "X_std_base_r4_mixed_pas_sweep60",
+        "X_std_base_r4_hidden_event",
+        "X_std_base_r4_hidden_passive",
+        "X_std_base_r4_hidden_sweep60",
+        "X_std_base_r4_hidden_sweep30",
+        "X_std_base_r4_hidden_value60",
+        "X_std_base_r4_hidden_pas_sweep60",
+        "X_std_base_r8_mixed_event",
+        "X_std_base_r8_mixed_passive",
+        "X_std_base_r8_mixed_sweep60",
+        "X_std_base_r8_mixed_sweep30",
+        "X_std_base_r8_mixed_value60",
+        "X_std_base_r8_mixed_pas_sweep60",
+        "X_std_base_r8_hidden_event",
+        "X_std_base_r8_hidden_passive",
+        "X_std_base_r8_hidden_sweep60",
+        "X_std_base_r8_hidden_sweep30",
+        "X_std_base_r8_hidden_value60",
+        "X_std_base_r8_hidden_pas_sweep60",
+        "X_lrg_rlx_r8_mixed_event",
+        "X_lrg_rlx_r8_mixed_passive",
+        "X_lrg_rlx_r8_mixed_sweep60",
+        "X_lrg_rlx_r8_mixed_sweep30",
+        "X_lrg_rlx_r8_mixed_value60",
+        "X_lrg_rlx_r8_mixed_pas_sweep60",
+        "X_lrg_rlx_r8_hidden_event",
+        "X_lrg_rlx_r8_hidden_passive",
+        "X_lrg_rlx_r8_hidden_sweep60",
+        "X_lrg_rlx_r8_hidden_sweep30",
+        "X_lrg_rlx_r8_hidden_value60",
+        "X_lrg_rlx_r8_hidden_pas_sweep60",
+        "F_lrg_rlx_r8_mixed",
+        "F_lrg_rlx_r8_hidden"
+      ]
+    }
+  },
+  "eval_days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+  ],
+  "partial": "probe_v3",
+  "bundle": "probe4_study",
+  "report": "probe4_report",
+  "sample_s": 10.0,
+  "notes": [
+    "Shares probe v3's partial file: the F_* variants keep their v3 names and settings, so their finished rows are reused.",
+    "Learned weights are trained on 16 days and judged on the other 16 (eval_days)."
+  ]
+}

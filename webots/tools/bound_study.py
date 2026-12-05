@@ -121,6 +121,10 @@ def make_sched(policy, cfg, model=None):
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
+    if policy.startswith("learned_info"):   # learned weights + info weight (tools/cem_info.py): {"weights", "lam"}
+        d = json.loads((ROOT / model).read_text(encoding="utf-8"))
+        return sched_info.GreedyScheduler(cfg, lam=d["lam"], weights=[float(d["weights"].get(f, 0.0))
+                                                                      for f in sched_learned.FEATURES])
     if policy.startswith("info_"):      # info_g05 / info_g1 / info_h1: lam 0.5 / 1 / 1, greedy (g) or Hungarian (h)
         kind, digits = policy[5], policy[6:]
         lam = float(digits) / 10 if digits.startswith("0") else float(digits)
@@ -253,7 +257,17 @@ def run(job):
         row["orders_released"] = len(orders)
         key = json.dumps([base["world"], base["racks"], base.get("obstacles")])
         grid, fields = _cache.get(key) or _cache.setdefault(key, (GridMap(base), {}))
-        sched = raw = make_sched(policy, cfg, model)
+        # explicit verification baselines: VERIFY_* for this variant only (read when the scheduler is made)
+        saved_env = {k: os.environ.get(k) for k in variant.get("verify", {})}
+        os.environ.update({k: str(v) for k, v in variant.get("verify", {}).items()})
+        try:
+            sched = raw = make_sched(policy, cfg, model)
+        finally:
+            for k, v in saved_env.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
         if variant.get("batch_s"):
             sched = Batch(sched, variant["batch_s"])
         # verify deadline: enforced when the variant sets one, otherwise only measured (600 s)
@@ -269,6 +283,11 @@ def run(job):
             s = sim.run(duration) if duration else sim.run()
             if chain:
                 row["chain"] = chain_bound(chain, sim)
+            done = {}
+            for tk in sim.wes.wms.tasks.values():
+                if tk["status"] == "COMPLETED":
+                    done[tk["task_type"]] = done.get(tk["task_type"], 0) + 1
+            row["tasks_done"] = done
         rm, a = s["research_metrics"], probe.acc
         n = max(1, a["samples"])
         transport = [b for r, b in s["robot_busy_share"].items() if s["robot_roles"][r] == "transport"]
@@ -340,6 +359,8 @@ def plan_jobs(design, profile):
         for part in design["parts"]:
             seed = design["scenario_seeds"][part]
             for day in pick_days(profile["days"].get(part, "all"), sorted(split[part])):
+                if v.get("days") and day not in v["days"]:      # a variant may be limited to some days
+                    continue
                 path = ROOT / sset["folder"] / part / f"{day}_s{seed}_l{sset['level']:g}.json"
                 if not path.is_file():
                     missing.append(str(path.relative_to(ROOT)))
@@ -443,7 +464,7 @@ def main():
         if "error" in r and keyf(r) not in done:
             failures.append(r)
     extras = {}
-    for name in ("setup_report.json", "inputs_check.json", "training.json"):
+    for name in ("setup_report.json", "inputs_check.json", "training.json", "training_info.json"):
         p = a.out_dir / name
         if p.exists():
             extras[name] = json.loads(p.read_text(encoding="utf-8"))

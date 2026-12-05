@@ -1,6 +1,19 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 탐색 v3: 지나가며 읽기 주 효과 (지금 돌릴 것)
+## 탐색 v4 + 예약 날짜 (지금 돌릴 것)
+
+명시적 확인과의 비교, 정확도를 넣은 학습, 9–10월 예약 날짜(한 번 연다). 설계와 판정 규칙: `webots/docs/probe4_design.md`.
+
+```bash
+cd ~/capstone
+git pull
+nohup bash webots/remote/run_probe4.sh 12 > probe4.log 2>&1 &
+tail -f probe4.log
+```
+
+순서: 시나리오(예약 날짜 25일 × 6묶음, 약 15분) → 예약 날짜(900 에피소드, 약 1.5시간) → 명시적 확인 비교(2,304, 약 3시간) → 학습 μ=0·20(약 4시간) → 학습 평가 → 합치기. 전체 약 9–10시간. 결과 파일은 `holdout_study_main_*.json.gz`와 마지막 `probe4_study_all_*.json.gz` 두 개를 보내면 된다(중간에 멈추면 그때까지 나온 파일).
+
+## 탐색 v3: 지나가며 읽기 주 효과
 
 주 효과(레이아웃·밀도·오류 종류, 32일), 강건성, 짝짓기 곡선. 설계와 판정 규칙: `webots/docs/probe3_design.md`.
 
