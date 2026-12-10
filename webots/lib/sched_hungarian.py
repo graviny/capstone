@@ -22,7 +22,7 @@ class Hungarian(sched_learned.Assign):
                   if ("patrol" if t["task_type"] == "VERIFY" and self.has_patrol else "transport") == role]
             if not rs or not ts:
                 continue
-            cost = [[s.dist(r["pos"], s.pos(ep[0] or ep[1])) for _, ep in ts] for r in rs]
+            cost = [[self.rdist(s, r, r["pos"], s.pos(ep[0] or ep[1])) for _, ep in ts] for r in rs]
             for i, j in zip(*linear_sum_assignment(cost)):
                 pairs.append((cost[i][j], rs[i]["id"], ts[j][0]))
         for _, rid, task in sorted(pairs, key=lambda p: p[0]):

@@ -1,6 +1,23 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 탐색 v4 + 예약 날짜 (지금 돌릴 것)
+## 탐색 v5: 속도가 다른 로봇이 섞인 창고 (지금 돌릴 것)
+
+느리고 큰 로봇이 섞인 창고에서 지나가며 읽기, 속도를 아는 배정, 학습 점수(v4 그대로 / 로봇 속도 특징을 넣어 두 번 다시 학습)를 본다. 설계와 판정 규칙: `webots/docs/probe5_design.md`.
+
+```bash
+cd ~/capstone
+git pull
+nproc; free -g
+nohup bash webots/remote/run_probe5.sh 12 > probe5.log 2>&1 &
+tail -f probe5.log
+```
+
+- `12`는 동시에 돌리는 수다. 다른 작업(GPU 학습 등)과 같이 돌리면 `nproc`에서 그 작업 몫(4–6)을 뺀 수로 한다.
+- 순서: `core`(2,304회, 약 5시간) → `train`(재학습 2번, 약 3시간) → `learned`(192회, 약 30분) → `comp`(768회, 약 1.5시간) → `all`(합치기만). 12개 기준 약 10–11시간, 8개면 약 1.5배.
+- 일부만 돌리려면 두 번째 인자로 단계를 준다. 예: `bash webots/remote/run_probe5.sh 8 core,train,learned,all`
+- 끊기면 같은 명령으로 이어서 돈다. 마지막 `RESULT FILE`(`probe5_study_all_*.json.gz`)을 보내면 된다. 중간에 멈추면 그때까지 나온 마지막 파일.
+
+## 탐색 v4 + 예약 날짜
 
 명시적 확인과의 비교, 정확도를 넣은 학습, 9–10월 예약 날짜(한 번 연다). 설계와 판정 규칙: `webots/docs/probe4_design.md`.
 

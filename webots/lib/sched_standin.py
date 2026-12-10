@@ -21,6 +21,17 @@ class Scheduler:
     def __init__(self, cfg):
         self.has_patrol = any(r["role"] == "patrol" for r in cfg["robots"])
         self.waiting = []          # tasks told to WAIT until a destination frees up
+        # Mixed fleets: with "dispatch_speed_aware" in the scenario, distances to a task count as travel time
+        # (a robot at half the standard speed counts them twice); without it every robot is taken as standard.
+        base = float(cfg.get("nav", {}).get("speed_mps", 0.8))
+        aware = bool(cfg.get("dispatch_speed_aware", False))
+        self.slow = {r["id"]: (base / float(r.get("speed_mps", base)) if aware else 1.0) for r in cfg["robots"]}
+        # learned scores (sched_learned "slow" features): how much slower than standard, whatever `aware` is
+        self.gap = {r["id"]: base / float(r.get("speed_mps", base)) - 1.0 for r in cfg["robots"]}
+
+    def rdist(self, s, r, a, b):
+        """Distance from a to b for robot r, in standard-robot metres (see self.slow)."""
+        return s.dist(a, b) * self.slow.get(r["id"], 1.0)
 
     def source_of(self, s, item, exclude=()):
         cands = s.slots_with(item, exclude=exclude)
@@ -96,7 +107,7 @@ class Scheduler:
                 if dst in taken:
                     continue                 # VERIFY: slot reserved by a decision of this step
             at = s.pos(src or dst)
-            robot = min(cands, key=lambda r: s.dist(r["pos"], at))
+            robot = min(cands, key=lambda r: self.rdist(s, r, r["pos"], at))
             taken.update(x for x in (src, dst) if x)
             del idle[robot["id"]]
             out.append({"robot_id": robot["id"], "task_id": task["task_id"], "action": EXECUTE,

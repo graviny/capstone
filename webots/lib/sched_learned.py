@@ -24,6 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_WEIGHTS = ROOT / "models" / "assign_weights.json"
 FEATURES = ("dist", "busy", "pick", "putaway", "verify", "slack", "age", "truck_here", "lane_fill", "buffer_fill",
             "eta")               # eta: est. time (min) until the robot can be at the task, busy robots included
+# Mixed fleets, kept apart from FEATURES (trained PPO models check that list): how much slower than standard the
+# robot is (0 standard, 0.6 at 0.5 of 0.8 m/s), and the same for PICK tasks only. Weights in self.w_fleet
+# (tools/bound_study.py and tools/cem_info.py set them from a weights file; 0 when the file has none).
+FLEET_FEATURES = ("slow", "slow_pick")
 HEURISTIC = {"dist": -1.0, "busy": -1.0, "pick": 2.0}
 MAX_TASKS = 30                     # candidate tasks per step: the oldest startable ones (window 'feasible')
 
@@ -150,6 +154,8 @@ class Assign(sched_standin.Scheduler):
         generation order and task id -> role ("transport" / "patrol")."""
         wd, wb = self.w[0], self.w[1]
         we = self.w[FEATURES.index("eta")] if len(self.w) > FEATURES.index("eta") else 0.0
+        wf = getattr(self, "w_fleet", None) or {}
+        ws0, ws1 = float(wf.get("slow", 0.0)), float(wf.get("slow_pick", 0.0))
         cands, role_of = [], {}
         for task in self.candidate_tasks(s, taken):
             if task["task_id"] in skip:
@@ -167,10 +173,16 @@ class Assign(sched_standin.Scheduler):
             max_wait = getattr(self, 'max_wait', None)
             if max_wait is not None and s.t - task["created_t"] > max_wait:
                 base += 100.0              # starvation guard: overdue tasks outrank every learned score
-            cands += [(base + wd * s.dist(r["pos"], at) / 10.0 + we * self.leg_s(s.dist(r["pos"], at)) / 60.0,
+            # distances in standard-robot metres (sched_standin.slow: travel time for a mixed fleet)
+            k = self.slow
+            ws = ws0 + ws1 * (task["task_type"] == "PICK")
+            cands += [(base + wd * self.rdist(s, r, r["pos"], at) / 10.0
+                       + we * self.leg_s(self.rdist(s, r, r["pos"], at)) / 60.0 + ws * self.gap[r["id"]],
                        task, r["id"], False) for r in idle if r["role"] == role]
-            cands += [(base + wd * (left + s.dist(end, at)) / 10.0 + wb
-                       + we * (self.leg_s(left, stops) + self.leg_s(s.dist(end, at))) / 60.0, task, r["id"], True)
+            cands += [(base + wd * (left + s.dist(end, at)) * k.get(r["id"], 1.0) / 10.0 + wb
+                       + we * (self.leg_s(left * k.get(r["id"], 1.0), stops)
+                               + self.leg_s(self.rdist(s, r, end, at))) / 60.0 + ws * self.gap[r["id"]],
+                       task, r["id"], True)
                       for r, end, left, stops in busy if r["role"] == role]
         return cands, role_of
 

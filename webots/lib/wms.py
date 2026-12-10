@@ -564,7 +564,7 @@ class MockWMS:
         if fn is None:
             return self.reject(d, "UNKNOWN_ACTION")
         task = self.tasks.get(d.get("task_id"))
-        if action != "CREATE" and task is None:
+        if action not in ("CREATE", "MOVE") and task is None:
             return self.reject(d, "UNKNOWN_TASK")
         if self.strict and not trusted:
             why = getattr(self, f"_check_{action.lower()}")(d, task)
@@ -724,6 +724,22 @@ class MockWMS:
         if task["status"] == ON_HOLD:
             self.set_status(task, IN_PROGRESS, "REROUTE", hold_reason=None)
         return {**d, "source": src, "destination": dst}
+
+    def _check_move(self, d, task):
+        """MOVE: an idle robot drives to a point without a task (lib/patrol.py: past rack faces not read
+        for long). The robot drops it as soon as it gets a task."""
+        rb = self.robots.get(d.get("robot_id"))
+        if rb is None:
+            return "NO_SUCH_ROBOT"
+        if rb["assigned"] is not None or rb["task"] is not None or rb["holding"]:
+            return "ROBOT_BUSY"
+        if len(d.get("target") or ()) != 2:
+            return "MISSING_TARGET"
+        return None
+
+    def _do_move(self, d, task):
+        self.log("MOVE", robot_id=d["robot_id"], target=[round(float(v), 2) for v in d["target"]])
+        return d
 
     def _do_wait(self, d, task):
         self._hold(task, "WAIT")

@@ -47,6 +47,7 @@ from lite_sim import LiteSim  # noqa: E402
 from nav import GridMap  # noqa: E402
 import sched_info  # noqa: E402
 from chain_bound import ChainLog, chain_bound  # noqa: E402
+from patrol import Patrol  # noqa: E402
 from verify_deadline import Deadline  # noqa: E402
 from wes_runner import WES  # noqa: E402
 
@@ -123,8 +124,10 @@ def make_sched(policy, cfg, model=None):
         return sched_hungarian.Scheduler(cfg)
     if policy.startswith("learned_info"):   # learned weights + info weight (tools/cem_info.py): {"weights", "lam"}
         d = json.loads((ROOT / model).read_text(encoding="utf-8"))
-        return sched_info.GreedyScheduler(cfg, lam=d["lam"], weights=[float(d["weights"].get(f, 0.0))
-                                                                      for f in sched_learned.FEATURES])
+        sc = sched_info.GreedyScheduler(cfg, lam=d["lam"], weights=[float(d["weights"].get(f, 0.0))
+                                                                    for f in sched_learned.FEATURES])
+        sc.w_fleet = {f: float(d["weights"].get(f, 0.0)) for f in sched_learned.FLEET_FEATURES}
+        return sc
     if policy.startswith("info_"):      # info_g05 / info_g1 / info_h1: lam 0.5 / 1 / 1, greedy (g) or Hungarian (h)
         kind, digits = policy[5], policy[6:]
         lam = float(digits) / 10 if digits.startswith("0") else float(digits)
@@ -228,6 +231,11 @@ def build_cfg(base, variant, env_seed):
     n = variant.get("robots", 8)
     robots = [dict(base["robots"][i % len(base["robots"])], id=i, **{"def": f"R{i}", "name": f"robot_{i}"})
               for i in range(n)]
+    # mixed fleet: robot i gets fleet[i % len(fleet)] (e.g. {"type": "L", "speed_mps": 0.5, "size": 1.5})
+    fleet = variant.get("fleet") or []
+    for i, r in enumerate(robots):
+        if fleet:
+            r.update(fleet[i % len(fleet)])
     cfg = {**base, "seed": env_seed, "robots": robots}
     if "outbound" in variant:
         cfg["outbound"] = {**base["outbound"], **variant["outbound"]}
@@ -272,12 +280,16 @@ def run(job):
             sched = Batch(sched, variant["batch_s"])
         # verify deadline: enforced when the variant sets one, otherwise only measured (600 s)
         dl = Deadline(sched, variant.get("verify_deadline_s", 600.0), enforce="verify_deadline_s" in variant)
-        probe = Probe(dl, cfg, sample_s)
+        # idle patrol past stale rack slots (lib/patrol.py), around everything else
+        pat = Patrol(dl, cfg, **variant["patrol"]) if variant.get("patrol") is not None else None
+        probe = Probe(pat or dl, cfg, sample_s)
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             chain = ChainLog() if variant.get("chain_bound") else None
             sim = LiteSim(cfg, WES(cfg, scheduler=probe, log_dir=tmp), grid=grid, fields=fields,
                           event_sink=chain.sink if chain else None, **variant.get("sim", {}))
             probe.sim = sim
+            if pat is not None:
+                pat.sim = sim
             if hasattr(raw, "sim"):
                 raw.sim = sim                         # sched_info: routes and visible slots
             s = sim.run(duration) if duration else sim.run()
@@ -319,6 +331,10 @@ def run(job):
             robot_travel=s.get("robot_travel"), record_fix=s.get("record_fix"), passive=s.get("passive"),
             record_quality=s.get("record_quality"),
             n_robots=len(cfg["robots"]), rack_slots=sum(1 for sl in cfg["slots"] if sl["kind"] == "rack"),
+            patrol=dict(pat.stats) if pat is not None else None, route=s.get("route"),
+            fleet=[r.get("type") for r in cfg["robots"]] if variant.get("fleet") else None,
+            speed_aware=bool(cfg.get("dispatch_speed_aware", False)),
+            robot_busy=s.get("robot_busy_share"),
         )
         if policy.startswith("hcem"):
             row["match_stats"] = dict(raw.match_stats)

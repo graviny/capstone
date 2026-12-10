@@ -16,7 +16,10 @@ What is simpler:
            + leg_s + yield_s per robot on the move that has the right of way over this one
            (nav.traffic_priority: by task or by id, as agent.py). leg_s stands for turning,
            yield_s for giving way; calibrated against 47 Webots runs: slowdown 1.0, leg_s 2,
-           yield_s 1 (docs/lite_sim.md)
+           yield_s 1 (docs/lite_sim.md). Mixed fleets: a robot's own "speed_mps" and "size" in
+           scenario robots[] (default nav.speed_mps, 1); giving way to a robot costs yield_s * its size.
+  MOVE     a decision without a task (lib/patrol.py): an idle robot drives to a point and stays;
+           a task takes it over at once
   time     fixed steps of dt (0.5 s); a robot's phase still ends at its exact time
   looking  a robot always reads the label (no UNREADABLE)
   shortcut: the patrol idle sweep is not modelled (off by default).
@@ -59,6 +62,7 @@ from research_metrics import FlowMetrics, order_metrics, task_metrics
 
 STATS_PERIOD_S = 10.0
 IDLE_PARK_S = 20.0                 # agent.py: an idle robot drives home after this long
+TRAVEL_KINDS = ("loaded", "to_task", "park", "patrol")   # patrol: MOVE legs (lib/patrol.py)
 NO_TASK = [2, 9, 1e9]              # agent.py: right-of-way key of a robot without a task
 
 
@@ -86,15 +90,21 @@ def distance_field(grid, goal):
 
 class LiteSim:
     def __init__(self, cfg, wes, dt=0.5, slowdown=1.0, leg_s=2.0, yield_s=1.0, grid=None, fields=None, event_sink=None,
-                 passive=None, passive_side="both", read_fail_p=0.0):
+                 passive=None, passive_side="both", read_fail_p=0.0, route="short", route_tau=600.0):
         """grid, fields: pass the same GridMap and dict to many episodes of one layout, so the
-        distance fields are computed once. passive: None, "measure" or "report" (module docstring)."""
+        distance fields are computed once. passive: None, "measure" or "report" (module docstring).
+        route="stale": of the equally short routes of a leg, the one passing the most rack slots whose record
+        the WMS has not had confirmed for long (stale_cells); same length and time as the default route."""
         if passive not in (None, "measure", "report"):
             raise ValueError(f"passive: {passive}")
         if passive_side not in ("both", "left"):
             raise ValueError(f"passive_side: {passive_side}")
+        if route not in ("short", "stale", "risk"):
+            raise ValueError(f"route: {route}")
         self.cfg, self.wes, self.dt = cfg, wes, dt
         self.passive, self.passive_side, self.read_fail_p = passive, passive_side, float(read_fail_p)
+        self.route, self.route_tau = route, float(route_tau)
+        self.route_stats = {"legs": 0, "changed": 0}
         self._read_rng = random.Random(f"{cfg.get('seed', 0)}:passive-reads")
         self.event_sink = event_sink
         self.slowdown, self.leg_s, self.yield_s = slowdown, leg_s, yield_s
@@ -119,7 +129,11 @@ class LiteSim:
         self.robots = {r["id"]: {"id": r["id"], "role": r["role"], "home": tuple(r["home"]), "pos": tuple(r["home"]),
                                  "task": None, "phase": None, "holding": None, "leg": None, "timer": None,
                                  "idle_since": 0.0, "parked": True, "busy_s": 0.0, "dist": 0.0,
-                                 "travel": {"loaded": [0.0, 0.0], "to_task": [0.0, 0.0], "park": [0.0, 0.0]}}
+                                 # mixed fleets: a robot's own speed and size (size 1 = the standard robot;
+                                 # robots behind a larger one wait yield_s * its size)
+                                 "speed": float(r.get("speed_mps", self.nav["speed_mps"])),
+                                 "size": float(r.get("size", 1.0)), "moving": False,
+                                 "travel": {k: [0.0, 0.0] for k in TRAVEL_KINDS}}
                        for r in cfg["robots"]}
         self.task_src, self.task_dest = {}, {}
 
@@ -271,8 +285,63 @@ class LiteSim:
         return {x for r in self.robots.values() if r["task"]
                 for x in (self.task_src.get(r["task"]["task_id"]), self.task_dest.get(r["task"]["task_id"])) if x}
 
+    def stale_cells(self, leg, t):
+        """Like leg_cells, but among all shortest routes (cells where an equally short step exists) the one whose
+        cells see the most stale rack slots: sum over its cells of min(1, age / route_tau) of the slots visible
+        there, age = time since the WMS last had the slot's record confirmed (observed_t; never: since t = 0).
+        Dynamic programming over the shortest-route graph of the goal's distance field."""
+        g = self.grid.nearest_free(self.grid.to_cell(leg["to"]), set())
+        a = self.grid.nearest_free(self.grid.to_cell(leg["from"]), set())
+        if g not in self.fields:
+            self.path_m(leg["from"], leg["to"])
+        f, nx, ny = self.fields[g], self.grid.nx, self.grid.ny
+        if f[a[0] * ny + a[1]] == math.inf:
+            return self.leg_cells(leg)
+        rec, tau = self.wes.wms.rec, self.route_tau
+        stale = {}
+        for sid in self.rack_ids:
+            ot = rec[sid].get("observed_t")
+            if self.route == "risk":     # never confirmed, or changed in the record since: 1; else a small age term
+                stale[sid] = 1.0 if ot is None or rec[sid]["updated_t"] > ot else 0.1 * min(1.0, (t - ot) / tau)
+            else:
+                stale[sid] = min(1.0, (t - (ot if ot is not None else 0.0)) / tau)
+
+        def succ(c):
+            i, j = c
+            here = f[i * ny + j]
+            if here <= 0:
+                return []
+            return [(i + di, j + dj) for di, dj, w in NEIGHBORS
+                    if 0 <= i + di < nx and 0 <= j + dj < ny and abs(f[(i + di) * ny + j + dj] + w - here) < 1e-6]
+
+        best, nxt, stack = {}, {}, [(a, False)]
+        while stack:
+            c, ready = stack.pop()
+            if c in best:
+                continue
+            nb = succ(c)
+            if not ready:
+                todo = [s for s in nb if s not in best]
+                if todo:
+                    stack.append((c, True))
+                    stack.extend((s, False) for s in todo)
+                    continue
+            v = sum(stale[s] for s in self.visible(c))
+            # ties go to the default route's step (the steepest one, as leg_cells), so only value changes a route
+            dflt = min(nb, key=lambda s: f[s[0] * ny + s[1]]) if nb else None
+            b = max(nb, key=lambda s: (round(best[s], 6), s == dflt)) if nb else None
+            best[c], nxt[c] = v + (best[b] if b else 0.0), b
+        cells, c = [a], a
+        while nxt.get(c) is not None:
+            c = nxt[c]
+            cells.append(c)
+        out = cells[::3] + ([cells[-1]] if len(cells) % 3 != 1 else [])
+        self.route_stats["legs"] += 1
+        self.route_stats["changed"] += out != self.leg_cells(leg)
+        return out
+
     def passive_reads(self, r, leg, f, t):
-        cells = self.leg_cells(leg)
+        cells = leg.get("cells") or self.leg_cells(leg)
         if not cells:
             return
         k = max(1, math.ceil(f * len(cells)))
@@ -323,13 +392,17 @@ class LiteSim:
     def drive(self, r, target, t):
         self.stop(r, t)
         m = self.path_m(r["pos"], target)
-        # Giving way: yield_s for every robot on the move that has the right of way over this one.
+        # Giving way: yield_s for every robot on the move that has the right of way over this one
+        # (times its size: a larger robot takes longer to pass).
         mine = self.right_of_way(r)
-        ahead = sum(1 for o in self.robots.values()
+        ahead = sum(o["size"] for o in self.robots.values()
                     if o is not r and o["leg"] and o["leg"]["t1"] > t and self.right_of_way(o) < mine)
-        dur = m / self.nav["speed_mps"] * self.slowdown + self.leg_s + self.yield_s * ahead
-        kind = "loaded" if r["holding"] else ("to_task" if r["task"] is not None else "park")
+        dur = m / r["speed"] * self.slowdown + self.leg_s + self.yield_s * ahead
+        kind = ("loaded" if r["holding"] else "to_task" if r["task"] is not None
+                else "patrol" if r["moving"] else "park")
         r["leg"] = {"from": r["pos"], "to": tuple(target), "t0": t, "t1": t + dur, "m": m, "kind": kind}
+        if self.route != "short" and self.passive:
+            r["leg"]["cells"] = self.stale_cells(r["leg"], t)      # same length, so the same time
         r["timer"] = t + dur
 
     def go_slot(self, r, sid, phase, t):
@@ -347,10 +420,16 @@ class LiteSim:
     def on_decision(self, d, t):
         r = self.robots[d["robot_id"]]
         action = d["action"]
+        if action == "MOVE":                   # drive to a point without a task; it stays there (no parking)
+            if r["task"] is None and r["holding"] is None:
+                r.update(moving=True, parked=True, phase=None)
+                self.drive(r, d["target"], t)
+            return
         if action == "EXECUTE":
             if r["task"] is not None:
                 self.emit({"type": "TASK_FAILED", "robot_id": r["id"], "task_id": d["task_id"], "reason": "BUSY"}, t)
                 return
+            r["moving"] = False
             r["task"] = task = dict(d["task"])
             if task["task_type"] == "VERIFY":
                 self.go_slot(r, task["destination"], "go_verify", t)
@@ -379,9 +458,9 @@ class LiteSim:
     def phase_end(self, r, t):
         """What agent.py does when a phase is over (arrived, looked, picked, placed)."""
         task, phase, rid = r["task"], r["phase"], r["id"]
-        if phase is None:                                          # parked
+        if phase is None:                                          # parked, or at the end of a MOVE
             self.stop(r, t)
-            r["timer"] = None
+            r.update(timer=None, moving=False)
             return
         if phase.startswith("go_"):
             self.stop(r, t)
@@ -615,9 +694,10 @@ class LiteSim:
             "wes_stats": self.wes.stats(),
             "robot_travel": {k: {"m": round(sum(r["travel"][k][0] for r in self.robots.values()), 1),
                                  "s": round(sum(r["travel"][k][1] for r in self.robots.values()), 1)}
-                             for k in ("loaded", "to_task", "park")},
+                             for k in TRAVEL_KINDS},
             "record_fix": self.record_fix_summary(t),
             "passive": self.passive_summary(t) if self.passive else None,
+            "route": dict(self.route_stats, mode=self.route),
         }
 
     def record_fix_summary(self, t):

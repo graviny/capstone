@@ -1,0 +1,1920 @@
+{
+ "name": "probe_v5",
+ "purpose": "Probe v5 (2026-12-10): a mixed fleet (half the robots slower and larger). (M) passive reads and speed-aware dispatch with team, H and the probe v4 learned score; (T) the learned score retrained on the mixed fleet with robot-speed features, twice (two seeds); (E) its evaluation on the other 16 days; (C) 1/4 and 3/4 slow robots. Lite simulator, probe v3's 32 days. Sep-Oct holdout not read.",
+ "split": "experiments/split_probe_v3.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "std_mixed": {
+   "folder": "logs/probe3_std_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01
+  },
+  "std_hidden": {
+   "folder": "logs/probe3_std_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  },
+  "lrg_mixed": {
+   "folder": "logs/probe3_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "lrg_hidden": {
+   "folder": "logs/probe3_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  }
+ },
+ "variants": [
+  {
+   "name": "M_std_base_r4_mixed_mb",
+   "set": "std_mixed",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "mb",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), mixed: reads counted only, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r4_mixed_ma",
+   "set": "std_mixed",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "ma",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), mixed: reads counted only, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "M_std_base_r4_mixed_rb",
+   "set": "std_mixed",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "rb",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), mixed: passive reads reported, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r4_mixed_ra",
+   "set": "std_mixed",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), mixed: passive reads reported, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "E_std_base_r4_mixed_ra",
+   "set": "std_mixed",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info_het_r0",
+    "learned_info_het_r1"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), mixed: the retrained scores, evaluation days only",
+   "wms": {
+    "dispatch_speed_aware": true
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "M_std_base_r4_hidden_mb",
+   "set": "std_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "mb",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), hidden: reads counted only, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r4_hidden_ma",
+   "set": "std_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "ma",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), hidden: reads counted only, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "M_std_base_r4_hidden_rb",
+   "set": "std_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "rb",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), hidden: passive reads reported, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r4_hidden_ra",
+   "set": "std_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), hidden: passive reads reported, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "E_std_base_r4_hidden_ra",
+   "set": "std_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info_het_r0",
+    "learned_info_het_r1"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 4 robots (half slow), hidden: the retrained scores, evaluation days only",
+   "wms": {
+    "dispatch_speed_aware": true
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "M_std_base_r8_mixed_mb",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "mb",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), mixed: reads counted only, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r8_mixed_ma",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "ma",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), mixed: reads counted only, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "M_std_base_r8_mixed_rb",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "rb",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), mixed: passive reads reported, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r8_mixed_ra",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), mixed: passive reads reported, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "E_std_base_r8_mixed_ra",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info_het_r0",
+    "learned_info_het_r1"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), mixed: the retrained scores, evaluation days only",
+   "wms": {
+    "dispatch_speed_aware": true
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "M_std_base_r8_hidden_mb",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "mb",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), hidden: reads counted only, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r8_hidden_ma",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "ma",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), hidden: reads counted only, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "M_std_base_r8_hidden_rb",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "rb",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), hidden: passive reads reported, dispatch blind to robot speed"
+  },
+  {
+   "name": "M_std_base_r8_hidden_ra",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), hidden: passive reads reported, dispatch aware of robot speed",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "E_std_base_r8_hidden_ra",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info_het_r0",
+    "learned_info_het_r1"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "std_base, 8 robots (half slow), hidden: the retrained scores, evaluation days only",
+   "wms": {
+    "dispatch_speed_aware": true
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "M_lrg_rlx_r8_mixed_mb",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "mb",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), mixed: reads counted only, dispatch blind to robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "M_lrg_rlx_r8_mixed_ma",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "ma",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), mixed: reads counted only, dispatch aware of robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "M_lrg_rlx_r8_mixed_rb",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "rb",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), mixed: passive reads reported, dispatch blind to robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "M_lrg_rlx_r8_mixed_ra",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), mixed: passive reads reported, dispatch aware of robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "E_lrg_rlx_r8_mixed_ra",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info_het_r0",
+    "learned_info_het_r1"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), mixed: the retrained scores, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "M_lrg_rlx_r8_hidden_mb",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "mb",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), hidden: reads counted only, dispatch blind to robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "M_lrg_rlx_r8_hidden_ma",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "ma",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), hidden: reads counted only, dispatch aware of robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "M_lrg_rlx_r8_hidden_rb",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "rb",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), hidden: passive reads reported, dispatch blind to robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "M_lrg_rlx_r8_hidden_ra",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "M",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), hidden: passive reads reported, dispatch aware of robot speed",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "E_lrg_rlx_r8_hidden_ra",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info_het_r0",
+    "learned_info_het_r1"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "lrg_rlx, 8 robots (half slow), hidden: the retrained scores, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "T_lrg_rlx_r8_mixed",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info"
+   ],
+   "group": "T",
+   "err": "mixed",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "training only: large relaxed, 8 robots (half slow), mixed, reads reported, speed-aware",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "T_lrg_rlx_r8_hidden",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "learned_info"
+   ],
+   "group": "T",
+   "err": "hidden",
+   "mode": "ra",
+   "fleet_mix": "half",
+   "what": "training only: large relaxed, 8 robots (half slow), hidden, reads reported, speed-aware",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_std_base_r8_mixed_q1_m",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "m",
+   "fleet_mix": "q1",
+   "what": "std_base, 8 robots (1/4 slow), mixed: reads counted only, speed-aware",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_std_base_r8_mixed_q1_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "r",
+   "fleet_mix": "q1",
+   "what": "std_base, 8 robots (1/4 slow), mixed: passive reads reported, speed-aware",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_std_base_r8_mixed_q3_m",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "m",
+   "fleet_mix": "q3",
+   "what": "std_base, 8 robots (3/4 slow), mixed: reads counted only, speed-aware",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_std_base_r8_mixed_q3_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "r",
+   "fleet_mix": "q3",
+   "what": "std_base, 8 robots (3/4 slow), mixed: passive reads reported, speed-aware",
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_lrg_rlx_r8_mixed_q1_m",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "m",
+   "fleet_mix": "q1",
+   "what": "lrg_rlx, 8 robots (1/4 slow), mixed: reads counted only, speed-aware",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_lrg_rlx_r8_mixed_q1_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "r",
+   "fleet_mix": "q1",
+   "what": "lrg_rlx, 8 robots (1/4 slow), mixed: passive reads reported, speed-aware",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_lrg_rlx_r8_mixed_q3_m",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "m",
+   "fleet_mix": "q3",
+   "what": "lrg_rlx, 8 robots (3/4 slow), mixed: reads counted only, speed-aware",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  },
+  {
+   "name": "C_lrg_rlx_r8_mixed_q3_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "fleet": [
+    {
+     "type": "S",
+     "speed_mps": 0.8,
+     "size": 1.0
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    },
+    {
+     "type": "L",
+     "speed_mps": 0.5,
+     "size": 1.5
+    }
+   ],
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20"
+   ],
+   "group": "C",
+   "err": "mixed",
+   "mode": "r",
+   "fleet_mix": "q3",
+   "what": "lrg_rlx, 8 robots (3/4 slow), mixed: passive reads reported, speed-aware",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "wms": {
+    "dispatch_speed_aware": true
+   }
+  }
+ ],
+ "policies": {
+  "team": "team WES (sched_verify): oldest first, nearest idle robot",
+  "H": "distance Hungarian over idle robots (sched_hungarian)",
+  "learned_info_mu20": "probe v4 learned score + info weight (cost -processed + 20 x wrong records), unchanged",
+  "learned_info_het_r0": "the same retrained on the mixed fleet with robot-speed features, seed 0",
+  "learned_info_het_r1": "the same, seed 1"
+ },
+ "models": {
+  "learned_info_mu20": "models/info/probe4_learned_info_mu20.json",
+  "learned_info_het_r0": "models/info/probe5_het_mu20_r0.json",
+  "learned_info_het_r1": "models/info/probe5_het_mu20_r1.json"
+ },
+ "training": {
+  "variants": [
+   "T_lrg_rlx_r8_mixed",
+   "T_lrg_rlx_r8_hidden"
+  ],
+  "days": [
+   "2023-01-17",
+   "2023-02-01",
+   "2023-02-03",
+   "2023-02-19",
+   "2023-03-02",
+   "2023-03-06",
+   "2023-05-03",
+   "2023-05-08",
+   "2023-05-23",
+   "2023-05-29",
+   "2023-06-15",
+   "2023-06-16",
+   "2023-07-13",
+   "2023-08-10",
+   "2023-08-16",
+   "2023-08-17"
+  ],
+  "fleet_features": true,
+  "runs": [
+   {
+    "mu": 20,
+    "out": "models/info/probe5_het_mu20_r0.json",
+    "rng": 0
+   },
+   {
+    "mu": 20,
+    "out": "models/info/probe5_het_mu20_r1.json",
+    "rng": 1
+   }
+  ],
+  "iters": 8,
+  "pop": 12,
+  "elite": 4,
+  "batch": 8,
+  "sigma": 0.5,
+  "rng": 0,
+  "start": {
+   "weights": {
+    "dist": -1.3083090570525453,
+    "busy": -0.9692791894751454,
+    "pick": 2.325415184579967,
+    "putaway": -0.5798269801057012,
+    "verify": -0.10510254017267198,
+    "slack": -0.20194523882243115,
+    "age": 0.824084238344834,
+    "truck_here": 0.06965065809401708,
+    "lane_fill": 1.7351872203987067,
+    "buffer_fill": 1.1071037914197985,
+    "eta": 1.1540664603676922,
+    "slow": 0.0,
+    "slow_pick": 0.0
+   },
+   "lam": 2.396466626107268
+  }
+ },
+ "eval_days": [
+  "2023-01-11",
+  "2023-01-24",
+  "2023-01-31",
+  "2023-02-13",
+  "2023-02-21",
+  "2023-03-16",
+  "2023-03-17",
+  "2023-04-03",
+  "2023-04-21",
+  "2023-04-27",
+  "2023-05-05",
+  "2023-05-09",
+  "2023-06-20",
+  "2023-07-07",
+  "2023-08-15",
+  "2023-08-31"
+ ],
+ "profiles": {
+  "smoke": {
+   "days": {
+    "train": [
+     "2023-02-01"
+    ]
+   },
+   "env_seeds": [
+    0
+   ],
+   "duration_s": 900,
+   "variants": [
+    "M_std_base_r4_mixed_ma",
+    "M_std_base_r4_mixed_rb",
+    "M_std_base_r4_mixed_ra",
+    "C_std_base_r8_mixed_q3_r"
+   ]
+  },
+  "core": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "M_std_base_r4_mixed_mb",
+    "M_std_base_r4_mixed_ma",
+    "M_std_base_r4_mixed_rb",
+    "M_std_base_r4_mixed_ra",
+    "M_std_base_r4_hidden_mb",
+    "M_std_base_r4_hidden_ma",
+    "M_std_base_r4_hidden_rb",
+    "M_std_base_r4_hidden_ra",
+    "M_std_base_r8_mixed_mb",
+    "M_std_base_r8_mixed_ma",
+    "M_std_base_r8_mixed_rb",
+    "M_std_base_r8_mixed_ra",
+    "M_std_base_r8_hidden_mb",
+    "M_std_base_r8_hidden_ma",
+    "M_std_base_r8_hidden_rb",
+    "M_std_base_r8_hidden_ra",
+    "M_lrg_rlx_r8_mixed_mb",
+    "M_lrg_rlx_r8_mixed_ma",
+    "M_lrg_rlx_r8_mixed_rb",
+    "M_lrg_rlx_r8_mixed_ra",
+    "M_lrg_rlx_r8_hidden_mb",
+    "M_lrg_rlx_r8_hidden_ma",
+    "M_lrg_rlx_r8_hidden_rb",
+    "M_lrg_rlx_r8_hidden_ra"
+   ]
+  },
+  "learned": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "E_std_base_r4_mixed_ra",
+    "E_std_base_r4_hidden_ra",
+    "E_std_base_r8_mixed_ra",
+    "E_std_base_r8_hidden_ra",
+    "E_lrg_rlx_r8_mixed_ra",
+    "E_lrg_rlx_r8_hidden_ra"
+   ]
+  },
+  "comp": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "C_std_base_r8_mixed_q1_m",
+    "C_std_base_r8_mixed_q1_r",
+    "C_std_base_r8_mixed_q3_m",
+    "C_std_base_r8_mixed_q3_r",
+    "C_lrg_rlx_r8_mixed_q1_m",
+    "C_lrg_rlx_r8_mixed_q1_r",
+    "C_lrg_rlx_r8_mixed_q3_m",
+    "C_lrg_rlx_r8_mixed_q3_r"
+   ]
+  },
+  "all": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "M_std_base_r4_mixed_mb",
+    "M_std_base_r4_mixed_ma",
+    "M_std_base_r4_mixed_rb",
+    "M_std_base_r4_mixed_ra",
+    "M_std_base_r4_hidden_mb",
+    "M_std_base_r4_hidden_ma",
+    "M_std_base_r4_hidden_rb",
+    "M_std_base_r4_hidden_ra",
+    "M_std_base_r8_mixed_mb",
+    "M_std_base_r8_mixed_ma",
+    "M_std_base_r8_mixed_rb",
+    "M_std_base_r8_mixed_ra",
+    "M_std_base_r8_hidden_mb",
+    "M_std_base_r8_hidden_ma",
+    "M_std_base_r8_hidden_rb",
+    "M_std_base_r8_hidden_ra",
+    "M_lrg_rlx_r8_mixed_mb",
+    "M_lrg_rlx_r8_mixed_ma",
+    "M_lrg_rlx_r8_mixed_rb",
+    "M_lrg_rlx_r8_mixed_ra",
+    "M_lrg_rlx_r8_hidden_mb",
+    "M_lrg_rlx_r8_hidden_ma",
+    "M_lrg_rlx_r8_hidden_rb",
+    "M_lrg_rlx_r8_hidden_ra",
+    "E_std_base_r4_mixed_ra",
+    "E_std_base_r4_hidden_ra",
+    "E_std_base_r8_mixed_ra",
+    "E_std_base_r8_hidden_ra",
+    "E_lrg_rlx_r8_mixed_ra",
+    "E_lrg_rlx_r8_hidden_ra",
+    "C_std_base_r8_mixed_q1_m",
+    "C_std_base_r8_mixed_q1_r",
+    "C_std_base_r8_mixed_q3_m",
+    "C_std_base_r8_mixed_q3_r",
+    "C_lrg_rlx_r8_mixed_q1_m",
+    "C_lrg_rlx_r8_mixed_q1_r",
+    "C_lrg_rlx_r8_mixed_q3_m",
+    "C_lrg_rlx_r8_mixed_q3_r"
+   ]
+  }
+ },
+ "partial": "probe_v5",
+ "bundle": "probe5_study",
+ "report": "probe5_report",
+ "sample_s": 10.0,
+ "notes": [
+  "Every variant holds every policy to the same verify deadline (600 s).",
+  "Mixed fleet: robots take S (0.8 m/s, size 1) and L (0.5 m/s, size 1.5) in turn (half), or S S S L (q1), or S L L L (q3). Size scales how long others give way to the robot. Synthetic values, not measured robots.",
+  "Speed-aware dispatch: distances to a task count as travel time at the robot's own speed (lib/sched_standin.py).",
+  "The retrained scores start from the probe v4 weights (robot-speed weights 0) with sigma 0.5; training days are probe v4's 16 training days, evaluation its other 16.",
+  "One environment seed per day: days are the samples."
+ ]
+}

@@ -31,11 +31,12 @@ sys.path.insert(0, str(ROOT / "lib"))
 import bound_study as bs  # noqa: E402
 import sched_learned  # noqa: E402
 
-KEYS = list(sched_learned.FEATURES) + ["lam"]
+FEAT = list(sched_learned.FEATURES)      # + FLEET_FEATURES when the training block sets "fleet_features"
+KEYS = FEAT + ["lam"]
 
 
 def vec_to_model(v):
-    return {"weights": {f: float(x) for f, x in zip(sched_learned.FEATURES, v[:-1])}, "lam": float(max(0.0, v[-1]))}
+    return {"weights": {f: float(x) for f, x in zip(FEAT, v[:-1])}, "lam": float(max(0.0, v[-1]))}
 
 
 def main():
@@ -46,6 +47,9 @@ def main():
     a = ap.parse_args()
     design = json.loads(a.design.read_text(encoding="utf-8"))
     tr = design["training"]
+    if tr.get("fleet_features"):          # mixed fleets: also learn the weights of how slow the robot is
+        FEAT.extend(sched_learned.FLEET_FEATURES)
+        KEYS[:] = FEAT + ["lam"]
     V = {v["name"]: v for v in design["variants"]}
     scen = []
     for vn in tr["variants"]:
@@ -57,23 +61,26 @@ def main():
             scen.append((vn, rel))
     summary_path = ROOT / "results" / "training_info.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
-    start = np.array([float(tr["start"]["weights"].get(f, 0.0)) for f in sched_learned.FEATURES] + [tr["start"]["lam"]])
     for run in tr["runs"]:
         if a.mu is not None and run["mu"] not in a.mu:
             continue
+        # a run may set its own start point, rng and sigma (e.g. the same training with another seed)
+        st0 = run.get("start", tr["start"])
+        start = np.array([float(st0["weights"].get(f, 0.0)) for f in FEAT] + [st0["lam"]])
+        rng0, sigma = run.get("rng", tr["rng"]), run.get("sigma", tr["sigma"])
         out, tmp = ROOT / run["out"], ROOT / (run["out"] + ".tmp")
         name = Path(run["out"]).stem
         if out.exists():
             print(f"{name}: done already", flush=True)
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
-        mean, sd, hist, it0 = start.copy(), np.full(len(KEYS), tr["sigma"]), [], 1
+        mean, sd, hist, it0 = start.copy(), np.full(len(KEYS), sigma), [], 1
         if tmp.exists():
             st = json.loads(tmp.read_text(encoding="utf-8"))
             mean, sd, hist, it0 = np.array(st["mean"]), np.array(st["sd"]), st["history"], st["iter"] + 1
             print(f"{name}: resuming at iteration {it0}", flush=True)
-        rng = np.random.default_rng(tr["rng"] + 1000 * it0)
-        pick = random.Random(tr["rng"] * 7919 + it0)
+        rng = np.random.default_rng(rng0 + 1000 * it0)
+        pick = random.Random(rng0 * 7919 + it0)
         t0 = time.time()
         cand_dir = Path(tempfile.mkdtemp(prefix=f"cem_{name}_", dir=ROOT / "results"))
         with Pool(a.workers) as pool:
@@ -121,7 +128,7 @@ def main():
             f.unlink()
         cand_dir.rmdir()
         summary[name] = {"mu": run["mu"], "out": run["out"], "lam": model["lam"], "weights": model["weights"],
-                         "history": hist, "minutes": round((time.time() - t0) / 60, 1)}
+                         "rng": rng0, "history": hist, "minutes": round((time.time() - t0) / 60, 1)}
         summary_path.parent.mkdir(parents=True, exist_ok=True)
         summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         print(f"{name}: finished, lam {model['lam']:.2f}", flush=True)
