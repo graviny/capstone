@@ -67,8 +67,8 @@ class GreedyScheduler(Info, sched_learned.Scheduler):
 
 
 class HungarianScheduler(Info, sched_learned_hungarian.Scheduler):
-    def __init__(self, cfg, lam=1.0, tau=600.0):
-        super().__init__(cfg, weights=HEUR)
+    def __init__(self, cfg, lam=1.0, tau=600.0, weights=None):
+        super().__init__(cfg, weights=weights or HEUR)
         self.rows = "idle"
         self.lam, self.tau = lam, tau
         self.name = f"info-hungarian-{lam:g}-{self.policy}"

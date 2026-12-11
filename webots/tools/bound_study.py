@@ -22,6 +22,7 @@ import glob
 import gzip
 import hashlib
 import json
+import math
 import os
 import platform
 import socket
@@ -122,10 +123,12 @@ def make_sched(policy, cfg, model=None):
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
-    if policy.startswith("learned_info"):   # learned weights + info weight (tools/cem_info.py): {"weights", "lam"}
+    if policy.startswith(("learned_info", "hlearned_info")):
+        # learned weights + info weight (tools/cem_info.py): {"weights", "lam"}; "h...": the same score, but the idle
+        # robots and tasks of a step are paired by an optimal matching (Hungarian) instead of best-first
         d = json.loads((ROOT / model).read_text(encoding="utf-8"))
-        sc = sched_info.GreedyScheduler(cfg, lam=d["lam"], weights=[float(d["weights"].get(f, 0.0))
-                                                                    for f in sched_learned.FEATURES])
+        cls = sched_info.HungarianScheduler if policy.startswith("h") else sched_info.GreedyScheduler
+        sc = cls(cfg, lam=d["lam"], weights=[float(d["weights"].get(f, 0.0)) for f in sched_learned.FEATURES])
         sc.w_fleet = {f: float(d["weights"].get(f, 0.0)) for f in sched_learned.FLEET_FEATURES}
         return sc
     if policy.startswith("info_"):      # info_g05 / info_g1 / info_h1: lam 0.5 / 1 / 1, greedy (g) or Hungarian (h)
@@ -241,6 +244,13 @@ def build_cfg(base, variant, env_seed):
         cfg["outbound"] = {**base["outbound"], **variant["outbound"]}
     if "belt" in variant:
         cfg["belt"] = {**base["belt"], **variant["belt"]}
+    # wave release in batches: every wave waits for the next multiple of release_every_s (never earlier than before),
+    # so the orders of that period come out together, as in wave picking
+    every = float(variant.get("release_every_s") or 0.0)
+    if every > 0:
+        out = cfg.get("outbound", base["outbound"])
+        cfg["outbound"] = {**out, "waves": [dict(w, release_t=math.ceil(w["release_t"] / every - 1e-9) * every)
+                                            for w in out["waves"]]}
     cfg.update(variant.get("wms", {}))            # e.g. putaway_fresh_s (lib/wms.py choose_putaway_slot)
     return cfg
 

@@ -1,6 +1,19 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 탐색 v5: 속도가 다른 로봇이 섞인 창고 (지금 돌릴 것)
+## 탐색 v6: 웨이브를 묶어서 내보내는 창고 (지금 돌릴 것)
+
+주문을 5분·15분마다 묶어 내보내 쉬는 로봇이 여럿인 상황을 만들고, 짝짓기 방법(best-first vs Hungarian)과 학습한 배정을 본다. 설계와 판정 규칙: `webots/docs/probe6_design.md`.
+
+```bash
+cd ~/capstone
+nohup bash webots/remote/run_probe6.sh 12 > probe6.log 2>&1 &
+tail -f probe6.log
+```
+
+- 순서: `core`(2,304회, 약 4시간) → `reads`(384회) → `train`(재학습 1번, 약 1.5–2시간) → `learned`(384회) → `all`(합치기만). 12개 기준 약 8시간.
+- 끊기면 같은 명령으로 이어서 돈다. 마지막 `RESULT FILE`(`probe6_study_all_*.json.gz`)을 보내면 된다.
+
+## 탐색 v5: 속도가 다른 로봇이 섞인 창고
 
 느리고 큰 로봇이 섞인 창고에서 지나가며 읽기, 속도를 아는 배정, 학습 점수(v4 그대로 / 로봇 속도 특징을 넣어 두 번 다시 학습)를 본다. 설계와 판정 규칙: `webots/docs/probe5_design.md`.
 

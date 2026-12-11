@@ -93,7 +93,7 @@ def main():
                     f = cand_dir / f"it{it}_c{k}.json"
                     f.write_text(json.dumps(vec_to_model(p)), encoding="utf-8")
                     for vn, rel in batch:
-                        jobs.append((vn, V[vn], "learned_info", rel, 0, design.get("sample_s", 10.0), None, str(f), None))
+                        jobs.append((vn, V[vn], tr.get("policy", "learned_info"), rel, 0, design.get("sample_s", 10.0), None, str(f), None))
                 rows = pool.map(bs.run, jobs)
                 nb = len(batch)
                 costs, procs, mism = [], [], []

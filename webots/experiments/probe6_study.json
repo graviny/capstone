@@ -1,0 +1,1386 @@
+{
+ "name": "probe_v6",
+ "purpose": "Probe v6 (2026-12-11): orders released in batches (wave picking, every 5 or 15 min) so that several robots are idle when work arrives. (W) team, H, the probe v4 learned score paired best-first and the same score paired by an optimal matching; (R) passive reads under 15-min release; (T) the learned score retrained under 15-min release with optimal matching; (E) its evaluation on the other 16 days. Lite simulator, probe v3's 32 days, same robots. Sep-Oct holdout not read.",
+ "split": "experiments/split_probe_v3.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "std_mixed": {
+   "folder": "logs/probe3_std_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01
+  },
+  "std_hidden": {
+   "folder": "logs/probe3_std_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  },
+  "lrg_mixed": {
+   "folder": "logs/probe3_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "lrg_hidden": {
+   "folder": "logs/probe3_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  }
+ },
+ "variants": [
+  {
+   "name": "W_std_base_r8_mixed_s_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "s",
+   "mode": "r",
+   "what": "std_base, 8 robots, mixed: orders released as now (waves 90 s apart), passive reads reported"
+  },
+  {
+   "name": "W_std_base_r8_mixed_b5_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 300,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "b5",
+   "mode": "r",
+   "what": "std_base, 8 robots, mixed: orders released every 5 min, passive reads reported"
+  },
+  {
+   "name": "W_std_base_r8_mixed_b15_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "std_base, 8 robots, mixed: orders released every 15 min, passive reads reported"
+  },
+  {
+   "name": "E_std_base_r8_mixed_s_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "release": "s",
+   "mode": "r",
+   "what": "std_base, 8 robots, mixed: orders released as now (waves 90 s apart); the score retrained under 15-min release, evaluation days only",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "E_std_base_r8_mixed_b15_r",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "std_base, 8 robots, mixed: orders released every 15 min; the score retrained under 15-min release, evaluation days only",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "W_std_base_r8_hidden_s_r",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "s",
+   "mode": "r",
+   "what": "std_base, 8 robots, hidden: orders released as now (waves 90 s apart), passive reads reported"
+  },
+  {
+   "name": "W_std_base_r8_hidden_b5_r",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 300,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "b5",
+   "mode": "r",
+   "what": "std_base, 8 robots, hidden: orders released every 5 min, passive reads reported"
+  },
+  {
+   "name": "W_std_base_r8_hidden_b15_r",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "std_base, 8 robots, hidden: orders released every 15 min, passive reads reported"
+  },
+  {
+   "name": "E_std_base_r8_hidden_s_r",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "release": "s",
+   "mode": "r",
+   "what": "std_base, 8 robots, hidden: orders released as now (waves 90 s apart); the score retrained under 15-min release, evaluation days only",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "E_std_base_r8_hidden_b15_r",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "std_base, 8 robots, hidden: orders released every 15 min; the score retrained under 15-min release, evaluation days only",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "R_std_base_r8_mixed_b15_m",
+   "set": "std_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "R",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "m",
+   "what": "std_base, 8 robots, mixed: orders released every 15 min, reads counted only"
+  },
+  {
+   "name": "W_lrg_rlx_r8_mixed_s_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, mixed: orders released as now (waves 90 s apart), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r8_mixed_b5_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 300,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "b5",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, mixed: orders released every 5 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r8_mixed_b15_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, mixed: orders released every 15 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "E_lrg_rlx_r8_mixed_s_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, mixed: orders released as now (waves 90 s apart); the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "E_lrg_rlx_r8_mixed_b15_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, mixed: orders released every 15 min; the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "W_lrg_rlx_r8_hidden_s_r",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, hidden: orders released as now (waves 90 s apart), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r8_hidden_b5_r",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 300,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "b5",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, hidden: orders released every 5 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r8_hidden_b15_r",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, hidden: orders released every 15 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "E_lrg_rlx_r8_hidden_s_r",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, hidden: orders released as now (waves 90 s apart); the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "E_lrg_rlx_r8_hidden_b15_r",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 8 robots, hidden: orders released every 15 min; the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "R_lrg_rlx_r8_mixed_b15_m",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "R",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "m",
+   "what": "lrg_rlx, 8 robots, mixed: orders released every 15 min, reads counted only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r12_mixed_s_r",
+   "set": "lrg_mixed",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, mixed: orders released as now (waves 90 s apart), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r12_mixed_b5_r",
+   "set": "lrg_mixed",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 300,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "b5",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, mixed: orders released every 5 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r12_mixed_b15_r",
+   "set": "lrg_mixed",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, mixed: orders released every 15 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "E_lrg_rlx_r12_mixed_s_r",
+   "set": "lrg_mixed",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, mixed: orders released as now (waves 90 s apart); the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "E_lrg_rlx_r12_mixed_b15_r",
+   "set": "lrg_mixed",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, mixed: orders released every 15 min; the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "W_lrg_rlx_r12_hidden_s_r",
+   "set": "lrg_hidden",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, hidden: orders released as now (waves 90 s apart), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r12_hidden_b5_r",
+   "set": "lrg_hidden",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 300,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "b5",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, hidden: orders released every 5 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg_rlx_r12_hidden_b15_r",
+   "set": "lrg_hidden",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "W",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, hidden: orders released every 15 min, passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "E_lrg_rlx_r12_hidden_s_r",
+   "set": "lrg_hidden",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 0,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "release": "s",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, hidden: orders released as now (waves 90 s apart); the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "E_lrg_rlx_r12_hidden_b15_r",
+   "set": "lrg_hidden",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "learned_info_b15",
+    "hlearned_info_b15"
+   ],
+   "group": "E",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "lrg_rlx, 12 robots, hidden: orders released every 15 min; the score retrained under 15-min release, evaluation days only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "R_lrg_rlx_r12_mixed_b15_m",
+   "set": "lrg_mixed",
+   "robots": 12,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "team",
+    "H",
+    "learned_info_mu20",
+    "hlearned_info_mu20"
+   ],
+   "group": "R",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "m",
+   "what": "lrg_rlx, 12 robots, mixed: orders released every 15 min, reads counted only",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "T_lrg_rlx_r8_mixed_b15",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "hlearned_info"
+   ],
+   "group": "T",
+   "err": "mixed",
+   "release": "b15",
+   "mode": "r",
+   "what": "training only: large relaxed, 8 robots, mixed, orders released every 15 min, reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "T_lrg_rlx_r8_hidden_b15",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "release_every_s": 900,
+   "policies": [
+    "hlearned_info"
+   ],
+   "group": "T",
+   "err": "hidden",
+   "release": "b15",
+   "mode": "r",
+   "what": "training only: large relaxed, 8 robots, hidden, orders released every 15 min, reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  }
+ ],
+ "policies": {
+  "team": "team WES (sched_verify): oldest first, nearest idle robot",
+  "H": "distance Hungarian over idle robots (sched_hungarian)",
+  "learned_info_mu20": "probe v4 learned score + info weight, best pairs first (greedy)",
+  "hlearned_info_mu20": "the same score, idle robots and tasks paired by optimal matching (Hungarian)",
+  "learned_info_b15": "retrained under 15-min release (with optimal matching), used best-first",
+  "hlearned_info_b15": "retrained under 15-min release, optimal matching"
+ },
+ "models": {
+  "learned_info_mu20": "models/info/probe4_learned_info_mu20.json",
+  "hlearned_info_mu20": "models/info/probe4_learned_info_mu20.json",
+  "learned_info_b15": "models/info/probe6_b15_mu20.json",
+  "hlearned_info_b15": "models/info/probe6_b15_mu20.json"
+ },
+ "training": {
+  "variants": [
+   "T_lrg_rlx_r8_mixed_b15",
+   "T_lrg_rlx_r8_hidden_b15"
+  ],
+  "days": [
+   "2023-01-17",
+   "2023-02-01",
+   "2023-02-03",
+   "2023-02-19",
+   "2023-03-02",
+   "2023-03-06",
+   "2023-05-03",
+   "2023-05-08",
+   "2023-05-23",
+   "2023-05-29",
+   "2023-06-15",
+   "2023-06-16",
+   "2023-07-13",
+   "2023-08-10",
+   "2023-08-16",
+   "2023-08-17"
+  ],
+  "policy": "hlearned_info",
+  "runs": [
+   {
+    "mu": 20,
+    "out": "models/info/probe6_b15_mu20.json",
+    "rng": 0
+   }
+  ],
+  "iters": 8,
+  "pop": 12,
+  "elite": 4,
+  "batch": 8,
+  "sigma": 0.5,
+  "rng": 0,
+  "start": {
+   "weights": {
+    "dist": -1.3083090570525453,
+    "busy": -0.9692791894751454,
+    "pick": 2.325415184579967,
+    "putaway": -0.5798269801057012,
+    "verify": -0.10510254017267198,
+    "slack": -0.20194523882243115,
+    "age": 0.824084238344834,
+    "truck_here": 0.06965065809401708,
+    "lane_fill": 1.7351872203987067,
+    "buffer_fill": 1.1071037914197985,
+    "eta": 1.1540664603676922
+   },
+   "lam": 2.396466626107268
+  }
+ },
+ "eval_days": [
+  "2023-01-11",
+  "2023-01-24",
+  "2023-01-31",
+  "2023-02-13",
+  "2023-02-21",
+  "2023-03-16",
+  "2023-03-17",
+  "2023-04-03",
+  "2023-04-21",
+  "2023-04-27",
+  "2023-05-05",
+  "2023-05-09",
+  "2023-06-20",
+  "2023-07-07",
+  "2023-08-15",
+  "2023-08-31"
+ ],
+ "profiles": {
+  "smoke": {
+   "days": {
+    "train": [
+     "2023-02-01"
+    ]
+   },
+   "env_seeds": [
+    0
+   ],
+   "duration_s": 900,
+   "variants": [
+    "W_std_base_r8_mixed_s_r",
+    "W_std_base_r8_mixed_b15_r",
+    "R_std_base_r8_mixed_b15_m"
+   ]
+  },
+  "core": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "W_std_base_r8_mixed_s_r",
+    "W_std_base_r8_mixed_b5_r",
+    "W_std_base_r8_mixed_b15_r",
+    "W_std_base_r8_hidden_s_r",
+    "W_std_base_r8_hidden_b5_r",
+    "W_std_base_r8_hidden_b15_r",
+    "W_lrg_rlx_r8_mixed_s_r",
+    "W_lrg_rlx_r8_mixed_b5_r",
+    "W_lrg_rlx_r8_mixed_b15_r",
+    "W_lrg_rlx_r8_hidden_s_r",
+    "W_lrg_rlx_r8_hidden_b5_r",
+    "W_lrg_rlx_r8_hidden_b15_r",
+    "W_lrg_rlx_r12_mixed_s_r",
+    "W_lrg_rlx_r12_mixed_b5_r",
+    "W_lrg_rlx_r12_mixed_b15_r",
+    "W_lrg_rlx_r12_hidden_s_r",
+    "W_lrg_rlx_r12_hidden_b5_r",
+    "W_lrg_rlx_r12_hidden_b15_r"
+   ]
+  },
+  "reads": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "R_std_base_r8_mixed_b15_m",
+    "R_lrg_rlx_r8_mixed_b15_m",
+    "R_lrg_rlx_r12_mixed_b15_m"
+   ]
+  },
+  "learned": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "E_std_base_r8_mixed_s_r",
+    "E_std_base_r8_mixed_b15_r",
+    "E_std_base_r8_hidden_s_r",
+    "E_std_base_r8_hidden_b15_r",
+    "E_lrg_rlx_r8_mixed_s_r",
+    "E_lrg_rlx_r8_mixed_b15_r",
+    "E_lrg_rlx_r8_hidden_s_r",
+    "E_lrg_rlx_r8_hidden_b15_r",
+    "E_lrg_rlx_r12_mixed_s_r",
+    "E_lrg_rlx_r12_mixed_b15_r",
+    "E_lrg_rlx_r12_hidden_s_r",
+    "E_lrg_rlx_r12_hidden_b15_r"
+   ]
+  },
+  "all": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "W_std_base_r8_mixed_s_r",
+    "W_std_base_r8_mixed_b5_r",
+    "W_std_base_r8_mixed_b15_r",
+    "E_std_base_r8_mixed_s_r",
+    "E_std_base_r8_mixed_b15_r",
+    "W_std_base_r8_hidden_s_r",
+    "W_std_base_r8_hidden_b5_r",
+    "W_std_base_r8_hidden_b15_r",
+    "E_std_base_r8_hidden_s_r",
+    "E_std_base_r8_hidden_b15_r",
+    "R_std_base_r8_mixed_b15_m",
+    "W_lrg_rlx_r8_mixed_s_r",
+    "W_lrg_rlx_r8_mixed_b5_r",
+    "W_lrg_rlx_r8_mixed_b15_r",
+    "E_lrg_rlx_r8_mixed_s_r",
+    "E_lrg_rlx_r8_mixed_b15_r",
+    "W_lrg_rlx_r8_hidden_s_r",
+    "W_lrg_rlx_r8_hidden_b5_r",
+    "W_lrg_rlx_r8_hidden_b15_r",
+    "E_lrg_rlx_r8_hidden_s_r",
+    "E_lrg_rlx_r8_hidden_b15_r",
+    "R_lrg_rlx_r8_mixed_b15_m",
+    "W_lrg_rlx_r12_mixed_s_r",
+    "W_lrg_rlx_r12_mixed_b5_r",
+    "W_lrg_rlx_r12_mixed_b15_r",
+    "E_lrg_rlx_r12_mixed_s_r",
+    "E_lrg_rlx_r12_mixed_b15_r",
+    "W_lrg_rlx_r12_hidden_s_r",
+    "W_lrg_rlx_r12_hidden_b5_r",
+    "W_lrg_rlx_r12_hidden_b15_r",
+    "E_lrg_rlx_r12_hidden_s_r",
+    "E_lrg_rlx_r12_hidden_b15_r",
+    "R_lrg_rlx_r12_mixed_b15_m"
+   ]
+  }
+ },
+ "partial": "probe_v6",
+ "bundle": "probe6_study",
+ "report": "probe6_report",
+ "sample_s": 10.0,
+ "notes": [
+  "Every variant holds every policy to the same verify deadline (600 s).",
+  "Batched release: each wave's release time is moved up to the next multiple of 5 or 15 min (never earlier). The day's orders and the episode length are unchanged.",
+  "The retrained score starts from the probe v4 weights with sigma 0.5 and is trained with optimal matching (hlearned_info) under 15-min release, on probe v4's 16 training days.",
+  "One environment seed per day: days are the samples."
+ ]
+}
