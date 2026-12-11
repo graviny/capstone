@@ -49,10 +49,17 @@ from nav import GridMap  # noqa: E402
 import sched_info  # noqa: E402
 from chain_bound import ChainLog, chain_bound  # noqa: E402
 from patrol import Patrol  # noqa: E402
+import sched_distil  # noqa: E402
+import sched_rollout  # noqa: E402
 from verify_deadline import Deadline  # noqa: E402
 from wes_runner import WES  # noqa: E402
 
 MODELS = {"cem": "models/cem_v4_existing_r0.json", "hcem": "models/hcem_v4_r0.json"}
+# lookahead over H (lib/sched_rollout.py): belief = only what the WMS records say; oracle = true shelves (upper bound)
+ROLLOUT = {"roll_b": {"mode": "belief", "k": 3, "horizon_s": 120.0, "w_put": 0.5, "log": True},
+           "roll_b5": {"mode": "belief", "k": 3, "horizon_s": 300.0, "w_put": 0.5},
+           "roll_o": {"mode": "oracle", "k": 3, "horizon_s": 120.0, "w_put": 0.5, "w_wrong": 1.0}}
+ROLLOUT_DATA = ROOT / "results" / "rollout_data"   # roll_b's options and values per step, for tools/distil_rollout.py
 _cache = {}
 
 
@@ -112,6 +119,8 @@ class Batch:
         return self.sched.plan(s)
 
     def __getattr__(self, name):
+        if name.startswith("__") or name == "sched":   # copy.deepcopy probes dunders on an empty object
+            raise AttributeError(name)
         return getattr(self.sched, name)
 
 
@@ -123,6 +132,11 @@ def make_sched(policy, cfg, model=None):
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
+    if policy in ROLLOUT:                 # lookahead over H (lib/sched_rollout.py)
+        return sched_rollout.Rollout(sched_hungarian.Scheduler(cfg), cfg, **ROLLOUT[policy])
+    if policy.startswith("dist_"):        # the lookahead distilled into a linear score (lib/sched_distil.py)
+        return sched_distil.Distilled(sched_hungarian.Scheduler(cfg), cfg,
+                                      json.loads((ROOT / model).read_text(encoding="utf-8")))
     if policy.startswith(("learned_info", "hlearned_info")):
         # learned weights + info weight (tools/cem_info.py): {"weights", "lam"}; "h...": the same score, but the idle
         # robots and tasks of a step are paired by an optimal matching (Hungarian) instead of best-first
@@ -227,6 +241,8 @@ class Probe:
             a["probe_errors"] = a.get("probe_errors", 0) + 1
 
     def __getattr__(self, name):
+        if name.startswith("__") or name == "sched":   # copy.deepcopy probes dunders on an empty object
+            raise AttributeError(name)
         return getattr(self.sched, name)
 
 
@@ -305,6 +321,11 @@ def run(job):
             s = sim.run(duration) if duration else sim.run()
             if chain:
                 row["chain"] = chain_bound(chain, sim)
+            if getattr(raw, "records", None):        # roll_b: its options and values, the distillation's data
+                ROLLOUT_DATA.mkdir(parents=True, exist_ok=True)
+                with gzip.open(ROLLOUT_DATA / f"{vname}__{policy}__{row['date']}.json.gz", "wt", encoding="utf-8") as fh:
+                    json.dump({"variant": vname, "policy": policy, "date": row["date"],
+                               "features": list(sched_distil.DFEATURES), "steps": raw.records}, fh)
             done = {}
             for tk in sim.wes.wms.tasks.values():
                 if tk["status"] == "COMPLETED":
@@ -342,6 +363,7 @@ def run(job):
             record_quality=s.get("record_quality"),
             n_robots=len(cfg["robots"]), rack_slots=sum(1 for sl in cfg["slots"] if sl["kind"] == "rack"),
             patrol=dict(pat.stats) if pat is not None else None, route=s.get("route"),
+            rollout=dict(raw.stats) if policy in ROLLOUT or policy.startswith("dist_") else None,
             fleet=[r.get("type") for r in cfg["robots"]] if variant.get("fleet") else None,
             speed_aware=bool(cfg.get("dispatch_speed_aware", False)),
             robot_busy=s.get("robot_busy_share"),
@@ -490,7 +512,7 @@ def main():
         if "error" in r and keyf(r) not in done:
             failures.append(r)
     extras = {}
-    for name in ("setup_report.json", "inputs_check.json", "training.json", "training_info.json"):
+    for name in ("setup_report.json", "inputs_check.json", "training.json", "training_info.json", "distil_info.json"):
         p = a.out_dir / name
         if p.exists():
             extras[name] = json.loads(p.read_text(encoding="utf-8"))

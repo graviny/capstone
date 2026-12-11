@@ -32,6 +32,8 @@ class Patrol:
         self.stats = {"moves": 0, "planned_m": 0.0, "planned_value": 0.0, "no_route": 0}
 
     def __getattr__(self, name):
+        if name.startswith("__") or name == "sched":   # copy.deepcopy probes dunders on an empty object
+            raise AttributeError(name)
         return getattr(self.sched, name)
 
     def _points(self):

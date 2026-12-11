@@ -28,6 +28,8 @@ class _View:
         return self._s.slots_with(item, exclude=set(exclude) | self._slots)
 
     def __getattr__(self, name):
+        if name.startswith("__") or name == "_s":   # copy.deepcopy probes dunders on an empty object
+            raise AttributeError(name)
         return getattr(self._s, name)
 
 
@@ -73,4 +75,6 @@ class Deadline:
                 "forced": self.forced, "max_pending_age_s": round(self.max_age, 1)}
 
     def __getattr__(self, name):
+        if name.startswith("__") or name == "sched":   # copy.deepcopy probes dunders on an empty object
+            raise AttributeError(name)
         return getattr(self.sched, name)

@@ -43,6 +43,7 @@ In code (e.g. an RL scheduler):
   summary = LiteSim(cfg, wes).run()        # wes: wes_runner.WES(cfg, scheduler, log_dir)
 """
 import argparse
+import copy
 from array import array
 import heapq
 import importlib
@@ -620,7 +621,14 @@ class LiteSim:
                  "task": r["task"]["task_id"] if r["task"] else None,
                  "holding": self.sku_of[r["holding"]] if r["holding"] else None, "phase": r["phase"]}
                 for r in self.robots.values()]
-        for d in self.wes.decide(t, info):
+        self.apply_decisions(self.wes.decide(t, info), t)
+        if t + 1e-9 >= self.next_stats:
+            self.record_quality(t)
+            self.next_stats = t + STATS_PERIOD_S
+
+    def apply_decisions(self, decisions, t):
+        """The WES's accepted decisions of this step, to the robots."""
+        for d in decisions:
             if self.event_sink:
                 self.event_sink({'t': round(t, 2), 'kind': 'DECISION', **d})
             if d.get("robot_id") is None:
@@ -632,9 +640,46 @@ class LiteSim:
                 self.task_dest[d["task_id"]] = d.get("destination")
                 self.task_src[d["task_id"]] = d.get("source", self.task_src.get(d["task_id"]))
             self.on_decision(d, t)
-        if t + 1e-9 >= self.next_stats:
-            self.record_quality(t)
-            self.next_stats = t + STATS_PERIOD_S
+
+    # ----------------------------------------------- copies to look ahead (lib/sched_rollout.py)
+    def fork(self):
+        """A copy of this run, to simulate ahead from now. Shares what never changes (scenario, grid, distance fields,
+        route and visibility caches, slots, waves, trucks); no log file, no event sink. Returns (copy, memo): memo
+        maps id(original object) to its copy."""
+        shared = [self.cfg, self.grid, self.fields, self._vis_cache, self._path_cache, self.slots, self._rack_xy,
+                  self._buckets, self.waves, self.trucks, self.lanes, self.zones, self.zone_x, self.rack_ids]
+        memo = {id(o): o for o in shared}
+        wms = getattr(self.wes, "wms", None)
+        if wms is not None and getattr(wms, "_log", None) is not None:
+            memo[id(wms._log)] = None
+        if self.event_sink is not None:
+            memo[id(self.event_sink)] = None
+        c = copy.deepcopy(self, memo)
+        return c, memo
+
+    def believe(self):
+        """Make this copy's rack shelves what the WMS records say (record errors become invisible), so looking ahead
+        uses only what the WES knows. Slots whose record is UNKNOWN keep what is there."""
+        rec = self.wes.wms.rec
+        for sid in self.rack_ids:
+            item = rec[sid]["item"]
+            if item == "UNKNOWN":
+                continue
+            lpn = self.occupant[sid]
+            if (self.sku_of.get(lpn) if lpn else None) == item:
+                continue
+            if lpn is not None:
+                self.slot_of.pop(lpn, None)
+                self.occupant[sid] = None
+            if item is not None:
+                b = f"belief:{sid}"
+                self.sku_of[b] = item
+                self.occupant[sid], self.slot_of[b] = b, sid
+
+    def wrong_now(self):
+        """Rack slots whose record differs from what is there now."""
+        rec = self.wes.record_snapshot()
+        return sum(1 for sid in self.rack_ids if rec.get(sid) != self.gt_sku(sid))
 
     def record_quality(self, t):
         rec = self.wes.record_snapshot()

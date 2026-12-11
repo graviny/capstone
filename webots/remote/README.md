@@ -1,6 +1,20 @@
 # 원격 PC에서 실험 실행 (Linux, sudo 없이)
 
-## 탐색 v6: 웨이브를 묶어서 내보내는 창고 (지금 돌릴 것)
+## 탐색 v7: 미리 돌려보는 배정과, 그걸 배운 빠른 점수 (지금 돌릴 것)
+
+H 위에서 후보 작업을 2분 앞까지 미리 돌려보고 고르는 배정, 실제 상태를 다 아는 상한, 그 선택을 배운 선형 점수(CEM 아님)를 4조건에서 본다. 설계와 판정 규칙: `webots/docs/probe7_design.md`.
+
+```bash
+cd ~/capstone
+nohup bash webots/remote/run_probe7.sh 12 > probe7.log 2>&1 &
+tail -f probe7.log
+```
+
+- 순서: `base`(512회) → `look`(미리 돌려보기, 128회, 가장 김) → `distil`(점수 맞춤, 몇 분) → `dist`(128회) → `bound`(상한, 64회) → `long`(32회) → `all`. 12개 기준 약 16–18시간.
+- 미리 돌려보기 한 회가 일반 실행보다 수십 배 무겁다. 끊기면 같은 명령으로 이어서 돈다.
+- 마지막 `RESULT FILE`(`probe7_study_all_*.json.gz`)을 보내면 된다. 중간에 멈추면 그때까지 나온 마지막 파일.
+
+## 탐색 v6: 웨이브를 묶어서 내보내는 창고
 
 주문을 5분·15분마다 묶어 내보내 쉬는 로봇이 여럿인 상황을 만들고, 짝짓기 방법(best-first vs Hungarian)과 학습한 배정을 본다. 설계와 판정 규칙: `webots/docs/probe6_design.md`.
 

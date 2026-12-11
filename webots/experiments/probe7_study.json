@@ -1,0 +1,824 @@
+{
+ "name": "probe_v7",
+ "purpose": "Probe v7 (2026-12-11): how much could dispatch gain by looking ahead? Lookahead over H (try the base choice and the next 2 nearest tasks, simulate 120 s ahead, keep the best) using only the WMS records (practical) or the true shelves (upper bound), against team, H, a hand-set rule with the info weight and the probe v4 learned score, under four conditions (standard 8 robots; twice the inbound; large 4 robots; large 8 robots), hidden 20% errors, passive reads on, 32 days. The lookahead's choices are then distilled into a fast linear score (ridge, not CEM), per condition and pooled, and evaluated on 16 days it did not learn from. Lite simulator. Sep-Oct holdout not read.",
+ "split": "experiments/split_probe_v3.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "std_hidden": {
+   "folder": "logs/probe3_std_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  },
+  "s2_hidden": {
+   "folder": "logs/probe3_s2_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "lrg_hidden": {
+   "folder": "logs/probe3_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  }
+ },
+ "variants": [
+  {
+   "name": "B_std8_hidden",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "team",
+    "H",
+    "info_g2",
+    "learned_info_mu20"
+   ],
+   "group": "B",
+   "cond": "std8",
+   "what": "standard layout, 8 robots, current constraints, hidden 20%, passive reads reported: rules and the probe v4 learned score"
+  },
+  {
+   "name": "B_in2x8_hidden",
+   "set": "s2_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "team",
+    "H",
+    "info_g2",
+    "learned_info_mu20"
+   ],
+   "group": "B",
+   "cond": "in2x8",
+   "what": "standard layout, 8 robots, twice the inbound (24 cartons a truck, trucks >= 60 s apart), hidden 20%, passive reads reported: rules and the probe v4 learned score"
+  },
+  {
+   "name": "B_lrg4_hidden",
+   "set": "lrg_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "team",
+    "H",
+    "info_g2",
+    "learned_info_mu20"
+   ],
+   "group": "B",
+   "cond": "lrg4",
+   "what": "large layout, 4 robots (long trips, robots always busy), relaxed, hidden 20%, passive reads reported: rules and the probe v4 learned score",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "B_lrg8_hidden",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "team",
+    "H",
+    "info_g2",
+    "learned_info_mu20"
+   ],
+   "group": "B",
+   "cond": "lrg8",
+   "what": "large layout, 8 robots, relaxed, hidden 20%, passive reads reported: rules and the probe v4 learned score",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "L_std8_hidden",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b"
+   ],
+   "group": "L",
+   "cond": "std8",
+   "what": "standard layout, 8 robots, current constraints, hidden 20%, passive reads reported: lookahead over H using the WMS records only (its steps are the distillation's data)"
+  },
+  {
+   "name": "L_in2x8_hidden",
+   "set": "s2_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b"
+   ],
+   "group": "L",
+   "cond": "in2x8",
+   "what": "standard layout, 8 robots, twice the inbound (24 cartons a truck, trucks >= 60 s apart), hidden 20%, passive reads reported: lookahead over H using the WMS records only (its steps are the distillation's data)"
+  },
+  {
+   "name": "L_lrg4_hidden",
+   "set": "lrg_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b"
+   ],
+   "group": "L",
+   "cond": "lrg4",
+   "what": "large layout, 4 robots (long trips, robots always busy), relaxed, hidden 20%, passive reads reported: lookahead over H using the WMS records only (its steps are the distillation's data)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "L_lrg8_hidden",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b"
+   ],
+   "group": "L",
+   "cond": "lrg8",
+   "what": "large layout, 8 robots, relaxed, hidden 20%, passive reads reported: lookahead over H using the WMS records only (its steps are the distillation's data)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "D_std8_hidden",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "dist_std8",
+    "dist_all"
+   ],
+   "group": "D",
+   "cond": "std8",
+   "what": "standard layout, 8 robots, current constraints, hidden 20%, passive reads reported: the lookahead distilled into a linear score: per condition and pooled, evaluation days",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "D_in2x8_hidden",
+   "set": "s2_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "dist_in2x8",
+    "dist_all"
+   ],
+   "group": "D",
+   "cond": "in2x8",
+   "what": "standard layout, 8 robots, twice the inbound (24 cartons a truck, trucks >= 60 s apart), hidden 20%, passive reads reported: the lookahead distilled into a linear score: per condition and pooled, evaluation days",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "D_lrg4_hidden",
+   "set": "lrg_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "dist_lrg4",
+    "dist_all"
+   ],
+   "group": "D",
+   "cond": "lrg4",
+   "what": "large layout, 4 robots (long trips, robots always busy), relaxed, hidden 20%, passive reads reported: the lookahead distilled into a linear score: per condition and pooled, evaluation days",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "D_lrg8_hidden",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "dist_lrg8",
+    "dist_all"
+   ],
+   "group": "D",
+   "cond": "lrg8",
+   "what": "large layout, 8 robots, relaxed, hidden 20%, passive reads reported: the lookahead distilled into a linear score: per condition and pooled, evaluation days",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "U_std8_hidden",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_o"
+   ],
+   "group": "U",
+   "cond": "std8",
+   "what": "standard layout, 8 robots, current constraints, hidden 20%, passive reads reported: lookahead over H with the true shelves (upper bound), evaluation days",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "U_in2x8_hidden",
+   "set": "s2_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_o"
+   ],
+   "group": "U",
+   "cond": "in2x8",
+   "what": "standard layout, 8 robots, twice the inbound (24 cartons a truck, trucks >= 60 s apart), hidden 20%, passive reads reported: lookahead over H with the true shelves (upper bound), evaluation days",
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "U_lrg4_hidden",
+   "set": "lrg_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_o"
+   ],
+   "group": "U",
+   "cond": "lrg4",
+   "what": "large layout, 4 robots (long trips, robots always busy), relaxed, hidden 20%, passive reads reported: lookahead over H with the true shelves (upper bound), evaluation days",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "U_lrg8_hidden",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_o"
+   ],
+   "group": "U",
+   "cond": "lrg8",
+   "what": "large layout, 8 robots, relaxed, hidden 20%, passive reads reported: lookahead over H with the true shelves (upper bound), evaluation days",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-24",
+    "2023-01-31",
+    "2023-02-13",
+    "2023-02-21",
+    "2023-03-16",
+    "2023-03-17",
+    "2023-04-03",
+    "2023-04-21",
+    "2023-04-27",
+    "2023-05-05",
+    "2023-05-09",
+    "2023-06-20",
+    "2023-07-07",
+    "2023-08-15",
+    "2023-08-31"
+   ]
+  },
+  {
+   "name": "K_std8_hidden",
+   "set": "std_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b5"
+   ],
+   "group": "K",
+   "cond": "std8",
+   "what": "standard layout, 8 robots, current constraints, hidden 20%, passive reads reported: lookahead 300 s ahead instead of 120 s, 8 evaluation days",
+   "days": [
+    "2023-01-11",
+    "2023-01-31",
+    "2023-02-21",
+    "2023-03-17",
+    "2023-04-21",
+    "2023-05-05",
+    "2023-06-20",
+    "2023-08-15"
+   ]
+  },
+  {
+   "name": "K_in2x8_hidden",
+   "set": "s2_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b5"
+   ],
+   "group": "K",
+   "cond": "in2x8",
+   "what": "standard layout, 8 robots, twice the inbound (24 cartons a truck, trucks >= 60 s apart), hidden 20%, passive reads reported: lookahead 300 s ahead instead of 120 s, 8 evaluation days",
+   "days": [
+    "2023-01-11",
+    "2023-01-31",
+    "2023-02-21",
+    "2023-03-17",
+    "2023-04-21",
+    "2023-05-05",
+    "2023-06-20",
+    "2023-08-15"
+   ]
+  },
+  {
+   "name": "K_lrg4_hidden",
+   "set": "lrg_hidden",
+   "robots": 4,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b5"
+   ],
+   "group": "K",
+   "cond": "lrg4",
+   "what": "large layout, 4 robots (long trips, robots always busy), relaxed, hidden 20%, passive reads reported: lookahead 300 s ahead instead of 120 s, 8 evaluation days",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-31",
+    "2023-02-21",
+    "2023-03-17",
+    "2023-04-21",
+    "2023-05-05",
+    "2023-06-20",
+    "2023-08-15"
+   ]
+  },
+  {
+   "name": "K_lrg8_hidden",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "policies": [
+    "roll_b5"
+   ],
+   "group": "K",
+   "cond": "lrg8",
+   "what": "large layout, 8 robots, relaxed, hidden 20%, passive reads reported: lookahead 300 s ahead instead of 120 s, 8 evaluation days",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "days": [
+    "2023-01-11",
+    "2023-01-31",
+    "2023-02-21",
+    "2023-03-17",
+    "2023-04-21",
+    "2023-05-05",
+    "2023-06-20",
+    "2023-08-15"
+   ]
+  }
+ ],
+ "policies": {
+  "team": "team WES (sched_verify): oldest first, nearest idle robot",
+  "H": "distance Hungarian over idle robots (sched_hungarian)",
+  "info_g2": "linear heuristic + 2 x what the empty leg's camera reads (stale slots), set by hand",
+  "learned_info_mu20": "probe v4 learned score (CEM, cost -processed + 20 x wrong records)",
+  "roll_b": "lookahead over H, the copy's shelves made to match the WMS records (lib/sched_rollout.py)",
+  "roll_o": "lookahead over H with the true shelves and -1 per wrong record at the end (upper bound)",
+  "roll_b5": "roll_b looking 300 s ahead",
+  "dist_std8": "roll_b distilled into a linear score, fitted on std8 only",
+  "dist_in2x8": "roll_b distilled into a linear score, fitted on in2x8 only",
+  "dist_lrg4": "roll_b distilled into a linear score, fitted on lrg4 only",
+  "dist_lrg8": "roll_b distilled into a linear score, fitted on lrg8 only",
+  "dist_all": "roll_b distilled into a linear score, fitted on the four conditions together"
+ },
+ "models": {
+  "learned_info_mu20": "models/info/probe4_learned_info_mu20.json",
+  "dist_std8": "models/distil/probe7_std8.json",
+  "dist_in2x8": "models/distil/probe7_in2x8.json",
+  "dist_lrg4": "models/distil/probe7_lrg4.json",
+  "dist_lrg8": "models/distil/probe7_lrg8.json",
+  "dist_all": "models/distil/probe7_all.json"
+ },
+ "distil": {
+  "variants": {
+   "std8": "L_std8_hidden",
+   "in2x8": "L_in2x8_hidden",
+   "lrg4": "L_lrg4_hidden",
+   "lrg8": "L_lrg8_hidden"
+  },
+  "days": [
+   "2023-01-17",
+   "2023-02-01",
+   "2023-02-03",
+   "2023-02-19",
+   "2023-03-02",
+   "2023-03-06",
+   "2023-05-03",
+   "2023-05-08",
+   "2023-05-23",
+   "2023-05-29",
+   "2023-06-15",
+   "2023-06-16",
+   "2023-07-13",
+   "2023-08-10",
+   "2023-08-16",
+   "2023-08-17"
+  ],
+  "ridge": 0.01,
+  "out_dir": "models/distil",
+  "name": "probe7"
+ },
+ "eval_days": [
+  "2023-01-11",
+  "2023-01-24",
+  "2023-01-31",
+  "2023-02-13",
+  "2023-02-21",
+  "2023-03-16",
+  "2023-03-17",
+  "2023-04-03",
+  "2023-04-21",
+  "2023-04-27",
+  "2023-05-05",
+  "2023-05-09",
+  "2023-06-20",
+  "2023-07-07",
+  "2023-08-15",
+  "2023-08-31"
+ ],
+ "profiles": {
+  "smoke": {
+   "days": {
+    "train": [
+     "2023-02-01"
+    ]
+   },
+   "env_seeds": [
+    0
+   ],
+   "duration_s": 300,
+   "variants": [
+    "B_std8_hidden",
+    "L_std8_hidden",
+    "U_std8_hidden",
+    "K_std8_hidden"
+   ]
+  },
+  "base": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "B_std8_hidden",
+    "B_in2x8_hidden",
+    "B_lrg4_hidden",
+    "B_lrg8_hidden"
+   ]
+  },
+  "look": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "L_std8_hidden",
+    "L_in2x8_hidden",
+    "L_lrg4_hidden",
+    "L_lrg8_hidden"
+   ]
+  },
+  "dist": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "D_std8_hidden",
+    "D_in2x8_hidden",
+    "D_lrg4_hidden",
+    "D_lrg8_hidden"
+   ]
+  },
+  "bound": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "U_std8_hidden",
+    "U_in2x8_hidden",
+    "U_lrg4_hidden",
+    "U_lrg8_hidden"
+   ]
+  },
+  "long": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "K_std8_hidden",
+    "K_in2x8_hidden",
+    "K_lrg4_hidden",
+    "K_lrg8_hidden"
+   ]
+  },
+  "all": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "B_std8_hidden",
+    "B_in2x8_hidden",
+    "B_lrg4_hidden",
+    "B_lrg8_hidden",
+    "L_std8_hidden",
+    "L_in2x8_hidden",
+    "L_lrg4_hidden",
+    "L_lrg8_hidden",
+    "D_std8_hidden",
+    "D_in2x8_hidden",
+    "D_lrg4_hidden",
+    "D_lrg8_hidden",
+    "U_std8_hidden",
+    "U_in2x8_hidden",
+    "U_lrg4_hidden",
+    "U_lrg8_hidden",
+    "K_std8_hidden",
+    "K_in2x8_hidden",
+    "K_lrg4_hidden",
+    "K_lrg8_hidden"
+   ]
+  }
+ },
+ "partial": "probe_v7",
+ "bundle": "probe7_study",
+ "report": "probe7_report",
+ "sample_s": 10.0,
+ "notes": [
+  "Every variant holds every policy to the same verify deadline (600 s).",
+  "Days: probe v3's 32 days. The distilled scores are fitted on probe v4's 16 training days (roll_b's steps on them) and evaluated on the other 16; the v4 learned score also trained on those 16 (large, 8 robots), so it is compared on the evaluation days.",
+  "Lookahead: at a step where H sends an idle robot to a task, the options are H's decision and the same step with that robot sent to one of the 2 next nearest startable tasks; each option runs 120 s ahead in a copy of the run with H deciding the rest; score = PICK units + 0.5 x putaways completed (oracle: - 1 x wrong rack records at the end). Ties keep H's decision.",
+  "roll_o sees the true shelves, so part of its gain is knowing the record errors: it is an upper bound, not a method.",
+  "One environment seed per day: days are the samples."
+ ]
+}
