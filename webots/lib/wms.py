@@ -89,6 +89,7 @@ class MockWMS:
         # Record slips during the episode: a carton put into rack slot A is recorded in a nearby
         # slot B with probability record_slip_p per completed PUTAWAY / RELOCATE (0 = off).
         self.slip_p = float(cfg.get("record_slip_p", 0.0))
+        self.cross_dock = bool(cfg.get("cross_dock", False))
         # Carton ids (IN0001 ...) repeat across days: the date keeps the draws of two days apart.
         self.slip_seed = [cfg["seed"], cfg.get("outbound", {}).get("date")]
         self.record_slips = []             # truth for analysis only: never in counts, the view or the log
@@ -466,8 +467,13 @@ class MockWMS:
                 where = self._slip(task, dst)
                 self.set_slot(where, ev.get("item_id") or task["item_id"], "TASK_COMPLETED", lpn=task.get("lpn"),
                               arrival=True, task_id=task["task_id"])
-            if task["task_type"] == "PICK" and task.get("order") in self.orders:
-                self.orders[task["order"]]["picked"] += 1
+            if task["task_type"] == "PICK":
+                if task.get("order") in self.orders:
+                    self.orders[task["order"]]["picked"] += 1
+                if self.cross_dock and src and self.slots[src]["kind"] == "buffer":
+                    self.count("cross_dock_completed")
+                    if task.get("lpn") in self.asn:
+                        self.asn[task["lpn"]].update(status="DIRECT_PICKED", slot=dst)
         self.set_status(task, COMPLETED, "TASK_COMPLETED", done_t=self.t)
         if task["task_type"] == "VERIFY":
             self._inbound_followup(task["destination"])
@@ -533,6 +539,12 @@ class MockWMS:
         if task is not None and task["status"] in ACTIVE:
             self.release(task["task_id"], sid)
             self._hold(task, ev["type"])
+            if (self.cross_dock and task["task_type"] == "PICK"
+                    and self.slots[sid]["kind"] == "buffer" and new is not None
+                    and not any(t["task_type"] in ("PUTAWAY", "VERIFY") and t["status"] not in FINAL
+                                and (t["source"] == sid or t["destination"] == sid)
+                                for t in self.tasks.values())):
+                self._inbound_work(sid)
 
     def _on_destination_occupied(self, ev):
         task, sid, seen = self._task_of(ev), ev["slot"], ev.get("observed")
@@ -635,11 +647,16 @@ class MockWMS:
         if r["role"] == "patrol" and task["task_type"] != "VERIFY":
             return "ROLE"
         src, dst = self._slots_of(d, task)
+        if self.cross_dock and task["task_type"] == "PICK" and src in self.slots and self.slots[src]["kind"] == "buffer":
+            if src != self.view.pick_source(task):
+                return "CROSS_DOCK_NOT_ELIGIBLE"
         if task["task_type"] == "PUTAWAY":
             if task["destination"] is None:
                 return "NO_PUTAWAY_SLOT_YET"       # racks full in the record
             if dst != task["destination"]:
                 return "DESTINATION_SET_BY_WMS"
+            if self.view.putaway_deferred(task):
+                return "CROSS_DOCK_PICK_AVAILABLE"
         return self._check_slots(task, src, dst) or self._check_move_records(task, src, dst)
 
     def _check_attached(self, d, task):
@@ -654,6 +671,9 @@ class MockWMS:
         if why:
             return why
         src, dst = self._slots_of(d, task)
+        if (self.cross_dock and task["task_type"] == "PICK" and not task["picked"] and src != task["source"]
+                and src in self.slots and self.slots[src]["kind"] == "buffer"):
+            return "CROSS_DOCK_REROUTE_UNSUPPORTED"
         if task["task_type"] == "PUTAWAY" and dst != task["destination"] and task["status"] != ON_HOLD:
             return "DESTINATION_SET_BY_WMS"        # only an exception or a WAIT lets the WES move it
         return self._check_slots(task, src, dst) or self._check_move_records(
@@ -711,6 +731,9 @@ class MockWMS:
                 return "UNKNOWN_TASK"
             if t["task_type"] != "PICK":
                 return "TRIP_NOT_PICK"
+            if (self.cross_dock and leg.get("source") in self.slots
+                    and self.slots[leg["source"]]["kind"] == "buffer"):
+                return "CROSS_DOCK_TRIP_UNSUPPORTED"
             if t["status"] not in (PENDING, FAILED):
                 return f"TASK_{t['status']}"
             slots = {leg.get("source"), leg.get("destination")} - {None}
@@ -739,6 +762,12 @@ class MockWMS:
     def _do_execute(self, d, task):
         src, dst = self._slots_of(d, task)
         rid, tid = d["robot_id"], task["task_id"]
+        if self.cross_dock and task["task_type"] == "PICK" and src and self.slots[src]["kind"] == "buffer":
+            putaway = next(t for t in self.tasks.values() if t["task_type"] == "PUTAWAY"
+                           and t["status"] == PENDING and t["source"] == src
+                           and t["item_id"] == task["item_id"])
+            self.set_status(putaway, CANCELLED, "CROSS_DOCK")
+            self.count("cross_dock_assigned")
         self._pending.discard(tid)
         task.setdefault('first_assigned_t', self.t)
         task.update(source=src, destination=dst, robot_id=rid, attempts=task["attempts"] + 1, assigned_t=self.t,
@@ -873,6 +902,7 @@ class WMSView:
     lane_truck = property(lambda self: self._w.lane_truck)
     exceptions = property(lambda self: self._w.exceptions)
     out_xy = property(lambda self: self._w.out_xy)
+    cross_dock = property(lambda self: self._w.cross_dock)
 
     def task(self, tid):
         return self._w.tasks.get(tid)
@@ -911,6 +941,35 @@ class WMSView:
 
     def stock(self, item):
         return sum(1 for sid, r in self._w.rec.items() if r["item"] == item and self._w.slots[sid]["kind"] == "rack")
+
+    def pick_source(self, task, exclude=()):
+        """Shared source rule for all policies. Only identified, unassigned buffer cartons qualify."""
+        item = task["item_id"]
+        racks = self.slots_with(item, exclude=exclude)
+        if racks:
+            return min(racks, key=lambda sid: self.dist(self.pos(sid), self.out_xy))
+        if not self._w.cross_dock or self.stock(item):
+            return None
+        waiting = [t for t in self._w.tasks.values() if t["task_type"] == "PICK"
+                   and t["item_id"] == item and t["status"] == PENDING]
+        if not waiting or min(waiting, key=lambda t: (t["deadline"] if t["deadline"] is not None else float("inf"),
+                                                      t["created_t"], t["queue_seq"]))["task_id"] != task["task_id"]:
+            return None
+        if self.lane_free_slot(task["region"], exclude) is None:
+            return None
+        cartons = [t for t in self._w.tasks.values() if t["task_type"] == "PUTAWAY" and t["status"] == PENDING
+                   and t["item_id"] == item and t["source"] not in exclude
+                   and self._w.slots[t["source"]]["kind"] == "buffer"
+                   and self._w.rec[t["source"]]["item"] == item
+                   and self._w.rec[t["source"]]["reserved_by"] is None]
+        return min(cartons, key=lambda t: (t["created_t"], t["queue_seq"]))["source"] if cartons else None
+
+    def putaway_deferred(self, task, exclude=()):
+        """A pending PUTAWAY yields its carton to a currently feasible direct PICK."""
+        if not self._w.cross_dock or task["task_type"] != "PUTAWAY" or task["status"] != PENDING:
+            return False
+        return any(self.pick_source(t, exclude) == task["source"] for t in self.pending_tasks()
+                   if t["task_type"] == "PICK" and t["item_id"] == task["item_id"])
 
     def lane_free_slot(self, region, exclude=()):
         for sid in self._w.lanes[region]:

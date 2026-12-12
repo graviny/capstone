@@ -1,0 +1,162 @@
+{
+  "source": "scenario.json",
+  "cross_dock": false,
+  "rows": [
+    {
+      "seed": 0,
+      "policy": "team",
+      "duration_s": 600,
+      "processed": 49,
+      "wrong_slots": 1,
+      "tasks_done": {
+        "PICK_COMPLETED": 49,
+        "PUTAWAY_COMPLETED": 47
+      },
+      "wms_counts": {
+        "created_PICK": 50,
+        "created_PUTAWAY": 55,
+        "decision_EXECUTE": 104,
+        "event_INBOUND_STAGED": 55,
+        "event_OBSERVATION_RESULT": 2461,
+        "event_ORDER_RELEASED": 7,
+        "event_OUTBOUND_DEPARTED": 5,
+        "event_OUTBOUND_TRUCK_ARRIVED": 4,
+        "event_TASK_COMPLETED": 96,
+        "event_TRUCK_ARRIVED": 5,
+        "event_TRUCK_DEPARTED": 5,
+        "orders_shipped": 4,
+        "source_changed_before_completion": 40
+      }
+    },
+    {
+      "seed": 0,
+      "policy": "H",
+      "duration_s": 600,
+      "processed": 49,
+      "wrong_slots": 1,
+      "tasks_done": {
+        "PICK_COMPLETED": 49,
+        "PUTAWAY_COMPLETED": 48
+      },
+      "wms_counts": {
+        "created_PICK": 50,
+        "created_PUTAWAY": 56,
+        "decision_EXECUTE": 105,
+        "event_INBOUND_STAGED": 56,
+        "event_OBSERVATION_RESULT": 2449,
+        "event_ORDER_RELEASED": 7,
+        "event_OUTBOUND_DEPARTED": 5,
+        "event_OUTBOUND_TRUCK_ARRIVED": 4,
+        "event_TASK_COMPLETED": 97,
+        "event_TRUCK_ARRIVED": 5,
+        "event_TRUCK_DEPARTED": 5,
+        "orders_shipped": 4,
+        "source_changed_before_completion": 39
+      }
+    },
+    {
+      "seed": 0,
+      "policy": "heur",
+      "duration_s": 600,
+      "processed": 48,
+      "wrong_slots": 1,
+      "tasks_done": {
+        "PICK_COMPLETED": 48,
+        "PUTAWAY_COMPLETED": 47
+      },
+      "wms_counts": {
+        "created_PICK": 50,
+        "created_PUTAWAY": 57,
+        "decision_EXECUTE": 103,
+        "event_INBOUND_STAGED": 57,
+        "event_OBSERVATION_RESULT": 2481,
+        "event_ORDER_RELEASED": 7,
+        "event_OUTBOUND_DEPARTED": 5,
+        "event_OUTBOUND_TRUCK_ARRIVED": 4,
+        "event_TASK_COMPLETED": 95,
+        "event_TRUCK_ARRIVED": 5,
+        "event_TRUCK_DEPARTED": 5,
+        "orders_shipped": 4,
+        "source_changed_before_completion": 40
+      }
+    },
+    {
+      "seed": 1,
+      "policy": "team",
+      "duration_s": 600,
+      "processed": 49,
+      "wrong_slots": 1,
+      "tasks_done": {
+        "PICK_COMPLETED": 49,
+        "PUTAWAY_COMPLETED": 47
+      },
+      "wms_counts": {
+        "created_PICK": 50,
+        "created_PUTAWAY": 55,
+        "decision_EXECUTE": 104,
+        "event_INBOUND_STAGED": 55,
+        "event_OBSERVATION_RESULT": 2461,
+        "event_ORDER_RELEASED": 7,
+        "event_OUTBOUND_DEPARTED": 5,
+        "event_OUTBOUND_TRUCK_ARRIVED": 4,
+        "event_TASK_COMPLETED": 96,
+        "event_TRUCK_ARRIVED": 5,
+        "event_TRUCK_DEPARTED": 5,
+        "orders_shipped": 4,
+        "source_changed_before_completion": 40
+      }
+    },
+    {
+      "seed": 1,
+      "policy": "H",
+      "duration_s": 600,
+      "processed": 49,
+      "wrong_slots": 1,
+      "tasks_done": {
+        "PICK_COMPLETED": 49,
+        "PUTAWAY_COMPLETED": 48
+      },
+      "wms_counts": {
+        "created_PICK": 50,
+        "created_PUTAWAY": 56,
+        "decision_EXECUTE": 105,
+        "event_INBOUND_STAGED": 56,
+        "event_OBSERVATION_RESULT": 2449,
+        "event_ORDER_RELEASED": 7,
+        "event_OUTBOUND_DEPARTED": 5,
+        "event_OUTBOUND_TRUCK_ARRIVED": 4,
+        "event_TASK_COMPLETED": 97,
+        "event_TRUCK_ARRIVED": 5,
+        "event_TRUCK_DEPARTED": 5,
+        "orders_shipped": 4,
+        "source_changed_before_completion": 39
+      }
+    },
+    {
+      "seed": 1,
+      "policy": "heur",
+      "duration_s": 600,
+      "processed": 48,
+      "wrong_slots": 1,
+      "tasks_done": {
+        "PICK_COMPLETED": 48,
+        "PUTAWAY_COMPLETED": 47
+      },
+      "wms_counts": {
+        "created_PICK": 50,
+        "created_PUTAWAY": 57,
+        "decision_EXECUTE": 103,
+        "event_INBOUND_STAGED": 57,
+        "event_OBSERVATION_RESULT": 2481,
+        "event_ORDER_RELEASED": 7,
+        "event_OUTBOUND_DEPARTED": 5,
+        "event_OUTBOUND_TRUCK_ARRIVED": 4,
+        "event_TASK_COMPLETED": 95,
+        "event_TRUCK_ARRIVED": 5,
+        "event_TRUCK_DEPARTED": 5,
+        "orders_shipped": 4,
+        "source_changed_before_completion": 40
+      }
+    }
+  ]
+}

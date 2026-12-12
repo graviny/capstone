@@ -1,0 +1,1698 @@
+{
+  "name": "crossdock_study_v1",
+  "purpose": "Paired cross-docking off/on gate and inbound-synthesis sensitivity; lite simulator only",
+  "split": "experiments/split_probe_v3.json",
+  "parts": [
+    "train"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "manifest_check": false,
+  "scenario_sets": {
+    "std_mixed_base": {
+      "folder": "logs/crossdock_std_mixed_base",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {}
+    },
+    "std_mixed_cover_low": {
+      "folder": "logs/crossdock_std_mixed_cover_low",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "initial_cover": 0.25
+      }
+    },
+    "std_mixed_cover_high": {
+      "folder": "logs/crossdock_std_mixed_cover_high",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "initial_cover": 0.75
+      }
+    },
+    "std_mixed_lead_low": {
+      "folder": "logs/crossdock_std_mixed_lead_low",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "inbound_lead": 120.0
+      }
+    },
+    "std_mixed_lead_high": {
+      "folder": "logs/crossdock_std_mixed_lead_high",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "inbound_lead": 480.0
+      }
+    },
+    "std_hidden_base": {
+      "folder": "logs/crossdock_std_hidden_base",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {}
+    },
+    "std_hidden_cover_low": {
+      "folder": "logs/crossdock_std_hidden_cover_low",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "initial_cover": 0.25
+      }
+    },
+    "std_hidden_cover_high": {
+      "folder": "logs/crossdock_std_hidden_cover_high",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "initial_cover": 0.75
+      }
+    },
+    "std_hidden_lead_low": {
+      "folder": "logs/crossdock_std_hidden_lead_low",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "inbound_lead": 120.0
+      }
+    },
+    "std_hidden_lead_high": {
+      "folder": "logs/crossdock_std_hidden_lead_high",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "inbound_lead": 480.0
+      }
+    },
+    "lrg_mixed_base": {
+      "folder": "logs/crossdock_lrg_mixed_base",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_mixed_cover_low": {
+      "folder": "logs/crossdock_lrg_mixed_cover_low",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "initial_cover": 0.25
+      }
+    },
+    "lrg_mixed_cover_high": {
+      "folder": "logs/crossdock_lrg_mixed_cover_high",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "initial_cover": 0.75
+      }
+    },
+    "lrg_mixed_lead_low": {
+      "folder": "logs/crossdock_lrg_mixed_lead_low",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "inbound_lead": 120.0
+      }
+    },
+    "lrg_mixed_lead_high": {
+      "folder": "logs/crossdock_lrg_mixed_lead_high",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "inbound_lead": 480.0
+      }
+    },
+    "lrg_hidden_base": {
+      "folder": "logs/crossdock_lrg_hidden_base",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0
+      }
+    },
+    "lrg_hidden_cover_low": {
+      "folder": "logs/crossdock_lrg_hidden_cover_low",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "initial_cover": 0.25
+      }
+    },
+    "lrg_hidden_cover_high": {
+      "folder": "logs/crossdock_lrg_hidden_cover_high",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "initial_cover": 0.75
+      }
+    },
+    "lrg_hidden_lead_low": {
+      "folder": "logs/crossdock_lrg_hidden_lead_low",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "inbound_lead": 120.0
+      }
+    },
+    "lrg_hidden_lead_high": {
+      "folder": "logs/crossdock_lrg_hidden_lead_high",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01,
+      "generator": {
+        "layout": "large",
+        "transports": 14,
+        "truck_cartons": 24,
+        "truck_min_gap": 60.0,
+        "inbound_lead": 480.0
+      }
+    }
+  },
+  "variants": [
+    {
+      "name": "std8_mixed_base_off",
+      "set": "std_mixed_base",
+      "robots": 8,
+      "cell": "std8_mixed_base",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "base",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_base_on",
+      "set": "std_mixed_base",
+      "robots": 8,
+      "cell": "std8_mixed_base",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "base",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_cover_low_off",
+      "set": "std_mixed_cover_low",
+      "robots": 8,
+      "cell": "std8_mixed_cover_low",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "cover_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_cover_low_on",
+      "set": "std_mixed_cover_low",
+      "robots": 8,
+      "cell": "std8_mixed_cover_low",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "cover_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_cover_high_off",
+      "set": "std_mixed_cover_high",
+      "robots": 8,
+      "cell": "std8_mixed_cover_high",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "cover_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_cover_high_on",
+      "set": "std_mixed_cover_high",
+      "robots": 8,
+      "cell": "std8_mixed_cover_high",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "cover_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_lead_low_off",
+      "set": "std_mixed_lead_low",
+      "robots": 8,
+      "cell": "std8_mixed_lead_low",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "lead_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_lead_low_on",
+      "set": "std_mixed_lead_low",
+      "robots": 8,
+      "cell": "std8_mixed_lead_low",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "lead_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_lead_high_off",
+      "set": "std_mixed_lead_high",
+      "robots": 8,
+      "cell": "std8_mixed_lead_high",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "lead_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_mixed_lead_high_on",
+      "set": "std_mixed_lead_high",
+      "robots": 8,
+      "cell": "std8_mixed_lead_high",
+      "condition": "std8",
+      "error": "mixed",
+      "sensitivity": "lead_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_base_off",
+      "set": "std_hidden_base",
+      "robots": 8,
+      "cell": "std8_hidden_base",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "base",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_base_on",
+      "set": "std_hidden_base",
+      "robots": 8,
+      "cell": "std8_hidden_base",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "base",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_cover_low_off",
+      "set": "std_hidden_cover_low",
+      "robots": 8,
+      "cell": "std8_hidden_cover_low",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "cover_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_cover_low_on",
+      "set": "std_hidden_cover_low",
+      "robots": 8,
+      "cell": "std8_hidden_cover_low",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "cover_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_cover_high_off",
+      "set": "std_hidden_cover_high",
+      "robots": 8,
+      "cell": "std8_hidden_cover_high",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "cover_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_cover_high_on",
+      "set": "std_hidden_cover_high",
+      "robots": 8,
+      "cell": "std8_hidden_cover_high",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "cover_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_lead_low_off",
+      "set": "std_hidden_lead_low",
+      "robots": 8,
+      "cell": "std8_hidden_lead_low",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "lead_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_lead_low_on",
+      "set": "std_hidden_lead_low",
+      "robots": 8,
+      "cell": "std8_hidden_lead_low",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "lead_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_lead_high_off",
+      "set": "std_hidden_lead_high",
+      "robots": 8,
+      "cell": "std8_hidden_lead_high",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "lead_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "std8_hidden_lead_high_on",
+      "set": "std_hidden_lead_high",
+      "robots": 8,
+      "cell": "std8_hidden_lead_high",
+      "condition": "std8",
+      "error": "hidden",
+      "sensitivity": "lead_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      }
+    },
+    {
+      "name": "lrg8_mixed_base_off",
+      "set": "lrg_mixed_base",
+      "robots": 8,
+      "cell": "lrg8_mixed_base",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "base",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_base_on",
+      "set": "lrg_mixed_base",
+      "robots": 8,
+      "cell": "lrg8_mixed_base",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "base",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_base_off",
+      "set": "lrg_mixed_base",
+      "robots": 14,
+      "cell": "lrg14_mixed_base",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "base",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_base_on",
+      "set": "lrg_mixed_base",
+      "robots": 14,
+      "cell": "lrg14_mixed_base",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "base",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_cover_low_off",
+      "set": "lrg_mixed_cover_low",
+      "robots": 8,
+      "cell": "lrg8_mixed_cover_low",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "cover_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_cover_low_on",
+      "set": "lrg_mixed_cover_low",
+      "robots": 8,
+      "cell": "lrg8_mixed_cover_low",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "cover_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_cover_low_off",
+      "set": "lrg_mixed_cover_low",
+      "robots": 14,
+      "cell": "lrg14_mixed_cover_low",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "cover_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_cover_low_on",
+      "set": "lrg_mixed_cover_low",
+      "robots": 14,
+      "cell": "lrg14_mixed_cover_low",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "cover_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_cover_high_off",
+      "set": "lrg_mixed_cover_high",
+      "robots": 8,
+      "cell": "lrg8_mixed_cover_high",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "cover_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_cover_high_on",
+      "set": "lrg_mixed_cover_high",
+      "robots": 8,
+      "cell": "lrg8_mixed_cover_high",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "cover_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_cover_high_off",
+      "set": "lrg_mixed_cover_high",
+      "robots": 14,
+      "cell": "lrg14_mixed_cover_high",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "cover_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_cover_high_on",
+      "set": "lrg_mixed_cover_high",
+      "robots": 14,
+      "cell": "lrg14_mixed_cover_high",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "cover_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_lead_low_off",
+      "set": "lrg_mixed_lead_low",
+      "robots": 8,
+      "cell": "lrg8_mixed_lead_low",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "lead_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_lead_low_on",
+      "set": "lrg_mixed_lead_low",
+      "robots": 8,
+      "cell": "lrg8_mixed_lead_low",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "lead_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_lead_low_off",
+      "set": "lrg_mixed_lead_low",
+      "robots": 14,
+      "cell": "lrg14_mixed_lead_low",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "lead_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_lead_low_on",
+      "set": "lrg_mixed_lead_low",
+      "robots": 14,
+      "cell": "lrg14_mixed_lead_low",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "lead_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_lead_high_off",
+      "set": "lrg_mixed_lead_high",
+      "robots": 8,
+      "cell": "lrg8_mixed_lead_high",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "lead_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_mixed_lead_high_on",
+      "set": "lrg_mixed_lead_high",
+      "robots": 8,
+      "cell": "lrg8_mixed_lead_high",
+      "condition": "lrg8",
+      "error": "mixed",
+      "sensitivity": "lead_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_lead_high_off",
+      "set": "lrg_mixed_lead_high",
+      "robots": 14,
+      "cell": "lrg14_mixed_lead_high",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "lead_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_mixed_lead_high_on",
+      "set": "lrg_mixed_lead_high",
+      "robots": 14,
+      "cell": "lrg14_mixed_lead_high",
+      "condition": "lrg14",
+      "error": "mixed",
+      "sensitivity": "lead_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_base_off",
+      "set": "lrg_hidden_base",
+      "robots": 8,
+      "cell": "lrg8_hidden_base",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "base",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_base_on",
+      "set": "lrg_hidden_base",
+      "robots": 8,
+      "cell": "lrg8_hidden_base",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "base",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_base_off",
+      "set": "lrg_hidden_base",
+      "robots": 14,
+      "cell": "lrg14_hidden_base",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "base",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_base_on",
+      "set": "lrg_hidden_base",
+      "robots": 14,
+      "cell": "lrg14_hidden_base",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "base",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_cover_low_off",
+      "set": "lrg_hidden_cover_low",
+      "robots": 8,
+      "cell": "lrg8_hidden_cover_low",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "cover_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_cover_low_on",
+      "set": "lrg_hidden_cover_low",
+      "robots": 8,
+      "cell": "lrg8_hidden_cover_low",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "cover_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_cover_low_off",
+      "set": "lrg_hidden_cover_low",
+      "robots": 14,
+      "cell": "lrg14_hidden_cover_low",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "cover_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_cover_low_on",
+      "set": "lrg_hidden_cover_low",
+      "robots": 14,
+      "cell": "lrg14_hidden_cover_low",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "cover_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_cover_high_off",
+      "set": "lrg_hidden_cover_high",
+      "robots": 8,
+      "cell": "lrg8_hidden_cover_high",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "cover_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_cover_high_on",
+      "set": "lrg_hidden_cover_high",
+      "robots": 8,
+      "cell": "lrg8_hidden_cover_high",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "cover_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_cover_high_off",
+      "set": "lrg_hidden_cover_high",
+      "robots": 14,
+      "cell": "lrg14_hidden_cover_high",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "cover_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_cover_high_on",
+      "set": "lrg_hidden_cover_high",
+      "robots": 14,
+      "cell": "lrg14_hidden_cover_high",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "cover_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_lead_low_off",
+      "set": "lrg_hidden_lead_low",
+      "robots": 8,
+      "cell": "lrg8_hidden_lead_low",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "lead_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_lead_low_on",
+      "set": "lrg_hidden_lead_low",
+      "robots": 8,
+      "cell": "lrg8_hidden_lead_low",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "lead_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_lead_low_off",
+      "set": "lrg_hidden_lead_low",
+      "robots": 14,
+      "cell": "lrg14_hidden_lead_low",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "lead_low",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_lead_low_on",
+      "set": "lrg_hidden_lead_low",
+      "robots": 14,
+      "cell": "lrg14_hidden_lead_low",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "lead_low",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_lead_high_off",
+      "set": "lrg_hidden_lead_high",
+      "robots": 8,
+      "cell": "lrg8_hidden_lead_high",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "lead_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg8_hidden_lead_high_on",
+      "set": "lrg_hidden_lead_high",
+      "robots": 8,
+      "cell": "lrg8_hidden_lead_high",
+      "condition": "lrg8",
+      "error": "hidden",
+      "sensitivity": "lead_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_lead_high_off",
+      "set": "lrg_hidden_lead_high",
+      "robots": 14,
+      "cell": "lrg14_hidden_lead_high",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "lead_high",
+      "cross_dock": false,
+      "wms": {
+        "cross_dock": false
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    },
+    {
+      "name": "lrg14_hidden_lead_high_on",
+      "set": "lrg_hidden_lead_high",
+      "robots": 14,
+      "cell": "lrg14_hidden_lead_high",
+      "condition": "lrg14",
+      "error": "hidden",
+      "sensitivity": "lead_high",
+      "cross_dock": true,
+      "wms": {
+        "cross_dock": true
+      },
+      "verify_deadline_s": 600.0,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      }
+    }
+  ],
+  "policies": {
+    "team": "team WES",
+    "H": "distance Hungarian",
+    "learned_info_mu20": "probe v4 learned score"
+  },
+  "models": {
+    "learned_info_mu20": "models/info/probe4_learned_info_mu20.json"
+  },
+  "profiles": {
+    "smoke": {
+      "days": {
+        "train": [
+          "2023-02-01"
+        ]
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "std8_mixed_base_off",
+        "std8_mixed_base_on",
+        "std8_hidden_base_off",
+        "std8_hidden_base_on",
+        "lrg8_mixed_base_off",
+        "lrg8_mixed_base_on",
+        "lrg14_mixed_base_off",
+        "lrg14_mixed_base_on",
+        "lrg8_hidden_base_off",
+        "lrg8_hidden_base_on",
+        "lrg14_hidden_base_off",
+        "lrg14_hidden_base_on"
+      ]
+    },
+    "gate": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "std8_mixed_base_off",
+        "std8_mixed_base_on",
+        "std8_hidden_base_off",
+        "std8_hidden_base_on",
+        "lrg8_mixed_base_off",
+        "lrg8_mixed_base_on",
+        "lrg14_mixed_base_off",
+        "lrg14_mixed_base_on",
+        "lrg8_hidden_base_off",
+        "lrg8_hidden_base_on",
+        "lrg14_hidden_base_off",
+        "lrg14_hidden_base_on"
+      ]
+    },
+    "sensitivity": {
+      "days": {
+        "train": "all"
+      },
+      "env_seeds": [
+        0
+      ],
+      "variants": [
+        "std8_mixed_cover_low_off",
+        "std8_mixed_cover_low_on",
+        "std8_mixed_cover_high_off",
+        "std8_mixed_cover_high_on",
+        "std8_mixed_lead_low_off",
+        "std8_mixed_lead_low_on",
+        "std8_mixed_lead_high_off",
+        "std8_mixed_lead_high_on",
+        "std8_hidden_cover_low_off",
+        "std8_hidden_cover_low_on",
+        "std8_hidden_cover_high_off",
+        "std8_hidden_cover_high_on",
+        "std8_hidden_lead_low_off",
+        "std8_hidden_lead_low_on",
+        "std8_hidden_lead_high_off",
+        "std8_hidden_lead_high_on",
+        "lrg8_mixed_cover_low_off",
+        "lrg8_mixed_cover_low_on",
+        "lrg14_mixed_cover_low_off",
+        "lrg14_mixed_cover_low_on",
+        "lrg8_mixed_cover_high_off",
+        "lrg8_mixed_cover_high_on",
+        "lrg14_mixed_cover_high_off",
+        "lrg14_mixed_cover_high_on",
+        "lrg8_mixed_lead_low_off",
+        "lrg8_mixed_lead_low_on",
+        "lrg14_mixed_lead_low_off",
+        "lrg14_mixed_lead_low_on",
+        "lrg8_mixed_lead_high_off",
+        "lrg8_mixed_lead_high_on",
+        "lrg14_mixed_lead_high_off",
+        "lrg14_mixed_lead_high_on",
+        "lrg8_hidden_cover_low_off",
+        "lrg8_hidden_cover_low_on",
+        "lrg14_hidden_cover_low_off",
+        "lrg14_hidden_cover_low_on",
+        "lrg8_hidden_cover_high_off",
+        "lrg8_hidden_cover_high_on",
+        "lrg14_hidden_cover_high_off",
+        "lrg14_hidden_cover_high_on",
+        "lrg8_hidden_lead_low_off",
+        "lrg8_hidden_lead_low_on",
+        "lrg14_hidden_lead_low_off",
+        "lrg14_hidden_lead_low_on",
+        "lrg8_hidden_lead_high_off",
+        "lrg8_hidden_lead_high_on",
+        "lrg14_hidden_lead_high_off",
+        "lrg14_hidden_lead_high_on"
+      ]
+    }
+  },
+  "sample_s": 10.0,
+  "report": "crossdock_report",
+  "bundle": "crossdock_study",
+  "gate": {
+    "comparison": "on minus off on identical scenario file and environment seed",
+    "effect": "100 * sum(on - off processed) / sum(off processed), pooled over the three policies in each cell",
+    "cluster": "date; policies stay together within each bootstrap draw",
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 20261213,
+    "win": "fraction of non-tied date-policy pairs with on > off",
+    "cell_pass": "effect >= 5%, lower percentile of date-bootstrap 95% CI > 0, win >= 2/3, and on mis_processed and mis_shipped no greater than off for each policy",
+    "study_pass": "at least four of six base cells pass; all six cells must be complete"
+  }
+}

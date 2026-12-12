@@ -46,11 +46,13 @@ class Assign(sched_standin.Scheduler):
         """Source and destination as sched_standin.plan picks them, or None if not possible now."""
         tt = task["task_type"]
         if tt == "PICK":
-            src = self.source_of(s, task["item_id"], exclude=taken)
+            src = self.source_of(s, task["item_id"], exclude=taken, task=task)
             dst = s.lane_free_slot(task["region"], exclude=taken)
             return (src, dst) if src and dst else None
         if tt == "PUTAWAY":
-            if not task["destination"] or task["destination"] in taken:
+            if (not task["destination"] or task["destination"] in taken or
+                    (getattr(s, "cross_dock", False) and
+                     (task["source"] in taken or s.putaway_deferred(task, taken)))):
                 return None            # another decision of this step already uses the slot
             return task["source"], task["destination"]
         if tt == "RELOCATE":

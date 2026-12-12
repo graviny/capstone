@@ -33,7 +33,9 @@ class Scheduler:
         """Distance from a to b for robot r, in standard-robot metres (see self.slow)."""
         return s.dist(a, b) * self.slow.get(r["id"], 1.0)
 
-    def source_of(self, s, item, exclude=()):
+    def source_of(self, s, item, exclude=(), task=None):
+        if task is not None:
+            return s.pick_source(task, exclude)
         cands = s.slots_with(item, exclude=exclude)
         return min(cands, key=lambda sid: s.dist(s.pos(sid), s.out_xy)) if cands else None
 
@@ -50,7 +52,7 @@ class Scheduler:
         if kind in ("SHORT_PICK", "ITEM_MISMATCH") and task["status"] == "ON_HOLD":
             if task["task_type"] == "PUTAWAY":
                 return [{"robot_id": rid, "task_id": tid, "action": CANCEL}]
-            alt = self.source_of(s, task["item_id"])
+            alt = self.source_of(s, task["item_id"], task=task)
             if alt:
                 return [{"robot_id": rid, "task_id": tid, "action": REROUTE, "source": alt,
                          "destination": task["destination"]}]
@@ -89,13 +91,14 @@ class Scheduler:
             if not cands:
                 continue
             if task["task_type"] == "PICK":
-                src = self.source_of(s, task["item_id"], exclude=taken)
+                src = self.source_of(s, task["item_id"], exclude=taken, task=task)
                 dst = s.lane_free_slot(task["region"], exclude=taken)
                 if src is None or dst is None:
                     continue             # no recorded stock (backorder) or the lane is full
             elif task["task_type"] == "PUTAWAY":
                 src, dst = task["source"], task["destination"]     # the WMS reserved it
-                if dst is None or dst in taken:
+                if (dst is None or dst in taken or
+                        (s.cross_dock and (src in taken or s.putaway_deferred(task, taken)))):
                     continue                 # no free slot in the record yet / used by a decision of this step
             elif task["task_type"] == "RELOCATE":
                 src = task["source"]

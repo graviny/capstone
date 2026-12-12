@@ -335,12 +335,18 @@ def run(job):
                 if tk["status"] == "COMPLETED":
                     done[tk["task_type"]] = done.get(tk["task_type"], 0) + 1
             row["tasks_done"] = done
+            row["cross_dock"] = {
+                "assigned": sim.wes.wms.counts.get("cross_dock_assigned", 0),
+                "completed": sim.wes.wms.counts.get("cross_dock_completed", 0),
+            }
+            row["wms_rejected"] = sim.wes.wms.counts.get("decisions_rejected", 0)
         rm, a = s["research_metrics"], probe.acc
         n = max(1, a["samples"])
         transport = [b for r, b in s["robot_busy_share"].items() if s["robot_roles"][r] == "transport"]
         tasks = rm.get("tasks", {})
         row.update(
             processed=rm["units_processed"], mis_processed=rm["mis_processed"], mis_shipped=s["mis_shipped"],
+            missed_cutoffs=s["missed_cutoffs"],
             released=s["units_released"], shipped=s["units_shipped"],
             processing_backlog_auc_s=rm.get("unit_processing_backlog_auc_s"),
             processing_backlog_end=rm.get("unit_processing_backlog_at_end"),
