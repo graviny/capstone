@@ -102,6 +102,27 @@ def use_large_layout():
     PATROL_HOMES = [(-6.0 + WX - 1.2 * k, FLOOR_Y / 2 - 1.2) for k in range(5)]
 
 
+def use_xl_layout():
+    """--layout xl: 39 x 26 m, 8 rack rows x 2 faces x 50 slots (800); inbound moved 7.5 m west, outbound 7.5 m
+    east, 16 lane slots a region, room for 32 transports and 5 patrols. For long trips and big fleets
+    (lite simulator first)."""
+    global FLOOR_X, FLOOR_Y, ROW_YS, RACK_X0, RACK_X1, SLOTS_PER_SIDE, BELT_X0, BELT_X1, GATE_X, ZONE_XS
+    global EXC_POS, LANE_YC, LANE_XS, LANE_APPROACH_X, OUT_TRUCK_X, TRANSPORT_HOMES, PATROL_HOMES, WX, EX
+    WX, EX = -7.5, 7.5
+    FLOOR_X, FLOOR_Y = 39.0, 26.0
+    ROW_YS = [-10.5, -7.5, -4.5, -1.5, 1.5, 4.5, 7.5, 10.5]
+    RACK_X0, RACK_X1 = -3.0 + WX, 7.0 + EX
+    SLOTS_PER_SIDE = 50
+    BELT_X0, BELT_X1, GATE_X = BELT_X0 + WX, BELT_X1 + WX, GATE_X + WX
+    ZONE_XS = [x + WX for x in ZONE_XS]
+    EXC_POS = [(x + WX, y) for x, y in EXC_POS]
+    LANE_YC = [4.5, 1.5, -1.5, -4.5, 7.5, -7.5]      # the first regions get the middle docks
+    LANE_XS = [x + EX for x in (9.35, 9.75, 10.15, 10.55)]  # 4 x 4 = 16 lane slots a region, for big fleets
+    LANE_APPROACH_X, OUT_TRUCK_X = LANE_APPROACH_X + EX, OUT_TRUCK_X + EX
+    TRANSPORT_HOMES = [(-10.5 + WX + 0.8 * k, -FLOOR_Y / 2 + 0.7) for k in range(32)]
+    PATROL_HOMES = [(-6.0 + WX - 1.2 * k, FLOOR_Y / 2 - 1.2) for k in range(5)]
+
+
 def look_at(eye, target):
     """Axis-angle rotation of a camera at eye looking at target (x forward, z up)."""
     fx, fy, fz = (t - e for t, e in zip(target, eye))
@@ -125,6 +146,22 @@ def unit_hash(*parts):
 def build_orders(args, skus):
     """Real waves of one day, sampled and time-compressed into the episode."""
     data = json.loads((ROOT / "data" / f"orders_{args.date}.json").read_text(encoding="utf-8"))
+    # --concat-days N: the day's waves plus those of the next N-1 days in the data, laid over the same hours (each
+    # day aligned on its first wave; order and wave ids prefixed with their date): N days of demand in one shift.
+    concat = [args.date]
+    if getattr(args, "concat_days", 1) > 1 and data["waves"]:
+        dates = sorted(q.stem[len("orders_"):] for q in (ROOT / "data").glob("orders_*.json"))
+        t0 = data["waves"][0]["release_s"]
+        for d in [x for x in dates if x > args.date][:args.concat_days - 1]:
+            more = json.loads((ROOT / "data" / f"orders_{d}.json").read_text(encoding="utf-8"))
+            if not more["waves"]:
+                continue
+            off = t0 - more["waves"][0]["release_s"]
+            data["waves"] += [{**w, "wave": f"{d}:{w['wave']}", "release_s": w["release_s"] + off,
+                               "lines": [{**ln, "order": f"{d}:{ln['order']}"} for ln in w["lines"]]}
+                              for w in more["waves"]]
+            concat.append(d)
+        data["waves"].sort(key=lambda w: w["release_s"])
     known = {s["sku"] for s in skus}
     target_units = getattr(args, "target_units", 0)
     if target_units and args.order_sample != 1.0:
@@ -180,7 +217,7 @@ def build_orders(args, skus):
             "target_units": target_units,
             "order_selection": ("whole-order-hash-cap-v1" if target_units else
                                 "all-orders-v1" if args.order_sample == 1.0 else "hash-fraction-v1"),
-            "max_line_qty": args.max_line_qty, "units_capped": capped,
+            "max_line_qty": args.max_line_qty, "units_capped": capped, "concat_dates": concat,
             "region_map": region_map,
             "units": sum(ln["qty"] for w in waves for ln in w["lines"]), "waves": len(waves)}
     return waves, regions, meta
@@ -339,7 +376,9 @@ def main():
     ap.add_argument("--truck-min-gap", type=float, default=120.0)
     ap.add_argument("--inbound-lead", type=float, default=240.0, help="carton should arrive this long before demand")
     ap.add_argument("--plain", action="store_true", help="no decoration (faster batch experiments)")
-    ap.add_argument("--layout", choices=["base", "large"], default="base",
+    ap.add_argument("--concat-days", type=int, default=1,
+                    help="demand of this many days (this one and the next in the data) in one shift")
+    ap.add_argument("--layout", choices=["base", "large", "xl"], default="base",
                     help="base: 24 x 14 m, 160 rack slots; large: 34 x 20 m, 480 rack slots")
     ap.add_argument("--patrol-sweep", action="store_true",
                     help="idle patrols sweep the rack faces (periodic cycle count)")
@@ -375,6 +414,8 @@ def main():
         raise SystemExit("--run-name: letters, digits, _ . - only")
     if args.layout == "large":
         use_large_layout()
+    elif args.layout == "xl":
+        use_xl_layout()
     if not 0 <= args.patrols <= len(PATROL_HOMES) or not 1 <= args.transports <= len(TRANSPORT_HOMES):
         raise SystemExit(f"patrols 0..{len(PATROL_HOMES)}, transports 1..{len(TRANSPORT_HOMES)}")
     rng = random.Random(args.seed)

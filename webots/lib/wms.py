@@ -291,8 +291,15 @@ class MockWMS:
 
     def _detach(self, task):
         rid = task["robot_id"]
-        if rid is not None and self.robots[rid]["assigned"] == task["task_id"]:
-            self.robots[rid]["assigned"] = None
+        if rid is not None:
+            rb = self.robots[rid]
+            trip = rb.get("trip")
+            if trip and task["task_id"] in trip:            # a TRIP: the robot stays busy with what is left
+                trip.remove(task["task_id"])
+                if rb["assigned"] == task["task_id"]:
+                    rb["assigned"] = trip[0] if trip else None
+            elif rb["assigned"] == task["task_id"]:
+                rb["assigned"] = None
         task["robot_id"] = None
 
     def _hold(self, task, reason):
@@ -564,7 +571,7 @@ class MockWMS:
         if fn is None:
             return self.reject(d, "UNKNOWN_ACTION")
         task = self.tasks.get(d.get("task_id"))
-        if action not in ("CREATE", "MOVE") and task is None:
+        if action not in ("CREATE", "MOVE", "TRIP") and task is None:
             return self.reject(d, "UNKNOWN_TASK")
         if self.strict and not trusted:
             why = getattr(self, f"_check_{action.lower()}")(d, task)
@@ -685,6 +692,49 @@ class MockWMS:
         if ttype == "RELOCATE" and (spec.get("source") is None or not spec.get("item_id")):
             return "MISSING_SLOT"
         return None
+
+    def _check_trip(self, d, task):
+        """TRIP: one robot gets several PICK tasks at once (it picks them all, then drops them at their lanes).
+        Each task is checked as an EXECUTE would be; their slots must all differ."""
+        legs = d.get("tasks") or []
+        if len(legs) < 1:
+            return "EMPTY_TRIP"
+        r = self.robots.get(d.get("robot_id"))
+        if r is None:
+            return "NO_SUCH_ROBOT"
+        if r["assigned"] is not None or r["task"] is not None or r["holding"]:
+            return "ROBOT_BUSY"
+        seen = set()
+        for leg in legs:
+            t = self.tasks.get(leg.get("task_id"))
+            if t is None:
+                return "UNKNOWN_TASK"
+            if t["task_type"] != "PICK":
+                return "TRIP_NOT_PICK"
+            if t["status"] not in (PENDING, FAILED):
+                return f"TASK_{t['status']}"
+            slots = {leg.get("source"), leg.get("destination")} - {None}
+            if slots & seen:
+                return "TRIP_SLOT_TWICE"
+            seen |= slots
+            why = self._check_slots(t, leg.get("source"), leg.get("destination")) or self._check_move_records(
+                t, leg.get("source"), leg.get("destination"))
+            if why:
+                return why
+        return None
+
+    def _do_trip(self, d, task):
+        rid, sent = d["robot_id"], []
+        for leg in d["tasks"]:
+            t = self.tasks[leg["task_id"]]
+            sent.append(self._do_execute({"robot_id": rid, "task_id": t["task_id"], "source": leg["source"],
+                                          "destination": leg["destination"]}, t)["task"])
+        rb = self.robots[rid]
+        rb["trip"] = [leg["task_id"] for leg in d["tasks"]]
+        rb["assigned"] = rb["trip"][0]
+        self.count("trips")
+        self.count("trip_tasks", len(sent))
+        return {**d, "tasks": sent}
 
     def _do_execute(self, d, task):
         src, dst = self._slots_of(d, task)

@@ -134,6 +134,8 @@ class LiteSim:
                                  # robots behind a larger one wait yield_s * its size)
                                  "speed": float(r.get("speed_mps", self.nav["speed_mps"])),
                                  "size": float(r.get("size", 1.0)), "moving": False,
+                                 # TRIP (several PICKs at once): tasks still to pick, and what is on board
+                                 "trip": None, "cargo": [],
                                  "travel": {k: [0.0, 0.0] for k in TRAVEL_KINDS}}
                        for r in cfg["robots"]}
         self.task_src, self.task_dest = {}, {}
@@ -282,9 +284,13 @@ class LiteSim:
         self._vis_cache[cell] = out = tuple(out)
         return out
 
+    def active_tasks(self, r):
+        """The robot's task, and on a TRIP also what is on board and still to pick."""
+        return ([r["task"]] if r["task"] else []) + [c[0] for c in r["cargo"]] + list(r["trip"] or [])
+
     def busy_slots(self):
-        return {x for r in self.robots.values() if r["task"]
-                for x in (self.task_src.get(r["task"]["task_id"]), self.task_dest.get(r["task"]["task_id"])) if x}
+        return {x for r in self.robots.values() for tk in self.active_tasks(r)
+                for x in (self.task_src.get(tk["task_id"]), self.task_dest.get(tk["task_id"])) if x}
 
     def stale_cells(self, leg, t):
         """Like leg_cells, but among all shortest routes (cells where an equally short step exists) the one whose
@@ -387,7 +393,7 @@ class LiteSim:
             k = NO_TASK
         else:
             dl = task.get("deadline")
-            k = [0 if r["holding"] else 1, task.get("priority") or 9, dl if dl is not None else 1e9]
+            k = [0 if r["holding"] or r["cargo"] else 1, task.get("priority") or 9, dl if dl is not None else 1e9]
         return tuple(k) + (r["id"],)
 
     def drive(self, r, target, t):
@@ -399,7 +405,7 @@ class LiteSim:
         ahead = sum(o["size"] for o in self.robots.values()
                     if o is not r and o["leg"] and o["leg"]["t1"] > t and self.right_of_way(o) < mine)
         dur = m / r["speed"] * self.slowdown + self.leg_s + self.yield_s * ahead
-        kind = ("loaded" if r["holding"] else "to_task" if r["task"] is not None
+        kind = ("loaded" if r["holding"] or r["cargo"] else "to_task" if r["task"] is not None
                 else "patrol" if r["moving"] else "park")
         r["leg"] = {"from": r["pos"], "to": tuple(target), "t0": t, "t1": t + dur, "m": m, "kind": kind}
         if self.route != "short" and self.passive:
@@ -421,6 +427,15 @@ class LiteSim:
     def on_decision(self, d, t):
         r = self.robots[d["robot_id"]]
         action = d["action"]
+        if action == "TRIP":                   # several PICKs: pick them in this order, then drop at the lanes
+            if r["task"] is not None or r["cargo"]:
+                for leg in d["tasks"]:
+                    self.emit({"type": "TASK_FAILED", "robot_id": r["id"], "task_id": leg["task_id"], "reason": "BUSY"}, t)
+                return
+            r["moving"] = False
+            r["trip"] = [dict(x) for x in d["tasks"]]
+            self.trip_next(r, t)
+            return
         if action == "MOVE":                   # drive to a point without a task; it stays there (no parking)
             if r["task"] is None and r["holding"] is None:
                 r.update(moving=True, parked=True, phase=None)
@@ -483,7 +498,10 @@ class LiteSim:
             else:
                 self.emit({"type": "SHORT_PICK" if seen == "EMPTY" else "ITEM_MISMATCH", "robot_id": rid,
                            "task_id": tid, "slot": sid, "item_id": task["item_id"], "observed": seen}, t)
-                self.wait(r, t)
+                if r["trip"] is not None:
+                    self.trip_skip(r, t)
+                else:
+                    self.wait(r, t)
         elif phase == "look_dst":
             if seen == "EMPTY":
                 r.update(phase="place", timer=t + self.nav["act_s"])
@@ -496,9 +514,16 @@ class LiteSim:
             if lpn is None:                    # taken between looking and picking
                 self.emit({"type": "SHORT_PICK", "robot_id": rid, "task_id": tid, "slot": sid,
                            "item_id": task["item_id"], "observed": "EMPTY"}, t)
-                self.wait(r, t)
+                if r["trip"] is not None:
+                    self.trip_skip(r, t)
+                else:
+                    self.wait(r, t)
                 return
             self.take(lpn)
+            if r["trip"] is not None:          # on board; next pick, or the drops
+                r["cargo"].append((task, lpn))
+                self.trip_next(r, t)
+                return
             r["holding"] = lpn
             self.go_slot(r, task["destination"], "go_dst", t)
         elif phase == "place":
@@ -515,7 +540,39 @@ class LiteSim:
             self.emit({"type": "TASK_COMPLETED", "robot_id": rid, "task_id": tid, "task_type": task["task_type"],
                        "item_id": self.sku_of[lpn], "expected_item_id": task["item_id"], "slot": sid}, t)
             r["holding"] = None
+            if r["cargo"]:                     # a TRIP: next drop
+                self.trip_drop(r, t)
+                return
             self.finish(r, t)
+
+    # ------------------------------------------------------------ trips
+    def trip_next(self, r, t):
+        """Next pick of the trip, or (none left) the first drop."""
+        if r["trip"]:
+            task = r["trip"].pop(0)
+            r["task"] = task
+            self.go_slot(r, task["source"], "go_src", t)
+            return
+        r["trip"] = None
+        if r["cargo"]:
+            self.trip_drop(r, t)
+        else:
+            self.finish(r, t)
+
+    def trip_skip(self, r, t):
+        """The source was wrong: the task goes back to the WMS (TASK_FAILED), the trip goes on."""
+        task = r["task"]
+        self.emit({"type": "TASK_FAILED", "robot_id": r["id"], "task_id": task["task_id"], "reason": "TRIP_SKIP"}, t)
+        self.stop(r, t)
+        self.trip_next(r, t)
+
+    def trip_drop(self, r, t):
+        """Drop what is on board, nearest lane slot first."""
+        here = self.where(r, t)
+        k = min(range(len(r["cargo"])), key=lambda i: math.dist(here, self.slots[r["cargo"][i][0]["destination"]]["approach"]))
+        task, lpn = r["cargo"].pop(k)
+        r["task"], r["holding"] = task, lpn
+        self.go_slot(r, task["destination"], "go_dst", t)
 
     # -------------------------------------------------------- environment
     def environment(self, t):
@@ -636,6 +693,10 @@ class LiteSim:
             if d["action"] == "EXECUTE":
                 self.task_dest[d["task_id"]] = d["task"].get("destination")
                 self.task_src[d["task_id"]] = d["task"].get("source")
+            elif d["action"] == "TRIP":
+                for leg in d["tasks"]:
+                    self.task_dest[leg["task_id"]] = leg.get("destination")
+                    self.task_src[leg["task_id"]] = leg.get("source")
             elif d["action"] == "REROUTE":
                 self.task_dest[d["task_id"]] = d.get("destination")
                 self.task_src[d["task_id"]] = d.get("source", self.task_src.get(d["task_id"]))
@@ -684,8 +745,7 @@ class LiteSim:
     def record_quality(self, t):
         rec = self.wes.record_snapshot()
         wrong = {s for s, v in rec.items() if v != self.gt_sku(s)}
-        busy = {x for r in self.robots.values() if r["task"]
-                for x in (self.task_src.get(r["task"]["task_id"]), self.task_dest.get(r["task"]["task_id"])) if x}
+        busy = self.busy_slots()      # slots of active tasks (on a TRIP: every task on board or still to pick)
         self.quality.sample(t, wrong, busy)
         for sid in self.rack_ids:
             if sid in wrong:

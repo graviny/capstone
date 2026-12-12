@@ -49,6 +49,7 @@ from nav import GridMap  # noqa: E402
 import sched_info  # noqa: E402
 from chain_bound import ChainLog, chain_bound  # noqa: E402
 from patrol import Patrol  # noqa: E402
+import sched_batch  # noqa: E402
 import sched_distil  # noqa: E402
 import sched_rollout  # noqa: E402
 from verify_deadline import Deadline  # noqa: E402
@@ -134,6 +135,9 @@ def make_sched(policy, cfg, model=None):
         return sched_hungarian.Scheduler(cfg)
     if policy in ROLLOUT:                 # lookahead over H (lib/sched_rollout.py)
         return sched_rollout.Rollout(sched_hungarian.Scheduler(cfg), cfg, **ROLLOUT[policy])
+    if policy.startswith("batch_"):       # batch picking over H: batch_fcfs / _seed / _region / _acc (lib/sched_batch.py)
+        return sched_batch.Batch(sched_hungarian.Scheduler(cfg), cfg, rule=policy[len("batch_"):],
+                                 cap=int(cfg.get("trip_cap", 3)))
     if policy.startswith("dist_"):        # the lookahead distilled into a linear score (lib/sched_distil.py)
         return sched_distil.Distilled(sched_hungarian.Scheduler(cfg), cfg,
                                       json.loads((ROOT / model).read_text(encoding="utf-8")))
@@ -364,6 +368,9 @@ def run(job):
             n_robots=len(cfg["robots"]), rack_slots=sum(1 for sl in cfg["slots"] if sl["kind"] == "rack"),
             patrol=dict(pat.stats) if pat is not None else None, route=s.get("route"),
             rollout=dict(raw.stats) if policy in ROLLOUT or policy.startswith("dist_") else None,
+            batch=dict(raw.stats) if policy.startswith("batch_") else None,
+            trips={k: s["wes_stats"]["counts"].get(k, 0) for k in ("trips", "trip_tasks")}
+            if isinstance((s.get("wes_stats") or {}).get("counts"), dict) else None,
             fleet=[r.get("type") for r in cfg["robots"]] if variant.get("fleet") else None,
             speed_aware=bool(cfg.get("dispatch_speed_aware", False)),
             robot_busy=s.get("robot_busy_share"),

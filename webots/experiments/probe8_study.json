@@ -1,0 +1,818 @@
+{
+ "name": "probe_v8",
+ "purpose": "Probe v8 (2026-12-12): batch picking (a robot carries up to 3 cartons a trip, then drops them at their lanes), long trips (XL layout, 800 slots) and big fleets (up to 32 robots, three days of demand an hour). Do batching rules differ, do record errors cost more when a wrong shelf breaks a trip, and does grouping around unconfirmed shelves help? Lite simulator, 16 days. Sep-Oct holdout not read.",
+ "split": "experiments/split_probe_v8.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "lrg_mixed": {
+   "folder": "logs/probe3_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "lrg_hidden": {
+   "folder": "logs/probe3_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "xl_mixed": {
+   "folder": "logs/probe8_xl_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "xl",
+    "transports": 32,
+    "concat_days": 3,
+    "duration": 3600.0,
+    "truck_cartons": 36,
+    "truck_min_gap": 60.0
+   }
+  },
+  "xl_hidden": {
+   "folder": "logs/probe8_xl_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "xl",
+    "transports": 32,
+    "concat_days": 3,
+    "duration": 3600.0,
+    "truck_cartons": 36,
+    "truck_min_gap": 60.0
+   }
+  }
+ },
+ "variants": [
+  {
+   "name": "W_lrg8_mixed_r",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "lrg8",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "r",
+   "what": "large layout (480 slots), one day of demand an hour, 8 robots, mixed: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_lrg8_mixed_m",
+   "set": "lrg_mixed",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "lrg8",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "m",
+   "what": "large layout (480 slots), one day of demand an hour, 8 robots, mixed: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg8_hidden_r",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "lrg8",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "r",
+   "what": "large layout (480 slots), one day of demand an hour, 8 robots, hidden: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_lrg8_hidden_m",
+   "set": "lrg_hidden",
+   "robots": 8,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "lrg8",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "m",
+   "what": "large layout (480 slots), one day of demand an hour, 8 robots, hidden: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg14_mixed_r",
+   "set": "lrg_mixed",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "lrg14",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "r",
+   "what": "large layout (480 slots), one day of demand an hour, 14 robots, mixed: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_lrg14_mixed_m",
+   "set": "lrg_mixed",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "lrg14",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "m",
+   "what": "large layout (480 slots), one day of demand an hour, 14 robots, mixed: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_lrg14_hidden_r",
+   "set": "lrg_hidden",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "lrg14",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "r",
+   "what": "large layout (480 slots), one day of demand an hour, 14 robots, hidden: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_lrg14_hidden_m",
+   "set": "lrg_hidden",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "lrg14",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "m",
+   "what": "large layout (480 slots), one day of demand an hour, 14 robots, hidden: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_xl16_mixed_r",
+   "set": "xl_mixed",
+   "robots": 16,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "xl16",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "r",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 16 robots, mixed: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_xl16_mixed_m",
+   "set": "xl_mixed",
+   "robots": 16,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "xl16",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "m",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 16 robots, mixed: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_xl16_hidden_r",
+   "set": "xl_hidden",
+   "robots": 16,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "xl16",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "r",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 16 robots, hidden: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_xl16_hidden_m",
+   "set": "xl_hidden",
+   "robots": 16,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "xl16",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "m",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 16 robots, hidden: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_xl32_mixed_r",
+   "set": "xl_mixed",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "xl32",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "r",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 32 robots, mixed: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_xl32_mixed_m",
+   "set": "xl_mixed",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "xl32",
+   "err": "mixed",
+   "cap": 3,
+   "mode": "m",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 32 robots, mixed: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "W_xl32_hidden_r",
+   "set": "xl_hidden",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "team",
+    "H",
+    "batch_fcfs",
+    "batch_seed",
+    "batch_region",
+    "batch_acc"
+   ],
+   "group": "W",
+   "cond": "xl32",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "r",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 32 robots, hidden: single-carton rules and batch picking (3 cartons a trip), passive reads reported",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "R_xl32_hidden_m",
+   "set": "xl_hidden",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "measure"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "H",
+    "batch_seed"
+   ],
+   "group": "R",
+   "cond": "xl32",
+   "err": "hidden",
+   "cap": 3,
+   "mode": "m",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 32 robots, hidden: reads counted only (no passive reads)",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "C_lrg14_mixed_r",
+   "set": "lrg_mixed",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 5
+   },
+   "policies": [
+    "batch_seed",
+    "batch_acc"
+   ],
+   "group": "C",
+   "cond": "lrg14",
+   "err": "mixed",
+   "cap": 5,
+   "mode": "r",
+   "what": "large layout (480 slots), one day of demand an hour, 14 robots, mixed: 5 cartons a trip",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "C_lrg14_hidden_r",
+   "set": "lrg_hidden",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 5
+   },
+   "policies": [
+    "batch_seed",
+    "batch_acc"
+   ],
+   "group": "C",
+   "cond": "lrg14",
+   "err": "hidden",
+   "cap": 5,
+   "mode": "r",
+   "what": "large layout (480 slots), one day of demand an hour, 14 robots, hidden: 5 cartons a trip",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "C_xl32_mixed_r",
+   "set": "xl_mixed",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 5
+   },
+   "policies": [
+    "batch_seed",
+    "batch_acc"
+   ],
+   "group": "C",
+   "cond": "xl32",
+   "err": "mixed",
+   "cap": 5,
+   "mode": "r",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 32 robots, mixed: 5 cartons a trip",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "C_xl32_hidden_r",
+   "set": "xl_hidden",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 5
+   },
+   "policies": [
+    "batch_seed",
+    "batch_acc"
+   ],
+   "group": "C",
+   "cond": "xl32",
+   "err": "hidden",
+   "cap": 5,
+   "mode": "r",
+   "what": "XL layout (800 slots, 16 lane slots a region), three days of demand an hour, 32 robots, hidden: 5 cartons a trip",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  }
+ ],
+ "policies": {
+  "team": "team WES (sched_verify): oldest first, nearest idle robot",
+  "H": "distance Hungarian over idle robots (sched_hungarian)",
+  "batch_fcfs": "H picks the robot and the first PICK; the trip adds the oldest startable PICKs",
+  "batch_seed": "the same, adding the PICKs whose shelf is nearest to the trip's shelves (seed rule)",
+  "batch_region": "seed rule, PICKs for the same outbound region first",
+  "batch_acc": "seed rule, a shelf whose record is unconfirmed (never confirmed or changed since) counts 5 m farther"
+ },
+ "profiles": {
+  "smoke": {
+   "days": {
+    "train": [
+     "2023-01-11"
+    ]
+   },
+   "env_seeds": [
+    0
+   ],
+   "duration_s": 300,
+   "variants": [
+    "W_lrg8_hidden_r",
+    "R_lrg8_hidden_m"
+   ]
+  },
+  "main": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "W_lrg8_mixed_r",
+    "W_lrg8_hidden_r",
+    "W_lrg14_mixed_r",
+    "W_lrg14_hidden_r",
+    "W_xl16_mixed_r",
+    "W_xl16_hidden_r",
+    "W_xl32_mixed_r",
+    "W_xl32_hidden_r"
+   ]
+  },
+  "reads": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "R_lrg8_mixed_m",
+    "R_lrg8_hidden_m",
+    "R_lrg14_mixed_m",
+    "R_lrg14_hidden_m",
+    "R_xl16_mixed_m",
+    "R_xl16_hidden_m",
+    "R_xl32_mixed_m",
+    "R_xl32_hidden_m"
+   ]
+  },
+  "cap5": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "C_lrg14_mixed_r",
+    "C_lrg14_hidden_r",
+    "C_xl32_mixed_r",
+    "C_xl32_hidden_r"
+   ]
+  },
+  "all": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "W_lrg8_mixed_r",
+    "R_lrg8_mixed_m",
+    "W_lrg8_hidden_r",
+    "R_lrg8_hidden_m",
+    "W_lrg14_mixed_r",
+    "R_lrg14_mixed_m",
+    "W_lrg14_hidden_r",
+    "R_lrg14_hidden_m",
+    "W_xl16_mixed_r",
+    "R_xl16_mixed_m",
+    "W_xl16_hidden_r",
+    "R_xl16_hidden_m",
+    "W_xl32_mixed_r",
+    "R_xl32_mixed_m",
+    "W_xl32_hidden_r",
+    "R_xl32_hidden_m",
+    "C_lrg14_mixed_r",
+    "C_lrg14_hidden_r",
+    "C_xl32_mixed_r",
+    "C_xl32_hidden_r"
+   ]
+  }
+ },
+ "partial": "probe_v8",
+ "bundle": "probe8_study",
+ "report": "probe8_report",
+ "sample_s": 10.0,
+ "notes": [
+  "Every variant holds every policy to the same verify deadline (600 s); supply, belt and outbound relaxed.",
+  "Trips: a TRIP decision gives one robot up to trip_cap PICKs; it visits the shelves nearest first, then drops each carton at its lane, nearest first. A wrong shelf mid-trip: the exception is reported, that PICK goes back to the WMS (TASK_FAILED), the trip goes on. Webots robots carry one carton: lite only.",
+  "XL sets: the day's orders plus the next two days' in the data, laid over the same hour (gen_world --concat-days 3); 66-odd inbound trucks of 36 cartons.",
+  "Large-layout sets are probe v3's (one day an hour, 14 homes); 14 robots use all homes.",
+  "Wrong slots exclude every slot of an active task, on a trip too (shelves picked but not yet delivered are in transit for the WMS).",
+  "One environment seed per day: days are the samples."
+ ]
+}
