@@ -26,6 +26,9 @@ FEATURES = ("dist", "busy", "pick", "putaway", "verify", "slack", "age", "truck_
             "eta")               # eta: est. time (min) until the robot can be at the task, busy robots included
 HEURISTIC = {"dist": -1.0, "busy": -1.0, "pick": 2.0}
 MAX_TASKS = 30                     # candidate tasks per step: the oldest startable ones (window 'feasible')
+# Dynamic assignment (ASSIGN_DYNAMIC=1, release_en_route): score margin (0.1 per metre at a distance weight of -1),
+# minimum distance still to drive, and how often en-route robots are checked.
+REASSIGN_MARGIN, REASSIGN_MIN_M, REASSIGN_EVERY_S = 0.3, 2.0, 1.0
 
 
 def load_weights(path=None):
@@ -82,11 +85,57 @@ class Assign(sched_standin.Scheduler):
             return dst, s.dist(r["pos"], s.pos(task["source"])) + s.dist(s.pos(task["source"]), dst), 2
         return dst, s.dist(r["pos"], dst), 1
 
-    def leg_s(self, m, stops=0):
+    def leg_s(self, m, stops=0, rid=None):
         """Estimated seconds for m metres in one leg plus `stops` handlings, with lite_sim's
         timing (path / speed + 2 s per leg; look + act per stop). Straight-line m, so a lower bound."""
         speed, stop_s = self.timing
+        speed = getattr(self, "speed_of", {}).get(rid, speed)     # mixed fleets: the robot's own speed
         return m / speed + 2.0 + stops * stop_s
+
+    def pair_score(self, s, task, r, at):
+        """The score this method gives `task` for robot r if r were free at its position (at = where the
+        task starts). Same terms as score_pairs for an idle robot. sched_hungarian overrides it."""
+        tf = self.task_features(s, task)
+        if getattr(self, 'age_mode', 'learned') == 'zero':
+            tf['age'] = 0.0
+        we = self.w[FEATURES.index("eta")] if len(self.w) > FEATURES.index("eta") else 0.0
+        d = s.dist(r["pos"], at)
+        return (sum(wi * tf[k] for wi, k in zip(self.w, FEATURES)) + self.w[0] * d / 10.0
+                + we * self.leg_s(d, 0, r["id"]) / 60.0)
+
+    def release_en_route(self, s, taken):
+        """Dynamic assignment (ASSIGN_DYNAMIC=1): a robot still driving to a task it has not picked up gives
+        the task back (REASSIGN -> PENDING) when, by this method's own pair score, a pending task suits it
+        better or an idle robot suits its task better, by more than REASSIGN_MARGIN. Next step the robot is
+        idle and the usual matching places both again. Guards against thrashing and races: only robots
+        >= REASSIGN_MIN_M from where the task starts, each task released at most once, checked every
+        REASSIGN_EVERY_S."""
+        if os.environ.get("ASSIGN_DYNAMIC") != "1" or s.t < getattr(self, "_next_release", 0.0):
+            return []
+        self._next_release = s.t + REASSIGN_EVERY_S
+        released = self.__dict__.setdefault("released_once", set())
+        idle, cands, out = s.idle_robots(), None, []
+        for r in s.robots.values():
+            tid = r["assigned"]
+            if tid is None or tid in released or r["holding"] or r.get("phase") not in ("go_src", "go_verify"):
+                continue
+            task = s.task(tid)
+            if task is None or task["status"] not in ("ASSIGNED", "IN_PROGRESS") or task.get("picked"):
+                continue
+            at = s.pos(task["destination"] if task["task_type"] == "VERIFY" else task["source"])
+            if s.dist(r["pos"], at) < REASSIGN_MIN_M:
+                continue
+            bar = self.pair_score(s, task, r, at) + REASSIGN_MARGIN
+            if cands is None:
+                cands = [(t, s.pos(ep[0] or ep[1])) for t in self.candidate_tasks(s, taken)
+                         for ep in [self.endpoints(s, t, taken)] if ep]
+            role = lambda t: "patrol" if t["task_type"] == "VERIFY" and self.has_patrol else "transport"  # noqa: E731
+            if (any(self.pair_score(s, t, r, a) > bar for t, a in cands if role(t) == r["role"])
+                    or any(self.pair_score(s, task, o, at) > bar for o in idle if o["role"] == r["role"])):
+                released.add(tid)
+                out.append({"robot_id": r["id"], "task_id": tid, "action": "REASSIGN"})
+        self.dynamic_released = len(released)
+        return out
 
     def reroute_waiting(self, s):
         """sched_standin.plan's first part, unchanged: a task told to WAIT gets a destination
@@ -119,8 +168,9 @@ class Assign(sched_standin.Scheduler):
         if getattr(self, "w_high", None) is not None:
             self.update_load_weights(s)
         out, taken = self.reroute_waiting(s)
+        out += self.release_en_route(s, taken)
         idle = s.idle_robots()
-        res = self.reserved                             # commit: task id -> busy robot that will do it next
+        res = self.reserved                            # commit: task id -> busy robot that will do it next
         if self.commit:
             pend = {t["task_id"] for t in s.pending_tasks()}
             for tid in [t for t in res if t not in pend]:
@@ -167,10 +217,11 @@ class Assign(sched_standin.Scheduler):
             max_wait = getattr(self, 'max_wait', None)
             if max_wait is not None and s.t - task["created_t"] > max_wait:
                 base += 100.0              # starvation guard: overdue tasks outrank every learned score
-            cands += [(base + wd * s.dist(r["pos"], at) / 10.0 + we * self.leg_s(s.dist(r["pos"], at)) / 60.0,
+            cands += [(base + wd * s.dist(r["pos"], at) / 10.0 + we * self.leg_s(s.dist(r["pos"], at), 0, r["id"]) / 60.0,
                        task, r["id"], False) for r in idle if r["role"] == role]
             cands += [(base + wd * (left + s.dist(end, at)) / 10.0 + wb
-                       + we * (self.leg_s(left, stops) + self.leg_s(s.dist(end, at))) / 60.0, task, r["id"], True)
+                       + we * (self.leg_s(left, stops, r["id"]) + self.leg_s(s.dist(end, at), 0, r["id"])) / 60.0,
+                       task, r["id"], True)
                       for r, end, left, stops in busy if r["role"] == role]
         return cands, role_of
 
@@ -241,6 +292,7 @@ class Scheduler(sched_verify.Scheduler, Assign):
         self.reserved = {}
         nav, per = cfg["nav"], cfg["perception"]
         self.timing = (nav["speed_mps"], 2.0 + per["look_s"] + nav["act_s"])   # leg_s(): speed, s per stop
+        self.speed_of = {r["id"]: r["speed_mps"] for r in cfg["robots"] if "speed_mps" in r}
         self.w_low = self.w_high = None            # set both (and adapt_tau) for load-adaptive weights
         self.adapt_tau, self.adapt_tc, self._ema, self._pt = 3.5, 300.0, None, None
         # Log folders: wms-learned-<policy> with trained weights, wms-heuristic-<policy> without.

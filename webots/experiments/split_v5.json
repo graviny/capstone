@@ -1,0 +1,44 @@
+{
+ "name": "footwear_movetime_v5",
+ "source_dates": 33,
+ "input_version": "all-skus-target-units-v5",
+ "generator": {
+  "seed": 42,
+  "duration": 3600.0,
+  "wave_interval": 0.0,
+  "order_sample": 1.0,
+  "target_units": 350,
+  "max_line_qty": 0,
+  "time_scale": 0.0,
+  "release_frac": 0.6,
+  "warmup": 30.0,
+  "initial_cover": 0.5,
+  "initial_fill": 0.6,
+  "safety_stock": 0.15,
+  "truck_cartons": 12,
+  "truck_first": 60.0,
+  "truck_min_gap": 120.0,
+  "inbound_lead": 240.0,
+  "inbound_scale": 1.0,
+  "stock_layout": "day_random",
+  "rotate_regions_by_day": true,
+  "robot_speed": 0.8,
+  "truck_turnaround": 10.0,
+  "truck_load": 3.0
+ },
+ "derived_from": "experiments/split_v4_marapr.json generator; outbound trucks never the bottleneck (load 3 s, back after 10 s); load capped by target_units",
+ "split_rule": "The 33 source dates after 2023-04-28 (first unused date onward) in date order; first 27 train, next 3 validation, last 3 test. Chronological, no shuffling. 2023-04-26..28 are excluded because their v4 results were inspected.",
+ "counts": {
+  "train": 27,
+  "validation": 3,
+  "test": 3
+ },
+ "train": [
+  "2023-05-01", "2023-05-02", "2023-05-03", "2023-05-04", "2023-05-05", "2023-05-08", "2023-05-09",
+  "2023-05-11", "2023-05-12", "2023-05-15", "2023-05-16", "2023-05-18", "2023-05-19", "2023-05-23",
+  "2023-05-25", "2023-05-26", "2023-05-29", "2023-05-30", "2023-05-31", "2023-06-01", "2023-06-02",
+  "2023-06-05", "2023-06-06", "2023-06-07", "2023-06-08", "2023-06-09", "2023-06-12"
+ ],
+ "validation": ["2023-06-13", "2023-06-14", "2023-06-15"],
+ "test": ["2023-06-16", "2023-06-19", "2023-06-20"]
+}

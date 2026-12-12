@@ -34,6 +34,7 @@ sys.path.insert(0, str(ROOT / "lib"))
 os.environ.setdefault("VERIFY_POLICY", "event")
 
 import sched_learned  # noqa: E402
+import sched_hungarian  # noqa: E402
 import sched_learned_hungarian  # noqa: E402
 import sched_verify  # noqa: E402
 from lite_sim import LiteSim  # noqa: E402
@@ -54,7 +55,12 @@ COSTS = {
     "p90": lambda m: m["p90"],
     "order_all_dist": lambda m: m["order_all"] + m["dist"] / 50,
     "mix": lambda m: 0.5 * m["order_all"] + 0.5 * m["unit"] + MISSED_W * m["missed"],
+    # v5: mean move time (belt entry -> put away; order release -> in the outbound lane; unfinished left out),
+    # plus FLOOR_PEN s per unit processed below FLOOR x Distance-Hungarian's on the same episode (m["ref"]).
+    "move": lambda m: (m["move"] + 10000 * m["mis_processed"]
+                       + FLOOR_PEN * max(0.0, FLOOR * m["ref"] - m["processed"])),
 }
+FLOOR, FLOOR_PEN = 0.98, 1000.0  # move cost: processed-units floor (share of Distance-Hungarian's) and its penalty
 MISSED_W = 300.0       # mix's cost per missed cutoff (--missed-w)
 DEFAULT_COST = "mix"   # chosen 2026-11-20 by the cost study (docs/lite_sim.md)
 METRICS = ("processed", "mis_processed", "backlog_auc", "mis_shipped", "order_all", "unit", "p90", "tardy", "lead", "shipped",
@@ -75,14 +81,20 @@ def episode(job):
         _layouts[key] = (GridMap(base), {})
     grid, fields = _layouts[key]
     learned = sched_learned_hungarian if assign == "hungarian" else sched_learned
-    sched = sched_verify.Scheduler(cfg) if w is None else learned.Scheduler(cfg, weights=w)
+    if assign == "distance":                     # Distance-Hungarian reference for the processed-units floor
+        sched = sched_hungarian.Scheduler(cfg)
+    else:
+        sched = sched_verify.Scheduler(cfg) if w is None else learned.Scheduler(cfg, weights=w)
     if w is not None:
         sched.window = window
     with tempfile.TemporaryDirectory() as tmp:
         wes = WES(cfg, scheduler=sched, log_dir=tmp)
         s = LiteSim(cfg, wes, grid=grid, fields=fields).run()
     end = cfg["episode"]["duration_s"]
-    return {"processed": s["research_metrics"]["units_processed"],
+    rm = s["research_metrics"]
+    return {"move": rm.get("move_time_mean_s") or end, "move_in": rm.get("inbound_move_mean_s") or end,
+            "move_out": rm.get("outbound_move_mean_s") or end,
+            "processed": s["research_metrics"]["units_processed"],
             "mis_processed": s["research_metrics"]["mis_processed"],
             "backlog_auc": s["research_metrics"]["unit_backlog_auc_s"],
             "mis_shipped": s["mis_shipped"],
@@ -113,11 +125,15 @@ def main():
     ap.add_argument("--rng", type=int, default=0)
     ap.add_argument("--assign", choices=("greedy", "hungarian"), default="greedy",
                     help="pairing of the scored pairs: greedy (sched_learned) or hungarian (sched_learned_hungarian)")
+    ap.add_argument("--dynamic", action="store_true",
+                    help="dynamic assignment (ASSIGN_DYNAMIC=1): en-route robots may give back unpicked tasks")
     ap.add_argument("--method", choices=("cem", "cma"), default="cem",
                     help="cem: mean of the --elite best; cma: CMA-ES (pip install cma), --elite unused")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if args.dynamic:
+        os.environ["ASSIGN_DYNAMIC"] = "1"           # the pool's workers inherit it
     expand = lambda pats: sorted({p for pat in pats for p in glob.glob(pat)})  # noqa: E731
     train, test = expand(args.train), expand(args.test)
     if not train:
@@ -152,8 +168,14 @@ def main():
                 pop = [mean] + [mean + sd * rng.standard_normal(len(feats)) for _ in range(args.pop - 1)]
             jobs = [(p, s, args.robots, list(w), args.assign) for w in pop for p, s in batch]
             jobs += [(p, s, args.robots, None, args.assign) for p, s in batch]             # stand-in, for reference
-            res = [cost(m) for m in pool.map(episode, jobs)]
             nb = len(batch)
+            if args.cost == "move":                                                     # floor reference
+                jobs += [(p, s, args.robots, None, "distance") for p, s in batch]
+            ms = pool.map(episode, jobs)
+            if args.cost == "move":
+                refs = [m["processed"] for m in ms[-nb:]]
+                ms = [{**m, "ref": refs[k % nb]} for k, m in enumerate(ms[:-nb])]
+            res = [cost(m) for m in ms]
             costs = [statistics.mean(res[k * nb:(k + 1) * nb]) for k in range(len(pop))]
             ref = statistics.mean(res[len(pop) * nb:])
             order = np.argsort(costs)
@@ -163,9 +185,14 @@ def main():
                 mean, sd = np.array(es.mean), np.array(es.stds)
             else:
                 mean, sd = elite.mean(axis=0), np.maximum(elite.std(axis=0), 0.05)
+            b = int(order[0])
             history.append({"iter": it, "best": costs[order[0]], "current_mean": costs[0], "standin": ref,
+                            "best_processed": statistics.mean(m["processed"] for m in ms[b * nb:(b + 1) * nb]),
+                            "best_move": statistics.mean(m["move"] for m in ms[b * nb:(b + 1) * nb]),
+                            "distance_processed": statistics.mean(refs) if args.cost == "move" else None,
                             "mean": [round(float(v), 4) for v in mean], "sd": [round(float(v), 4) for v in sd]})
-            print(f"iter {it:2d}: cost best {costs[order[0]]:.0f}, current {costs[0]:.0f}, stand-in {ref:.0f} "
+            print(f"iter {it:2d}: cost best {costs[order[0]]:.0f} (processed {history[-1]['best_processed']:.1f}, "
+                  f"move {history[-1]['best_move']:.0f} s), current {costs[0]:.0f}, stand-in {ref:.0f} "
                   f"| {time.time() - t0:.0f} s", flush=True)
             args.out.write_text(json.dumps({"weights": dict(zip(feats, map(float, mean))), "cost": args.cost,
                                             "assign": args.assign, "robots": args.robots, "train": train, "history": history}, indent=2),

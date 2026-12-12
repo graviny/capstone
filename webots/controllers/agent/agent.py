@@ -78,7 +78,7 @@ def main():
     for m in (left, right):
         m.setPosition(float("inf"))
         m.setVelocity(0.0)
-    v_max = nav["speed_mps"] / nav["wheel_radius"]
+    v_max = me.get("speed_mps", nav["speed_mps"]) / nav["wheel_radius"]   # per-robot speed in mixed fleets
 
     def drive(fwd, turn):
         left.setVelocity(max(-v_max, min(v_max, v_max * (fwd - turn))))

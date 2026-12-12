@@ -151,7 +151,7 @@ def main():
     (log_dir / "run_env.json").write_text(json.dumps({k: os.environ.get(k) for k in (
         "WES_MODULE", "WES_SCHEDULER", "VERIFY_POLICY", "VERIFY_PERIOD_S", "VERIFY_MAX_OPEN",
         "VERIFY_RECENT_S", "VERIFY_NEIGHBORS", "VERIFY_TICK_RULE", "ASSIGN_WEIGHTS",
-        "ASSIGN_COMMIT", "ASSIGN_MATCH_ROWS")}), encoding="utf-8")
+        "ASSIGN_COMMIT", "ASSIGN_MATCH_ROWS", "ASSIGN_DYNAMIC")}), encoding="utf-8")
     ev_file = open(log_dir / "events.jsonl", "w", encoding="utf-8")
     truth_file = open(log_dir / "truth.jsonl", "w", encoding="utf-8")
     ts_file = open(log_dir / "timeseries.csv", "w", newline="", encoding="utf-8")
@@ -298,6 +298,7 @@ def main():
                 c = dock["queue"].pop(0)
                 belt.append({"lpn": c["lpn"], "x": belt_cfg["x_entry"], "scanned": False, "read": True})
                 unload_at = t + belt_cfg["unload_s"]
+                emit({"type": "INBOUND_ENTERED", "lpn": c["lpn"]})      # start of its inbound move time
             if not dock["queue"]:
                 show(truck_in, truck_in_pos, False)
                 emit({"type": "TRUCK_DEPARTED", "truck": dock["truck"]})

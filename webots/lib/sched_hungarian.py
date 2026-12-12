@@ -11,8 +11,12 @@ import sched_learned
 
 
 class Hungarian(sched_learned.Assign):
+    def pair_score(self, s, task, r, at):
+        return -s.dist(r["pos"], at) / 10.0          # distance only, same scale as the dist feature
+
     def plan(self, s):
         out, taken = self.reroute_waiting(s)
+        out += self.release_en_route(s, taken)
         idle = s.idle_robots()
         tasks = [(t, ep) for t in self.candidate_tasks(s, taken) for ep in [self.endpoints(s, t, taken)] if ep]
         pairs = []

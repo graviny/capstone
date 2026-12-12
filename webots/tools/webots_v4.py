@@ -88,6 +88,8 @@ def check(run, src_cfg, method, weights):
         bad.append(f"run_env {env}")
     if (env.get("ASSIGN_WEIGHTS") and Path(env["ASSIGN_WEIGHTS"]).resolve()) != (w and w.resolve()):
         bad.append(f"ASSIGN_WEIGHTS {env.get('ASSIGN_WEIGHTS')}")
+    if (env.get("ASSIGN_DYNAMIC") == "1") != src_cfg.get("run_name", "").startswith("v5"):   # v5: dynamic on
+        bad.append(f"ASSIGN_DYNAMIC {env.get('ASSIGN_DYNAMIC')} does not match the protocol")
     if any(env.get(k) for k in env if k.startswith("VERIFY_") and k != "VERIFY_POLICY"):
         bad.append("other VERIFY_* set")
     nums = {"units_processed": rm.get("units_processed"), "mis_processed": rm.get("mis_processed"),
@@ -95,7 +97,10 @@ def check(run, src_cfg, method, weights):
             "unit_processing_backlog_at_end": rm.get("unit_processing_backlog_at_end"),
             "units_shipped": s.get("units_shipped"), "departures": len(sizes),
             "initial_errors": len(src_cfg.get("initial_record_errors") or []),
-            "slips_injected": (s.get("record_slips") or {}).get("injected")}
+            "slips_injected": (s.get("record_slips") or {}).get("injected"),
+            **{k: rm.get(k) for k in ("move_time_mean_s", "inbound_move_mean_s", "outbound_move_mean_s",
+                                      "inbound_moves_done", "inbound_moves_unfinished", "outbound_moves_done",
+                                      "outbound_moves_unfinished")}}
     return bad, nums
 
 
@@ -109,7 +114,10 @@ def main():
     ap.add_argument("--port-base", type=int, default=1371, help="first Webots port (second runner: other range)")
     ap.add_argument("--tag", default="", help="second concurrent runner: own manifest manifest_webots_<part>_<tag>.json")
     ap.add_argument("--split", default=SPLIT, help="split file the scenarios were made from (gen_world --config)")
+    ap.add_argument("--protocol", default="v4", choices=("v4", "v5"),
+                    help="v5: scenarios logs/v5_<cond>/<part>, logs and manifest under logs/v5, ASSIGN_DYNAMIC=1")
     a = ap.parse_args()
+    pv = a.protocol
     if a.part == "test" and os.environ.get("V4_OPEN_TEST") != "1":
         raise SystemExit("test opens once, after the policy is selected on validation: set V4_OPEN_TEST=1")
     for m in a.methods:
@@ -117,7 +125,7 @@ def main():
     os.environ["QUIT_AT_END"] = "1"                    # log_dir_for names the folder ..._batch
     if not a.tag:                                   # a concurrent runner must not drop the other one's crash file
         (ROOT / "logs" / "_supervisor_crash.txt").unlink(missing_ok=True)
-    mpath = ROOT / "logs" / "v4" / f"manifest_webots_{a.part}{'_' + a.tag if a.tag else ''}.json"
+    mpath = ROOT / "logs" / pv / f"manifest_webots_{a.part}{'_' + a.tag if a.tag else ''}.json"
     mpath.parent.mkdir(parents=True, exist_ok=True)
     manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {"runs": {}, "batches": []}
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -133,17 +141,17 @@ def main():
                                                        "controllers/agent/agent.py", "tools/gen_world.py")},
              "weights_sha256": {m: sha(w) for m in a.methods for _, w, _ in [method_env(m)] if w}}
     manifest["batches"].append(batch)
-    files = [p for c in a.cond for p in sorted((ROOT / "logs" / f"v4_{c}" / a.part).glob("*.json"))
+    files = [p for c in a.cond for p in sorted((ROOT / "logs" / f"{pv}_{c}" / a.part).glob("*.json"))
              if not a.days or p.name[:10] in a.days]
     if not files:
-        raise SystemExit(f"no scenarios in logs/v4_<cond>/{a.part} (make_day_split.py --parts {a.part} first)")
+        raise SystemExit(f"no scenarios in logs/{pv}_<cond>/{a.part} (make_day_split.py --parts {a.part} first)")
     saved = {f: ((ROOT / f).read_bytes(), stat.S_IMODE((ROOT / f).stat().st_mode)) for f in TRACKED}
-    tmp = ROOT / "logs" / "v4" / "_scen"
+    tmp = ROOT / "logs" / pv / "_scen"
     tmp.mkdir(parents=True, exist_ok=True)
     jobs, worlds = [], []
     try:
         for src in files:                           # 1. every scenario's world (gen_world writes warehouse.wbt)
-            cfg = {**json.loads(src.read_text(encoding="utf-8")), "run_name": RUN_NAME[a.part]}
+            cfg = {**json.loads(src.read_text(encoding="utf-8")), "run_name": RUN_NAME[a.part].replace("v4", pv)}
             todo = [(m, log_dir_for(cfg, method_env(m)[2])) for m in a.methods]
             todo = [(m, run) for m, run in todo if not (run / "summary.json").exists()]
             if not todo:
@@ -154,7 +162,7 @@ def main():
                             "--date", cfg["outbound"]["date"], "--seed", str(cfg["seed"])],
                            cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
             key = f"{src.parent.parent.name}_{a.part}_{src.stem}"
-            world = ROOT / "worlds" / f"_v4_{key}.wbt"   # same folder: the PROTO and texture paths stay valid
+            world = ROOT / "worlds" / f"_{pv}_{key}.wbt"   # same folder: the PROTO and texture paths stay valid
             world.write_bytes((ROOT / "worlds" / "warehouse.wbt").read_bytes())
             scen = tmp / f"{key}.json"
             scen.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
@@ -175,6 +183,8 @@ def main():
                 env = {k: v for k, v in os.environ.items() if not k.startswith(("VERIFY_", "ASSIGN_", "WES_"))}
                 env.update(QUIT_AT_END="1", WES_MODULE="wes_runner", VERIFY_POLICY="event", WES_SCHEDULER=mod,
                            SCENARIO_JSON=str(scen))
+                if pv == "v5":
+                    env["ASSIGN_DYNAMIC"] = "1"
                 if w:
                     env["ASSIGN_WEIGHTS"] = str(w)
                 port = ports.pop(0)

@@ -99,7 +99,8 @@ class LiteSim:
 
         self.robots = {r["id"]: {"id": r["id"], "role": r["role"], "home": tuple(r["home"]), "pos": tuple(r["home"]),
                                  "task": None, "phase": None, "holding": None, "leg": None, "timer": None,
-                                 "idle_since": 0.0, "parked": True, "busy_s": 0.0, "dist": 0.0}
+                                 "idle_since": 0.0, "parked": True, "busy_s": 0.0, "dist": 0.0,
+                                 "speed": r.get("speed_mps", cfg["nav"]["speed_mps"])}
                        for r in cfg["robots"]}
         self.task_src, self.task_dest = {}, {}
 
@@ -194,7 +195,7 @@ class LiteSim:
         mine = self.right_of_way(r)
         ahead = sum(1 for o in self.robots.values()
                     if o is not r and o["leg"] and o["leg"]["t1"] > t and self.right_of_way(o) < mine)
-        dur = m / self.nav["speed_mps"] * self.slowdown + self.leg_s + self.yield_s * ahead
+        dur = m / r["speed"] * self.slowdown + self.leg_s + self.yield_s * ahead
         r["leg"] = {"from": r["pos"], "to": tuple(target), "t0": t, "t1": t + dur, "m": m}
         r["timer"] = t + dur
 
@@ -328,6 +329,7 @@ class LiteSim:
                 c = self.dock["queue"].pop(0)
                 self.belt.append({"lpn": c["lpn"], "x": bc["x_entry"]})
                 self.unload_at = t + bc["unload_s"]
+                self.emit({"type": "INBOUND_ENTERED", "lpn": c["lpn"]}, t)   # as supervisor.py
             if not self.dock["queue"]:
                 self.emit({"type": "TRUCK_DEPARTED", "truck": self.dock["truck"]})
                 self.dock = None

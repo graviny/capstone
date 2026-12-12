@@ -316,6 +316,12 @@ def main():
     ap.add_argument("--transports", type=int, default=8)
     ap.add_argument("--robot-speed", type=float, default=0.8,
                     help="robot top speed, m/s (motor limit 30 rad/s -> at most 0.99 m/s)")
+    ap.add_argument("--slow-speed", type=float, default=0.0,
+                    help="top speed of every other transport robot (odd ids), m/s; 0: all at --robot-speed")
+    ap.add_argument("--truck-turnaround", type=float, default=180.0,
+                    help="outbound truck: s from departure until it is back at its lane")
+    ap.add_argument("--truck-load", type=float, default=15.0,
+                    help="outbound truck: s to load a full lane before it leaves")
     ap.add_argument("--traffic-priority", choices=["task", "id"], default="task",
                     help="who gives way when robots meet: task (loaded first, then task priority, deadline, id) "
                          "or id (lower robot id first, the earlier rule)")
@@ -565,6 +571,8 @@ def main():
     robots = []
     for i, (role, start, yaw) in enumerate(roster):
         robots.append({"id": i, "def": f"R{i}", "name": f"robot_{i}", "role": role, "home": list(start)})
+        if args.slow_speed and role == "transport" and i % 2:   # every other transport: mixed fleet
+            robots[-1]["speed_mps"] = args.slow_speed
         c = ROBOT_COLORS[role]
         parts.append(
             f"DEF R{i} SimpleBot {{\n  translation {start[0]} {start[1]} 0\n  rotation 0 0 1 {yaw:.4f}\n"
@@ -626,8 +634,8 @@ def main():
             # work, but not as shipped cartons.
             "dispatch_cartons": len(next(iter(lanes.values()))["slots"]),
             "cutoff_period_s": 0.0,
-            "load_s": 15.0,
-            "turnaround_s": 180.0,
+            "load_s": args.truck_load,
+            "turnaround_s": args.truck_turnaround,
             "waves": waves,
         },
         "episode": {"duration_s": args.duration},
