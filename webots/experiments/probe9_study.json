@@ -1,0 +1,327 @@
+{
+ "name": "probe_v9",
+ "purpose": "Probe v9 screening (2026-12-13): on top of batch picking (FCFS, 3 cartons a trip, the best of probe v8), (A) choosing lane slots when the robot reaches the lanes instead of when the trip is sent, with 3 or 5 cartons; (B) putaway then pick (the PICK nearest a putaway's shelf is kept for that robot); (C) idle robots wait where they are, or near the busiest aisle, instead of driving home. Large 14 and XL 16 / 32 robots, current and hidden errors, passive reads on, probe v4's 16 training days. A candidate that passes goes to a confirmation run on the 16 evaluation days.",
+ "split": "experiments/split_probe_v9.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "lrg_mixed": {
+   "folder": "logs/probe3_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "lrg_hidden": {
+   "folder": "logs/probe3_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "xl_mixed": {
+   "folder": "logs/probe9_xl_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "xl",
+    "transports": 32,
+    "concat_days": 3,
+    "duration": 3600.0,
+    "truck_cartons": 36,
+    "truck_min_gap": 60.0
+   }
+  },
+  "xl_hidden": {
+   "folder": "logs/probe9_xl_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "xl",
+    "transports": 32,
+    "concat_days": 3,
+    "duration": 3600.0,
+    "truck_cartons": 36,
+    "truck_min_gap": 60.0
+   }
+  }
+ },
+ "variants": [
+  {
+   "name": "S_lrg14_mixed",
+   "set": "lrg_mixed",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "batch_fcfs",
+    "bx_late3",
+    "bx_late5",
+    "bx_dual",
+    "bx_stay",
+    "bx_stage"
+   ],
+   "group": "S",
+   "cond": "lrg14",
+   "err": "mixed",
+   "what": "lrg14, mixed: batch picking (FCFS, 3 cartons) and three changes on top of it",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "S_lrg14_hidden",
+   "set": "lrg_hidden",
+   "robots": 14,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "batch_fcfs",
+    "bx_late3",
+    "bx_late5",
+    "bx_dual",
+    "bx_stay",
+    "bx_stage"
+   ],
+   "group": "S",
+   "cond": "lrg14",
+   "err": "hidden",
+   "what": "lrg14, hidden: batch picking (FCFS, 3 cartons) and three changes on top of it",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "S_xl16_mixed",
+   "set": "xl_mixed",
+   "robots": 16,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "batch_fcfs",
+    "bx_late3",
+    "bx_late5",
+    "bx_dual",
+    "bx_stay",
+    "bx_stage"
+   ],
+   "group": "S",
+   "cond": "xl16",
+   "err": "mixed",
+   "what": "xl16, mixed: batch picking (FCFS, 3 cartons) and three changes on top of it",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "S_xl16_hidden",
+   "set": "xl_hidden",
+   "robots": 16,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "batch_fcfs",
+    "bx_late3",
+    "bx_late5",
+    "bx_dual",
+    "bx_stay",
+    "bx_stage"
+   ],
+   "group": "S",
+   "cond": "xl16",
+   "err": "hidden",
+   "what": "xl16, hidden: batch picking (FCFS, 3 cartons) and three changes on top of it",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "S_xl32_mixed",
+   "set": "xl_mixed",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "batch_fcfs",
+    "bx_late3",
+    "bx_late5",
+    "bx_dual",
+    "bx_stay",
+    "bx_stage"
+   ],
+   "group": "S",
+   "cond": "xl32",
+   "err": "mixed",
+   "what": "xl32, mixed: batch picking (FCFS, 3 cartons) and three changes on top of it",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  },
+  {
+   "name": "S_xl32_hidden",
+   "set": "xl_hidden",
+   "robots": 32,
+   "verify_deadline_s": 600.0,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "trip_cap": 3
+   },
+   "policies": [
+    "batch_fcfs",
+    "bx_late3",
+    "bx_late5",
+    "bx_dual",
+    "bx_stay",
+    "bx_stage"
+   ],
+   "group": "S",
+   "cond": "xl32",
+   "err": "hidden",
+   "what": "xl32, hidden: batch picking (FCFS, 3 cartons) and three changes on top of it",
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   }
+  }
+ ],
+ "policies": {
+  "batch_fcfs": "H picks the robot and the first PICK; the trip adds the oldest startable PICKs",
+  "bx_late3": "A: batch_fcfs, lane slots chosen at the lanes (late binding), 3 cartons",
+  "bx_late5": "A: the same with 5 cartons",
+  "bx_dual": "B: batch_fcfs, the PICK nearest a putaway's shelf kept for that robot (putaway then pick)",
+  "bx_stay": "C: batch_fcfs, an idle robot waits where it is (no driving home)",
+  "bx_stage": "C: batch_fcfs, an idle robot waits at the busiest aisle of the last 10 minutes"
+ },
+ "profiles": {
+  "smoke": {
+   "days": {
+    "train": [
+     "2023-01-17"
+    ]
+   },
+   "env_seeds": [
+    0
+   ],
+   "duration_s": 300,
+   "variants": [
+    "S_lrg14_hidden"
+   ]
+  },
+  "screen": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "S_lrg14_mixed",
+    "S_lrg14_hidden",
+    "S_xl16_mixed",
+    "S_xl16_hidden",
+    "S_xl32_mixed",
+    "S_xl32_hidden"
+   ]
+  },
+  "all": {
+   "days": {
+    "train": "all"
+   },
+   "env_seeds": [
+    0
+   ],
+   "variants": [
+    "S_lrg14_mixed",
+    "S_lrg14_hidden",
+    "S_xl16_mixed",
+    "S_xl16_hidden",
+    "S_xl32_mixed",
+    "S_xl32_hidden"
+   ]
+  }
+ },
+ "partial": "probe_v9",
+ "bundle": "probe9_study",
+ "report": "probe9_report",
+ "sample_s": 10.0,
+ "notes": [
+  "Every variant holds every policy to the same verify deadline (600 s); supply, belt and outbound relaxed.",
+  "Screening only: the training days were never used to judge probe v5-v8; candidates that pass are confirmed later on the evaluation days, and every candidate tried is reported.",
+  "XL sets as probe v8's (three days of demand an hour, 800 slots, 16 lane slots a region), on the training days.",
+  "One environment seed per day: days are the samples."
+ ]
+}

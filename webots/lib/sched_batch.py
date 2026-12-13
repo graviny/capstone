@@ -8,23 +8,41 @@ drops each at its lane, nearest first; lib/lite_sim.py, lib/wms.py). Which PICKs
     acc     as seed, but a shelf whose record is unconfirmed (never confirmed, or changed since) counts risk_m metres
             farther: risky sources are left to single trips, so a wrong record breaks fewer trips
 
+Options (probe v9):
+    late=True   late lane binding: a trip's PICKs get no lane slot when the trip is sent (so a full lane does not
+                stop a PICK from joining a trip, and lane slots are not held while the robot is still picking); when
+                the robot reaches the drop stage it asks (DESTINATION_NEEDED) and gets one REROUTE per carton with a
+                free lane slot of the carton's region, retried every step while the lanes are full.
+    dual=True   putaway then pick (dual command): when a robot is sent on a PUTAWAY, the startable PICK whose shelf is
+                nearest the putaway's destination is kept for it (hidden from the other robots); when the robot is free
+                it starts its next trip from that PICK.
+
 The base policy (H by default) decides everything else (which robot, putaways, checks). Picks are visited nearest
 first from the robot. Lite simulator only (the Webots robots carry one carton).
 
     sched = Batch(base_scheduler, cfg, rule="seed", cap=3)
+
+Stage (wrapper): where an idle robot waits. mode "stay": where it is (instead of driving home after 20 s); mode
+"aisle": at the rack approach point with the most task starts within 4 m in the last 10 minutes, robots spread out.
 """
 import math
 
+from verify_deadline import _View
+
 RULES = ("fcfs", "seed", "region", "acc")
+ACTIVE = ("ASSIGNED", "IN_PROGRESS", "ON_HOLD")
 
 
 class Batch:
-    def __init__(self, base, cfg, rule="seed", cap=3, risk_m=5.0):
+    def __init__(self, base, cfg, rule="seed", cap=3, risk_m=5.0, late=False, dual=False):
         if rule not in RULES:
             raise ValueError(f"rule: {rule}")
         self.base, self.rule, self.cap, self.risk_m = base, rule, int(cap), float(risk_m)
-        self.name = f"batch-{rule}{self.cap}-{base.name}"
-        self.stats = {"trips": 0, "trip_picks": 0, "single_picks": 0}
+        self.late, self.dual = bool(late), bool(dual)
+        self.name = f"batch-{rule}{self.cap}{'-late' if late else ''}{'-dual' if dual else ''}-{base.name}"
+        self.stats = {"trips": 0, "trip_picks": 0, "single_picks": 0, "lane_reroutes": 0, "chains": 0, "chain_used": 0}
+        self.need = {}            # task id -> robot id: trip cartons waiting for a lane slot (late)
+        self.chain = {}           # robot id -> PICK task id kept for it (dual)
 
     def __getattr__(self, name):
         if name.startswith("__") or name == "base":     # copy.deepcopy probes dunders on an empty object
@@ -33,36 +51,101 @@ class Batch:
 
     def on_event(self, ev, s):
         react = getattr(self.base, "on_event", None)
-        return react(ev, s) if react else None
+        out = list(react(ev, s) or []) if react else []
+        if ev.get("type") == "DESTINATION_NEEDED":
+            for tid in ev.get("task_ids") or []:
+                self.need[tid] = ev.get("robot_id")
+            out += self.assign_lanes(s, set())
+        return out
+
+    def assign_lanes(self, s, taken):
+        out = []
+        for tid, rid in list(self.need.items()):
+            task = s.task(tid)
+            if task is None or task["status"] not in ACTIVE or task.get("destination"):
+                del self.need[tid]
+                continue
+            slot = s.lane_free_slot(task["region"], exclude=taken)
+            if slot is None:
+                continue                                  # lanes full: tried again next step
+            taken.add(slot)
+            out.append({"robot_id": rid, "task_id": tid, "action": "REROUTE", "destination": slot})
+            self.stats["lane_reroutes"] += 1
+        return out
 
     def risky(self, s, sid):
         r = s.records[sid]
         return r.get("observed_t") is None or r.get("updated_t", 0.0) > r["observed_t"]
 
     def plan(self, s):
-        out = self.base.plan(s)
-        if self.cap <= 1:
-            return out
         idle = {r["id"]: r for r in s.idle_robots()}
+        kept = {pid for pid in self.chain.values()}
+        view = _View(s, set(self.chain), kept, set()) if self.chain else s
+        out = list(self.base.plan(view))
         taken = {x for d in out for x in (d.get("source"), d.get("destination")) if x}
         used = {d.get("task_id") for d in out}
+        # dual: a robot back from its putaway starts from the PICK kept for it
+        for rid, pid in list(self.chain.items()):
+            if rid not in idle:
+                continue
+            del self.chain[rid]
+            task = s.task(pid)
+            if task is None or task["status"] not in ("PENDING", "FAILED") or pid in used:
+                continue
+            ep = self.base.endpoints(s, task, taken)      # with a lane slot, as H would send it
+            if ep is None or not ep[0]:
+                continue
+            out.append({"robot_id": rid, "task_id": pid, "action": "EXECUTE", "source": ep[0], "destination": ep[1]})
+            taken.update(x for x in ep if x)
+            used.add(pid)
+            self.stats["chain_used"] += 1
+        if self.cap > 1:
+            out = self.make_trips(s, out, idle, taken, used)
+        if self.dual:
+            self.keep_picks(s, out, taken, used)
+        if self.late and self.need:
+            out += self.assign_lanes(s, set(taken))
+        return out
+
+    def endpoints_of(self, s, task, taken):
+        """(source, lane slot) of a PICK; with late lane binding the lane slot may be None."""
+        if self.late:
+            src = self.base.source_of(s, task["item_id"], exclude=taken)
+            return (src, None) if src else None
+        ep = self.base.endpoints(s, task, taken)
+        return ep if ep and ep[0] else None
+
+    def make_trips(self, s, out, idle, taken, used):
         pool = None
-        for i, d in enumerate(out):
+        for i, d in enumerate(list(out)):
             if d.get("action") != "EXECUTE" or d.get("robot_id") not in idle:
                 continue
             seed = s.task(d["task_id"])
             if seed is None or seed["task_type"] != "PICK" or not d.get("source"):
                 continue
             if pool is None:
-                pool = [t for t in self.base.candidate_tasks(s, taken) if t["task_type"] == "PICK"]
-            legs = [(seed, d["source"], d["destination"])]
+                if self.late:
+                    # PICKs whose carton is on a shelf now (lane slots do not matter yet), oldest first, 30 at most
+                    pool = []
+                    for t in s.pending_tasks():
+                        if t["task_type"] == "PICK" and t["task_id"] not in used and \
+                                self.base.source_of(s, t["item_id"], exclude=taken):
+                            pool.append(t)
+                            if len(pool) >= 30:
+                                break
+                else:
+                    pool = [t for t in self.base.candidate_tasks(s, taken) if t["task_type"] == "PICK"]
+            dst0 = None if self.late else d["destination"]
+            if self.late and d.get("destination"):
+                taken.discard(d["destination"])           # the seed's lane slot is chosen at the lanes too
+            legs = [(seed, d["source"], dst0)]
             while len(legs) < self.cap:
                 best = None
                 for t in pool:
                     if t["task_id"] in used or any(t["task_id"] == x[0]["task_id"] for x in legs):
                         continue
-                    ep = self.base.endpoints(s, t, taken)
-                    if ep is None or not ep[0]:
+                    ep = self.endpoints_of(s, t, taken)
+                    if ep is None:
                         continue
                     key = self.key(s, seed, legs, t, ep)
                     if key is not None and (best is None or key < best[0]):
@@ -74,9 +157,10 @@ class Batch:
                 taken.update(x for x in ep if x)
                 used.add(t["task_id"])
             if len(legs) == 1:
+                if self.late and d.get("destination"):
+                    taken.add(d["destination"])          # stays a single EXECUTE with its lane slot
                 self.stats["single_picks"] += 1
                 continue
-            # visit the shelves nearest first from the robot
             here, order, rest = tuple(idle[d["robot_id"]]["pos"]), [], list(legs)
             while rest:
                 k = min(range(len(rest)), key=lambda j: math.dist(here, s.pos(rest[j][1])))
@@ -84,9 +168,34 @@ class Batch:
                 here = s.pos(order[-1][1])
             out[i] = {"robot_id": d["robot_id"], "task_id": seed["task_id"], "action": "TRIP",
                       "tasks": [{"task_id": t["task_id"], "source": src, "destination": dst} for t, src, dst in order]}
+            if self.late:
+                out[i]["late_lane"] = True
             self.stats["trips"] += 1
             self.stats["trip_picks"] += len(order)
         return out
+
+    def keep_picks(self, s, out, taken, used):
+        """dual: for each robot sent on a PUTAWAY now, keep the startable PICK nearest the putaway's destination."""
+        for d in out:
+            if d.get("action") != "EXECUTE" or d.get("robot_id") in self.chain or not d.get("destination"):
+                continue
+            task = s.task(d["task_id"])
+            if task is None or task["task_type"] != "PUTAWAY":
+                continue
+            at, best = s.pos(d["destination"]), None
+            kept = set(self.chain.values())
+            for t in s.pending_tasks():
+                if t["task_type"] != "PICK" or t["task_id"] in used or t["task_id"] in kept:
+                    continue
+                src = self.base.source_of(s, t["item_id"], exclude=taken)
+                if src is None:
+                    continue
+                dist = s.dist(at, s.pos(src))
+                if best is None or dist < best[0]:
+                    best = (dist, t["task_id"])
+            if best is not None:
+                self.chain[d["robot_id"]] = best[1]
+                self.stats["chains"] += 1
 
     def key(self, s, seed, legs, t, ep):
         """Lower is better; None: not in this trip."""
@@ -99,3 +208,72 @@ class Batch:
         if self.rule == "acc":
             return (near + (self.risk_m if self.risky(s, src) else 0.0),)
         return (near,)
+
+
+class Stage:
+    """Where an idle transport robot waits (MOVE decisions; lib/lite_sim.py keeps it there instead of parking)."""
+
+    def __init__(self, sched, cfg, mode="stay", after_s=3.0, window_s=600.0, near_m=4.0):
+        if mode not in ("stay", "aisle"):
+            raise ValueError(f"mode: {mode}")
+        self.sched, self.mode, self.after_s, self.window_s, self.near_m = sched, mode, after_s, window_s, near_m
+        self.transport = {r["id"] for r in cfg["robots"] if r["role"] == "transport"}
+        self.points = []
+        seen = set()
+        for sl in cfg["slots"]:
+            if sl["kind"] == "rack":
+                p = (round(sl["approach"][0] / 2.0) * 2.0, round(sl["approach"][1], 1))   # one point every ~2 m
+                if p not in seen:
+                    seen.add(p)
+                    self.points.append(tuple(sl["approach"]))
+        self.idle_from, self.sent, self.starts = {}, {}, []
+        self.name = f"stage-{mode}-{sched.name}"
+        self.stats = {"moves": 0}
+
+    def __getattr__(self, name):
+        if name.startswith("__") or name == "sched":
+            raise AttributeError(name)
+        return getattr(self.sched, name)
+
+    def on_event(self, ev, s):
+        react = getattr(self.sched, "on_event", None)
+        return react(ev, s) if react else None
+
+    def plan(self, s):
+        out = list(self.sched.plan(s))
+        t = s.t
+        for d in out:
+            legs = d.get("tasks") or ([d] if d.get("action") == "EXECUTE" else [])
+            for leg in legs:
+                sid = leg.get("source") or leg.get("destination")
+                if sid:
+                    self.starts.append((t, tuple(s.pos(sid))))
+        self.starts = [x for x in self.starts if t - x[0] <= self.window_s]
+        used = {d.get("robot_id") for d in out}
+        idle = [r for r in s.idle_robots() if r["id"] in self.transport and r["id"] not in used]
+        ids = {r["id"] for r in idle}
+        for dct in (self.idle_from, self.sent):
+            for rid in [k for k in dct if k not in ids]:
+                del dct[rid]
+        for r in sorted(idle, key=lambda r: r["id"]):
+            rid = r["id"]
+            self.idle_from.setdefault(rid, t)
+            if rid in self.sent or t - self.idle_from[rid] < self.after_s:
+                continue
+            target = tuple(r["pos"]) if self.mode == "stay" else self.busiest(set(self.sent.values()))
+            if target is None:
+                continue
+            out.append({"robot_id": rid, "task_id": None, "action": "MOVE", "target": [target[0], target[1]]})
+            self.sent[rid] = target
+            self.stats["moves"] += 1
+        return out
+
+    def busiest(self, taken):
+        best = None
+        for p in self.points:
+            demand = sum(1 for _, q in self.starts if math.dist(p, q) <= self.near_m)
+            crowd = sum(1 for q in taken if math.dist(p, q) <= self.near_m)
+            score = demand - 3.0 * crowd
+            if best is None or score > best[0]:
+                best = (score, p)
+        return best[1] if best else None

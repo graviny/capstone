@@ -135,7 +135,7 @@ class LiteSim:
                                  "speed": float(r.get("speed_mps", self.nav["speed_mps"])),
                                  "size": float(r.get("size", 1.0)), "moving": False,
                                  # TRIP (several PICKs at once): tasks still to pick, and what is on board
-                                 "trip": None, "cargo": [],
+                                 "trip": None, "cargo": [], "lane_asked": False,
                                  "travel": {k: [0.0, 0.0] for k in TRAVEL_KINDS}}
                        for r in cfg["robots"]}
         self.task_src, self.task_dest = {}, {}
@@ -434,6 +434,7 @@ class LiteSim:
                 return
             r["moving"] = False
             r["trip"] = [dict(x) for x in d["tasks"]]
+            r["lane_asked"] = False
             self.trip_next(r, t)
             return
         if action == "MOVE":                   # drive to a point without a task; it stays there (no parking)
@@ -452,6 +453,13 @@ class LiteSim:
             else:
                 self.go_slot(r, task["source"], "go_src", t)
             return
+        if action == "REROUTE" and r["cargo"]:           # a TRIP carton's lane slot (late lane binding)
+            for tk, _ in r["cargo"]:
+                if tk["task_id"] == d["task_id"]:
+                    tk["destination"] = d.get("destination", tk.get("destination"))
+                    if r["phase"] == "wait_lane":
+                        self.trip_drop(r, t)
+                    return
         task = r["task"]
         if task is None or d["task_id"] != task["task_id"]:
             return
@@ -567,9 +575,19 @@ class LiteSim:
         self.trip_next(r, t)
 
     def trip_drop(self, r, t):
-        """Drop what is on board, nearest lane slot first."""
+        """Drop what is on board, nearest lane slot first. Cartons without a lane slot yet (late lane binding): ask
+        the WES once (DESTINATION_NEEDED) and wait for its REROUTEs."""
+        ready = [i for i, (tk, _) in enumerate(r["cargo"]) if tk.get("destination")]
+        if not ready:
+            self.stop(r, t)
+            r.update(task=r["cargo"][0][0], holding=None, phase="wait_lane", timer=None)
+            if not r["lane_asked"]:
+                r["lane_asked"] = True
+                self.emit({"type": "DESTINATION_NEEDED", "robot_id": r["id"],
+                           "task_ids": [tk["task_id"] for tk, _ in r["cargo"]]}, t)
+            return
         here = self.where(r, t)
-        k = min(range(len(r["cargo"])), key=lambda i: math.dist(here, self.slots[r["cargo"][i][0]["destination"]]["approach"]))
+        k = min(ready, key=lambda i: math.dist(here, self.slots[r["cargo"][i][0]["destination"]]["approach"]))
         task, lpn = r["cargo"].pop(k)
         r["task"], r["holding"] = task, lpn
         self.go_slot(r, task["destination"], "go_dst", t)

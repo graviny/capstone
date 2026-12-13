@@ -695,7 +695,8 @@ class MockWMS:
 
     def _check_trip(self, d, task):
         """TRIP: one robot gets several PICK tasks at once (it picks them all, then drops them at their lanes).
-        Each task is checked as an EXECUTE would be; their slots must all differ."""
+        Each task is checked as an EXECUTE would be; their slots must all differ. With "late_lane", a task may come
+        without a destination: its lane slot is set by a REROUTE when the robot asks (DESTINATION_NEEDED)."""
         legs = d.get("tasks") or []
         if len(legs) < 1:
             return "EMPTY_TRIP"
@@ -717,8 +718,16 @@ class MockWMS:
             if slots & seen:
                 return "TRIP_SLOT_TWICE"
             seen |= slots
-            why = self._check_slots(t, leg.get("source"), leg.get("destination")) or self._check_move_records(
-                t, leg.get("source"), leg.get("destination"))
+            src, dst = leg.get("source"), leg.get("destination")
+            if dst is None and d.get("late_lane"):
+                # lane slot chosen when the robot gets to the lanes (a REROUTE then sets the destination)
+                if src is None or src not in self.slots:
+                    return "MISSING_SLOT"
+                if self.rec[src]["reserved_by"] not in (None, t["task_id"]):
+                    return "SLOT_RESERVED"
+                why = self._check_move_records(t, src, None, dst_changed=False)
+            else:
+                why = self._check_slots(t, src, dst) or self._check_move_records(t, src, dst)
             if why:
                 return why
         return None

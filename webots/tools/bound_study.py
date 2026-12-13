@@ -61,6 +61,10 @@ ROLLOUT = {"roll_b": {"mode": "belief", "k": 3, "horizon_s": 120.0, "w_put": 0.5
            "roll_b5": {"mode": "belief", "k": 3, "horizon_s": 300.0, "w_put": 0.5},
            "roll_o": {"mode": "oracle", "k": 3, "horizon_s": 120.0, "w_put": 0.5, "w_wrong": 1.0}}
 ROLLOUT_DATA = ROOT / "results" / "rollout_data"   # roll_b's options and values per step, for tools/distil_rollout.py
+# probe v9 candidates on top of batch picking (lib/sched_batch.py): late lane binding, dual command, idle placement
+BX = {"bx_late3": {"rule": "fcfs", "cap": 3, "late": True}, "bx_late5": {"rule": "fcfs", "cap": 5, "late": True},
+      "bx_dual": {"rule": "fcfs", "cap": 3, "dual": True}, "bx_stay": {"rule": "fcfs", "cap": 3, "stage": "stay"},
+      "bx_stage": {"rule": "fcfs", "cap": 3, "stage": "aisle"}}
 _cache = {}
 
 
@@ -135,6 +139,11 @@ def make_sched(policy, cfg, model=None):
         return sched_hungarian.Scheduler(cfg)
     if policy in ROLLOUT:                 # lookahead over H (lib/sched_rollout.py)
         return sched_rollout.Rollout(sched_hungarian.Scheduler(cfg), cfg, **ROLLOUT[policy])
+    if policy in BX:
+        o = dict(BX[policy])
+        stage = o.pop("stage", None)
+        sc = sched_batch.Batch(sched_hungarian.Scheduler(cfg), cfg, **o)
+        return sched_batch.Stage(sc, cfg, mode=stage) if stage else sc
     if policy.startswith("batch_"):       # batch picking over H: batch_fcfs / _seed / _region / _acc (lib/sched_batch.py)
         return sched_batch.Batch(sched_hungarian.Scheduler(cfg), cfg, rule=policy[len("batch_"):],
                                  cap=int(cfg.get("trip_cap", 3)))
@@ -368,7 +377,8 @@ def run(job):
             n_robots=len(cfg["robots"]), rack_slots=sum(1 for sl in cfg["slots"] if sl["kind"] == "rack"),
             patrol=dict(pat.stats) if pat is not None else None, route=s.get("route"),
             rollout=dict(raw.stats) if policy in ROLLOUT or policy.startswith("dist_") else None,
-            batch=dict(raw.stats) if policy.startswith("batch_") else None,
+            batch=(dict(raw.stats) if policy.startswith("batch_") else
+                   {**getattr(getattr(raw, "sched", None), "stats", {}), **raw.stats} if policy in BX else None),
             trips={k: s["wes_stats"]["counts"].get(k, 0) for k in ("trips", "trip_tasks")}
             if isinstance((s.get("wes_stats") or {}).get("counts"), dict) else None,
             fleet=[r.get("type") for r in cfg["robots"]] if variant.get("fleet") else None,
