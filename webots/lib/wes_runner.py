@@ -72,7 +72,9 @@ class WES:
 
     def decide(self, t, robots):
         self.wms.update_robots(t, robots)
-        self._accept(self.sched.plan(self.wms.view))
+        from pick_recovery import decisions
+        recovery = decisions(self.wms.view) if self.wms.cooperative_replan else []
+        self._accept(recovery or self.sched.plan(self.wms.view))
         out, self.out = self.out, []
         return out
 

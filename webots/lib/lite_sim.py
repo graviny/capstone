@@ -372,7 +372,7 @@ class LiteSim:
         busy, rec = self.busy_slots(), self.wes.wms.rec
         for sid, tob in seen.items():
             self.p_times.setdefault(sid, []).append(tob)
-            if sid in busy:
+            if sid in busy and not self.wes.wms.view.can_observe_reserved(sid, r["id"]):
                 continue
             truth = self.gt_sku(sid)
             if rec[sid]["item"] != truth:

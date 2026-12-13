@@ -90,6 +90,10 @@ class MockWMS:
         # slot B with probability record_slip_p per completed PUTAWAY / RELOCATE (0 = off).
         self.slip_p = float(cfg.get("record_slip_p", 0.0))
         self.cross_dock = bool(cfg.get("cross_dock", False))
+        self.cooperative_replan = bool(cfg.get("cooperative_replan", False))
+        self.recovery_cross_dock = bool(cfg.get("recovery_cross_dock", False))
+        self.recovery_stale_s = float(cfg.get("recovery_stale_s", 120.0))
+        self.recovery_delay_s = float(cfg.get("recovery_delay_s", 300.0))
         # Carton ids (IN0001 ...) repeat across days: the date keeps the draws of two days apart.
         self.slip_seed = [cfg["seed"], cfg.get("outbound", {}).get("date")]
         self.record_slips = []             # truth for analysis only: never in counts, the view or the log
@@ -470,7 +474,7 @@ class MockWMS:
             if task["task_type"] == "PICK":
                 if task.get("order") in self.orders:
                     self.orders[task["order"]]["picked"] += 1
-                if self.cross_dock and src and self.slots[src]["kind"] == "buffer":
+                if (self.cross_dock or self.recovery_cross_dock) and src and self.slots[src]["kind"] == "buffer":
                     self.count("cross_dock_completed")
                     if task.get("lpn") in self.asn:
                         self.asn[task["lpn"]].update(status="DIRECT_PICKED", slot=dst)
@@ -539,7 +543,10 @@ class MockWMS:
         if task is not None and task["status"] in ACTIVE:
             self.release(task["task_id"], sid)
             self._hold(task, ev["type"])
-            if (self.cross_dock and task["task_type"] == "PICK"
+            if (self.recovery_cross_dock and task["task_type"] == "PICK"
+                    and seen not in (None, "UNREADABLE", UNKNOWN)):
+                task["source_errors"] = task.get("source_errors", 0) + 1
+            if ((self.cross_dock or self.recovery_cross_dock) and task["task_type"] == "PICK"
                     and self.slots[sid]["kind"] == "buffer" and new is not None
                     and not any(t["task_type"] in ("PUTAWAY", "VERIFY") and t["status"] not in FINAL
                                 and (t["source"] == sid or t["destination"] == sid)
@@ -558,7 +565,10 @@ class MockWMS:
 
     def _on_observation_result(self, ev):
         sid, seen = ev["slot"], ev["observed"]
-        if self.passive_skip_reserved and ev.get("source") == "passive" and self.rec[sid]["reserved_by"] is not None:
+        reserved = self.rec[sid]["reserved_by"]
+        cooperative = self.view.can_observe_reserved(sid, ev.get("robot_id"))
+        if (ev.get("source") == "passive" and reserved is not None and not cooperative
+                and (self.passive_skip_reserved or self.cooperative_replan)):
             self.count("passive_reads_skipped_reserved")
             return
         task = self.tasks.get(ev.get("task_id"))
@@ -569,6 +579,12 @@ class MockWMS:
             return
         old = self.rec[sid]["item"]
         new = None if seen == "EMPTY" else seen
+        if cooperative and new != UNKNOWN:
+            active = self.tasks[reserved]
+            if new != active["item_id"]:
+                active["source_invalidated"] = True
+                active["source_errors"] = active.get("source_errors", 0) + 1
+                self.count("cooperative_source_invalidated")
         if self.set_slot(sid, new, "OBSERVATION", observed=True, task_id=ev.get("task_id"), by=ev.get("source")):
             if old != UNKNOWN:
                 self._exception("RECORD_DISCREPANCY", sid, task, seen, expected=old)
@@ -647,7 +663,7 @@ class MockWMS:
         if r["role"] == "patrol" and task["task_type"] != "VERIFY":
             return "ROLE"
         src, dst = self._slots_of(d, task)
-        if self.cross_dock and task["task_type"] == "PICK" and src in self.slots and self.slots[src]["kind"] == "buffer":
+        if (self.cross_dock or self.recovery_cross_dock) and task["task_type"] == "PICK" and src in self.slots and self.slots[src]["kind"] == "buffer":
             if src != self.view.pick_source(task):
                 return "CROSS_DOCK_NOT_ELIGIBLE"
         if task["task_type"] == "PUTAWAY":
@@ -671,9 +687,18 @@ class MockWMS:
         if why:
             return why
         src, dst = self._slots_of(d, task)
+        if d.get("recovery") == "cooperative":
+            from pick_recovery import before_pick
+            if not self.cooperative_replan or not before_pick(self.view, task):
+                return "RECOVERY_PHASE_CHANGED"
         if (self.cross_dock and task["task_type"] == "PICK" and not task["picked"] and src != task["source"]
                 and src in self.slots and self.slots[src]["kind"] == "buffer"):
-            return "CROSS_DOCK_REROUTE_UNSUPPORTED"
+            if not self.recovery_cross_dock or src != self.view.pick_source(task):
+                return "CROSS_DOCK_REROUTE_UNSUPPORTED"
+        if (self.recovery_cross_dock and task["task_type"] == "PICK" and not task["picked"]
+                and src != task["source"] and src in self.slots and self.slots[src]["kind"] == "buffer"
+                and src != self.view.pick_source(task)):
+            return "CROSS_DOCK_NOT_ELIGIBLE"
         if task["task_type"] == "PUTAWAY" and dst != task["destination"] and task["status"] != ON_HOLD:
             return "DESTINATION_SET_BY_WMS"        # only an exception or a WAIT lets the WES move it
         return self._check_slots(task, src, dst) or self._check_move_records(
@@ -695,6 +720,10 @@ class MockWMS:
         return None
 
     def _check_reassign(self, d, task):
+        if d.get("recovery") == "cooperative":
+            from pick_recovery import before_pick
+            if not self.cooperative_replan or not before_pick(self.view, task):
+                return "RECOVERY_PHASE_CHANGED"
         return self._check_cancel(d, task)
 
     def _check_create(self, d, task):
@@ -731,7 +760,7 @@ class MockWMS:
                 return "UNKNOWN_TASK"
             if t["task_type"] != "PICK":
                 return "TRIP_NOT_PICK"
-            if (self.cross_dock and leg.get("source") in self.slots
+            if ((self.cross_dock or self.recovery_cross_dock) and leg.get("source") in self.slots
                     and self.slots[leg["source"]]["kind"] == "buffer"):
                 return "CROSS_DOCK_TRIP_UNSUPPORTED"
             if t["status"] not in (PENDING, FAILED):
@@ -762,12 +791,7 @@ class MockWMS:
     def _do_execute(self, d, task):
         src, dst = self._slots_of(d, task)
         rid, tid = d["robot_id"], task["task_id"]
-        if self.cross_dock and task["task_type"] == "PICK" and src and self.slots[src]["kind"] == "buffer":
-            putaway = next(t for t in self.tasks.values() if t["task_type"] == "PUTAWAY"
-                           and t["status"] == PENDING and t["source"] == src
-                           and t["item_id"] == task["item_id"])
-            self.set_status(putaway, CANCELLED, "CROSS_DOCK")
-            self.count("cross_dock_assigned")
+        self._claim_direct_carton(task, src)
         self._pending.discard(tid)
         task.setdefault('first_assigned_t', self.t)
         task.update(source=src, destination=dst, robot_id=rid, attempts=task["attempts"] + 1, assigned_t=self.t,
@@ -786,6 +810,11 @@ class MockWMS:
         src, dst = self._slots_of(d, task)
         tid = task["task_id"]
         if src != task["source"]:
+            self._claim_direct_carton(task, src)
+            task.pop("source_invalidated", None)
+        if d.get("recovery") == "cooperative":
+            self.count("cooperative_rerouted")
+        if src != task["source"]:
             if task["source"]:
                 self.release(tid, task["source"])
             task["source_version"] = self.rec[src]["version"] if src else None
@@ -803,6 +832,17 @@ class MockWMS:
         if task["status"] == ON_HOLD:
             self.set_status(task, IN_PROGRESS, "REROUTE", hold_reason=None)
         return {**d, "source": src, "destination": dst}
+
+    def _claim_direct_carton(self, task, src):
+        if ((self.cross_dock or self.recovery_cross_dock) and task["task_type"] == "PICK"
+                and src and self.slots[src]["kind"] == "buffer"):
+            putaway = next(t for t in self.tasks.values() if t["task_type"] == "PUTAWAY"
+                           and t["status"] == PENDING and t["source"] == src
+                           and t["item_id"] == task["item_id"])
+            self.set_status(putaway, CANCELLED, "CROSS_DOCK")
+            self.count("cross_dock_assigned")
+            if self.recovery_cross_dock:
+                self.count("recovery_cross_dock_assigned")
 
     def _check_move(self, d, task):
         """MOVE: an idle robot drives to a point without a task (lib/patrol.py: past rack faces not read
@@ -830,6 +870,9 @@ class MockWMS:
         return d
 
     def _do_reassign(self, d, task):
+        if d.get("recovery") == "cooperative":
+            self.count("cooperative_requeued")
+            task.pop("source_invalidated", None)
         self.set_status(task, PENDING, "REASSIGN")
         return d
 
@@ -902,7 +945,17 @@ class WMSView:
     lane_truck = property(lambda self: self._w.lane_truck)
     exceptions = property(lambda self: self._w.exceptions)
     out_xy = property(lambda self: self._w.out_xy)
-    cross_dock = property(lambda self: self._w.cross_dock)
+    cross_dock = property(lambda self: self._w.cross_dock or self._w.recovery_cross_dock)
+
+    def can_observe_reserved(self, sid, observer):
+        if not self._w.cooperative_replan or observer is None:
+            return False
+        task = self.task(self.records[sid]["reserved_by"])
+        if not task or task["task_type"] != "PICK" or task["source"] != sid:
+            return False
+        from pick_recovery import before_pick
+        return (self.slots[sid]["kind"] == "rack" and observer != task["robot_id"]
+                and before_pick(self, task))
 
     def task(self, tid):
         return self._w.tasks.get(tid)
@@ -946,6 +999,18 @@ class WMSView:
         """Shared source rule for all policies. Only identified, unassigned buffer cartons qualify."""
         item = task["item_id"]
         racks = self.slots_with(item, exclude=exclude)
+        if self._w.recovery_cross_dock:
+            from pick_recovery import buffer_source
+            def stale(sid):
+                r = self.records[sid]
+                return (r["observed_t"] is None or r["observed_t"] < r["updated_t"]
+                        or self.t - r["observed_t"] >= self._w.recovery_stale_s)
+            risky = bool(racks) and all(stale(sid) for sid in racks)
+            delayed = self.t - task["created_t"] >= self._w.recovery_delay_s
+            if task.get("source_errors") or (risky and delayed):
+                src = buffer_source(self, task, exclude)
+                if src:
+                    return src
         if racks:
             return min(racks, key=lambda sid: self.dist(self.pos(sid), self.out_xy))
         if not self._w.cross_dock or self.stock(item):
@@ -966,7 +1031,7 @@ class WMSView:
 
     def putaway_deferred(self, task, exclude=()):
         """A pending PUTAWAY yields its carton to a currently feasible direct PICK."""
-        if not self._w.cross_dock or task["task_type"] != "PUTAWAY" or task["status"] != PENDING:
+        if not self.cross_dock or task["task_type"] != "PUTAWAY" or task["status"] != PENDING:
             return False
         return any(self.pick_source(t, exclude) == task["source"] for t in self.pending_tasks()
                    if t["task_type"] == "PICK" and t["item_id"] == task["item_id"])

@@ -1,0 +1,630 @@
+{
+  "study": "pick_recovery_pilot_v1",
+  "episodes_ok": 64,
+  "episodes_planned": 64,
+  "failures": [],
+  "missing_inputs": [],
+  "wall_s": 925.5,
+  "duration_s": 3600,
+  "dates": [
+    "2023-03-06",
+    "2023-04-21"
+  ],
+  "policy": "H",
+  "source_manifest": {
+    "commit": "df1dd3c71a9b75678c6220479be588526899c392",
+    "files": {
+      "lib/wms.py": "113aaa5ecd1b6a0822dbbe12c771bd4293dceff3f2c6b92d1b86313729356bc3",
+      "lib/wes_runner.py": "2f077dc18b63ad27187c07b7333fceee12261e78beda70d37af02990a2621739",
+      "lib/lite_sim.py": "7d9d3ff2a6478634b0afb5195e8a8c7285146f383c2132f20259be85b69fd8c5",
+      "lib/pick_recovery.py": "a62cda7685a0c0dbf4e8b8d0b505f1a9e4ed0d01785f745f166d4e9e7ec2aead",
+      "tools/bound_study.py": "1bb2c003b415a927df49d79d5183555dec940e24a7660347ef63ca14f1e0fdc0",
+      "tools/pick_recovery_report.py": "3ff518d9ba06f4209b7d63314d863778fe547b03c420a08741c9a7916cdefac6",
+      "experiments/pick_recovery_study.json": "7127d5f4bf029e6c630a9b7ce2bdab0ec2da1ba3ef01dc0420ee538634605818"
+    },
+    "note": "Uncommitted implementation; these source files remain fixed during the pilot."
+  },
+  "raw_bundle": "results/pick_recovery_pilot_20261213-122423.json.gz",
+  "cells": [
+    {
+      "robots": 4,
+      "error": "hidden",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 560,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1945.9810526315791,
+      "travel_m": 16963.5,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "hidden",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 560,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1945.9810526315791,
+      "travel_m": 16963.5,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "hidden",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 559,
+      "gain_pct": -0.17857142857142858,
+      "order_lead_all_s": 1948.27992481203,
+      "travel_m": 16971.7,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "hidden",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 559,
+      "gain_pct": -0.17857142857142858,
+      "order_lead_all_s": 1948.27992481203,
+      "travel_m": 16971.7,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "mixed",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 561,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1947.7760401002506,
+      "travel_m": 16993.1,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "mixed",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 560,
+      "gain_pct": -0.17825311942959002,
+      "order_lead_all_s": 1936.904611528822,
+      "travel_m": 16992.7,
+      "wrong": 0,
+      "rerouted": 1,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "mixed",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 561,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1947.7760401002506,
+      "travel_m": 16993.1,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 4,
+      "error": "mixed",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 560,
+      "gain_pct": -0.17825311942959002,
+      "order_lead_all_s": 1936.904611528822,
+      "travel_m": 16992.7,
+      "wrong": 0,
+      "rerouted": 1,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "hidden",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 812,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1622.344147869674,
+      "travel_m": 31715.9,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "hidden",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 812,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1622.344147869674,
+      "travel_m": 31715.9,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "hidden",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 811,
+      "gain_pct": -0.12315270935960591,
+      "order_lead_all_s": 1634.9754761904762,
+      "travel_m": 31745.800000000003,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "hidden",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 811,
+      "gain_pct": -0.12315270935960591,
+      "order_lead_all_s": 1634.9754761904762,
+      "travel_m": 31745.800000000003,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "mixed",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 811,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1626.403671679198,
+      "travel_m": 31803.3,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "mixed",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 811,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1626.403671679198,
+      "travel_m": 31803.3,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "mixed",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 811,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1626.75843358396,
+      "travel_m": 31782.5,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 8,
+      "error": "mixed",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 811,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1626.75843358396,
+      "travel_m": 31782.5,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "hidden",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 1050,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1353.7625062656641,
+      "travel_m": 49345.600000000006,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "hidden",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 1050,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1353.7625062656641,
+      "travel_m": 49365.7,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "hidden",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 1050,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1354.6148872180452,
+      "travel_m": 49358.8,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "hidden",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 1050,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1354.6148872180452,
+      "travel_m": 49358.8,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "mixed",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 1044,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1344.9461528822055,
+      "travel_m": 49351.9,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "mixed",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 1047,
+      "gain_pct": 0.28735632183908044,
+      "order_lead_all_s": 1339.8188972431076,
+      "travel_m": 49399.2,
+      "wrong": 0,
+      "rerouted": 2,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "mixed",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 1047,
+      "gain_pct": 0.28735632183908044,
+      "order_lead_all_s": 1344.4179573934837,
+      "travel_m": 49378.5,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 14,
+      "error": "mixed",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 1047,
+      "gain_pct": 0.28735632183908044,
+      "order_lead_all_s": 1340.9608145363409,
+      "travel_m": 49356.899999999994,
+      "wrong": 0,
+      "rerouted": 1,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "hidden",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 1244,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1142.150350877193,
+      "travel_m": 76547.6,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "hidden",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 1244,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1142.150350877193,
+      "travel_m": 76547.6,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "hidden",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 1244,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1142.150350877193,
+      "travel_m": 76547.6,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "hidden",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 1244,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1142.150350877193,
+      "travel_m": 76547.6,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "mixed",
+      "mode": "baseline",
+      "pairs": 2,
+      "processed": 1243,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1108.8917042606517,
+      "travel_m": 76264.4,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "mixed",
+      "mode": "cooperative",
+      "pairs": 2,
+      "processed": 1243,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1108.8917042606517,
+      "travel_m": 76264.4,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "mixed",
+      "mode": "recovery",
+      "pairs": 2,
+      "processed": 1243,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1108.8917042606517,
+      "travel_m": 76264.4,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    },
+    {
+      "robots": 32,
+      "error": "mixed",
+      "mode": "both",
+      "pairs": 2,
+      "processed": 1243,
+      "gain_pct": 0.0,
+      "order_lead_all_s": 1108.8917042606517,
+      "travel_m": 76264.4,
+      "wrong": 0,
+      "rerouted": 0,
+      "recovery_assigned": 0,
+      "rejected": 0
+    }
+  ],
+  "aggregate": [
+    {
+      "robots": 4,
+      "runs_per_mode": 4,
+      "modes": {
+        "baseline": {
+          "processed_sum": 1121,
+          "processed_per_run_mean": 280.25,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1946.8785463659149,
+          "distance_m_mean": 8489.15
+        },
+        "cooperative": {
+          "processed_sum": 1120,
+          "processed_per_run_mean": 280.0,
+          "gain_pct": -0.08920606601248884,
+          "order_lead_all_s_mean": 1941.4428320802006,
+          "distance_m_mean": 8489.05
+        },
+        "recovery": {
+          "processed_sum": 1120,
+          "processed_per_run_mean": 280.0,
+          "gain_pct": -0.08920606601248884,
+          "order_lead_all_s_mean": 1948.0279824561403,
+          "distance_m_mean": 8491.2
+        },
+        "both": {
+          "processed_sum": 1119,
+          "processed_per_run_mean": 279.75,
+          "gain_pct": -0.1784121320249777,
+          "order_lead_all_s_mean": 1942.592268170426,
+          "distance_m_mean": 8491.1
+        }
+      }
+    },
+    {
+      "robots": 8,
+      "runs_per_mode": 4,
+      "modes": {
+        "baseline": {
+          "processed_sum": 1623,
+          "processed_per_run_mean": 405.75,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1624.373909774436,
+          "distance_m_mean": 15879.8
+        },
+        "cooperative": {
+          "processed_sum": 1623,
+          "processed_per_run_mean": 405.75,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1624.373909774436,
+          "distance_m_mean": 15879.8
+        },
+        "recovery": {
+          "processed_sum": 1622,
+          "processed_per_run_mean": 405.5,
+          "gain_pct": -0.061614294516327786,
+          "order_lead_all_s_mean": 1630.866954887218,
+          "distance_m_mean": 15882.075
+        },
+        "both": {
+          "processed_sum": 1622,
+          "processed_per_run_mean": 405.5,
+          "gain_pct": -0.061614294516327786,
+          "order_lead_all_s_mean": 1630.866954887218,
+          "distance_m_mean": 15882.075
+        }
+      }
+    },
+    {
+      "robots": 14,
+      "runs_per_mode": 4,
+      "modes": {
+        "baseline": {
+          "processed_sum": 2094,
+          "processed_per_run_mean": 523.5,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1349.3543295739348,
+          "distance_m_mean": 24674.375
+        },
+        "cooperative": {
+          "processed_sum": 2097,
+          "processed_per_run_mean": 524.25,
+          "gain_pct": 0.14326647564469913,
+          "order_lead_all_s_mean": 1346.790701754386,
+          "distance_m_mean": 24691.225
+        },
+        "recovery": {
+          "processed_sum": 2097,
+          "processed_per_run_mean": 524.25,
+          "gain_pct": 0.14326647564469913,
+          "order_lead_all_s_mean": 1349.5164223057643,
+          "distance_m_mean": 24684.325
+        },
+        "both": {
+          "processed_sum": 2097,
+          "processed_per_run_mean": 524.25,
+          "gain_pct": 0.14326647564469913,
+          "order_lead_all_s_mean": 1347.787850877193,
+          "distance_m_mean": 24678.925
+        }
+      }
+    },
+    {
+      "robots": 32,
+      "runs_per_mode": 4,
+      "modes": {
+        "baseline": {
+          "processed_sum": 2487,
+          "processed_per_run_mean": 621.75,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1125.5210275689224,
+          "distance_m_mean": 38203.0
+        },
+        "cooperative": {
+          "processed_sum": 2487,
+          "processed_per_run_mean": 621.75,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1125.5210275689224,
+          "distance_m_mean": 38203.0
+        },
+        "recovery": {
+          "processed_sum": 2487,
+          "processed_per_run_mean": 621.75,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1125.5210275689224,
+          "distance_m_mean": 38203.0
+        },
+        "both": {
+          "processed_sum": 2487,
+          "processed_per_run_mean": 621.75,
+          "gain_pct": 0.0,
+          "order_lead_all_s_mean": 1125.5210275689224,
+          "distance_m_mean": 38203.0
+        }
+      }
+    }
+  ],
+  "recovery_counts": {
+    "cooperative_source_invalidated": 6,
+    "cooperative_requeued": 1,
+    "cooperative_rerouted": 5
+  },
+  "mis_processed": 0,
+  "mis_shipped": 0,
+  "rejected": 0,
+  "limitations": [
+    "Two dates, one environment seed, one dispatch policy; exploratory only.",
+    "Recovery crossdock actually assigned zero times; its effect was not demonstrated.",
+    "Lite simulator only; no Webots runtime confirmation.",
+    "All episodes end at 3600 seconds; not full-demand makespan."
+  ]
+}

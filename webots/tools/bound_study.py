@@ -340,6 +340,9 @@ def run(job):
                 "completed": sim.wes.wms.counts.get("cross_dock_completed", 0),
             }
             row["wms_rejected"] = sim.wes.wms.counts.get("decisions_rejected", 0)
+            row["pick_recovery"] = {k: sim.wes.wms.counts.get(k, 0) for k in (
+                "cooperative_source_invalidated", "cooperative_rerouted", "cooperative_requeued",
+                "recovery_cross_dock_assigned")}
         rm, a = s["research_metrics"], probe.acc
         n = max(1, a["samples"])
         transport = [b for r, b in s["robot_busy_share"].items() if s["robot_roles"][r] == "transport"]
