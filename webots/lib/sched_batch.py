@@ -17,6 +17,10 @@ Options (probe v9):
     dual=True   putaway then pick (dual command): when a robot is sent on a PUTAWAY, the startable PICK whose shelf is
                 nearest the putaway's destination is kept for it (hidden from the other robots); when the robot is free
                 it starts its next trip from that PICK.
+    xdock=True  cross-docking (probe v11): before the base policy plans, each carton waiting in the inbound buffer
+                whose item has a PICK waiting goes straight to that PICK's lane with the nearest idle robot (EXECUTE of
+                the PICK from the buffer slot) and its PUTAWAY is cancelled: one trip instead of two, and the buffer
+                empties sooner. The trip can take more PICKs from the racks on the way.
     zones=Z     zone picking (probe v10): the rack rows are split into Z bands and robot i works band i % Z. A trip's
                 PICKs come from shelves of the robot's band: the base policy's first PICK is moved to an in-band shelf
                 of the same item, or swapped for the oldest PICK that has one; if none, the robot takes the base
@@ -35,19 +39,26 @@ import math
 from verify_deadline import _View
 
 RULES = ("fcfs", "seed", "region", "acc", "order")
+
+
+class _BView(_View):
+    """_View that also keeps the hidden slots out of the lane slots the base policy is offered."""
+
+    def lane_free_slot(self, region, exclude=()):
+        return self._s.lane_free_slot(region, exclude=set(exclude) | self._slots)
 ACTIVE = ("ASSIGNED", "IN_PROGRESS", "ON_HOLD")
 
 
 class Batch:
-    def __init__(self, base, cfg, rule="seed", cap=3, risk_m=5.0, late=False, dual=False, zones=0):
+    def __init__(self, base, cfg, rule="seed", cap=3, risk_m=5.0, late=False, dual=False, zones=0, xdock=False):
         if rule not in RULES:
             raise ValueError(f"rule: {rule}")
         self.base, self.rule, self.cap, self.risk_m = base, rule, int(cap), float(risk_m)
-        self.late, self.dual, self.zones = bool(late), bool(dual), int(zones)
+        self.late, self.dual, self.zones, self.xdock = bool(late), bool(dual), int(zones), bool(xdock)
         self.name = (f"batch-{rule}{self.cap}{'-late' if late else ''}{'-dual' if dual else ''}"
-                     f"{f'-zone{self.zones}' if self.zones else ''}-{base.name}")
+                     f"{f'-zone{self.zones}' if self.zones else ''}{'-xdock' if xdock else ''}-{base.name}")
         self.stats = {"trips": 0, "trip_picks": 0, "single_picks": 0, "lane_reroutes": 0, "chains": 0, "chain_used": 0,
-                      "zone_moved": 0, "zone_swapped": 0, "zone_overflow": 0}
+                      "zone_moved": 0, "zone_swapped": 0, "zone_overflow": 0, "xdock": 0}
         self.zone_of_slot, self.zone_of_robot = {}, {}
         if self.zones:
             racks = [sl for sl in cfg["slots"] if sl["kind"] == "rack"]
@@ -95,9 +106,11 @@ class Batch:
     def plan(self, s):
         idle = {r["id"]: r for r in s.idle_robots()}
         kept = {pid for pid in self.chain.values()}
-        view = _View(s, set(self.chain), kept, set()) if self.chain else s
-        out = list(self.base.plan(view))
-        taken = {x for d in out for x in (d.get("source"), d.get("destination")) if x}
+        pre, pre_r, pre_t, pre_s = self.cross_dock(s, idle) if self.xdock else ([], set(), set(), set())
+        hide_r, hide_t = set(self.chain) | pre_r, kept | pre_t
+        view = _BView(s, hide_r, hide_t, pre_s) if (hide_r or hide_t or pre_s) else s
+        out = pre + list(self.base.plan(view))
+        taken = {x for d in out for x in (d.get("source"), d.get("destination")) if x} | pre_s
         used = {d.get("task_id") for d in out}
         # dual: a robot back from its putaway starts from the PICK kept for it
         for rid, pid in list(self.chain.items()):
@@ -126,6 +139,44 @@ class Batch:
         """The item's recorded shelf in the zone nearest the outbound side, or None."""
         cands = [sid for sid in s.slots_with(item, exclude=taken) if self.zone_of_slot.get(sid) == zone]
         return min(cands, key=lambda sid: s.dist(s.pos(sid), s.out_xy)) if cands else None
+
+    def cross_dock(self, s, idle):
+        """Before the base policy: for each carton waiting in the inbound buffer (its PUTAWAY not started) whose item
+        has a PICK waiting, send the nearest idle robot to take it straight to that PICK's lane (EXECUTE of the PICK
+        from the buffer slot) and cancel the PUTAWAY. Such PICKs are not startable for the base policy (it takes
+        stock from the racks only), so they would otherwise wait for the putaway. Returns the decisions and the
+        robots, tasks and slots they use."""
+        puts = {t["source"]: t for t in s.pending_tasks()
+                if t["task_type"] == "PUTAWAY" and t.get("source") and s.slots[t["source"]]["kind"] == "buffer"}
+        if not puts:
+            return [], set(), set(), set()
+        waiting = {}
+        for t in s.pending_tasks():
+            if t["task_type"] == "PICK":
+                waiting.setdefault(t["item_id"], []).append(t)
+        free = dict(idle)
+        out, robots, tasks, slots = [], set(), set(), set()
+        for sid, put in sorted(puts.items(), key=lambda kv: kv[1]["created_t"]):
+            item = s.records[sid]["item"]
+            if not free or item != put["item_id"] or not waiting.get(item) or s.records[sid]["reserved_by"]:
+                continue
+            pick = waiting[item][0]
+            lane = s.lane_free_slot(pick["region"], exclude=slots)
+            if lane is None:
+                continue
+            waiting[item].pop(0)
+            rid = min(free, key=lambda r: (s.dist(free[r]["pos"], s.pos(sid)), r))
+            del free[rid]
+            out.append({"robot_id": rid, "task_id": pick["task_id"], "action": "EXECUTE", "source": sid,
+                        "destination": lane})
+            out.append({"robot_id": None, "task_id": put["task_id"], "action": "CANCEL"})
+            robots.add(rid)
+            tasks.update((pick["task_id"], put["task_id"]))
+            slots.update((sid, lane))
+            if put.get("destination"):
+                slots.add(put["destination"])
+            self.stats["xdock"] += 1
+        return out, robots, tasks, slots
 
     def endpoints_of(self, s, task, taken, zone=None):
         """(source, lane slot) of a PICK; with late lane binding the lane slot may be None; with a zone, the source is

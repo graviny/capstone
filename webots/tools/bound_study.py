@@ -50,6 +50,7 @@ import sched_info  # noqa: E402
 from chain_bound import ChainLog, chain_bound  # noqa: E402
 from patrol import Patrol  # noqa: E402
 import sched_batch  # noqa: E402
+import sched_prio  # noqa: E402
 import sched_distil  # noqa: E402
 import sched_rollout  # noqa: E402
 from verify_deadline import Deadline  # noqa: E402
@@ -67,7 +68,14 @@ BX = {"bx_late3": {"rule": "fcfs", "cap": 3, "late": True}, "bx_late5": {"rule":
       "bx_stage": {"rule": "fcfs", "cap": 3, "stage": "aisle"},
       # probe v10: zone picking (2 / 4 bands of rack rows) and order-first batching
       "bx_zone2": {"rule": "fcfs", "cap": 3, "zones": 2}, "bx_zone4": {"rule": "fcfs", "cap": 3, "zones": 4},
-      "bx_order": {"rule": "order", "cap": 3}}
+      "bx_order": {"rule": "order", "cap": 3},
+      # probe v11: the inbound flow. prio: H that does not starve putaways (lib/sched_prio.py); xdock: cross-docking;
+      # learned: prio weights from a model file (tools/cem_prio.py), with cross-docking
+      # win: putaways added to the candidate window only (no bonus); prio: window + bonuses
+      "bx_win": {"rule": "fcfs", "cap": 3, "base": "win"}, "bx_prio": {"rule": "fcfs", "cap": 3, "base": "prio"},
+      "bx_xdock": {"rule": "fcfs", "cap": 3, "xdock": True},
+      "bx_win_xdock": {"rule": "fcfs", "cap": 3, "base": "win", "xdock": True},
+      "bx_learned": {"rule": "fcfs", "cap": 3, "base": "prio_model", "xdock": True}}
 _cache = {}
 
 
@@ -144,8 +152,17 @@ def make_sched(policy, cfg, model=None):
         return sched_rollout.Rollout(sched_hungarian.Scheduler(cfg), cfg, **ROLLOUT[policy])
     if policy in BX:
         o = dict(BX[policy])
-        stage = o.pop("stage", None)
-        sc = sched_batch.Batch(sched_hungarian.Scheduler(cfg), cfg, **o)
+        stage, kind = o.pop("stage", None), o.pop("base", "H")
+        if kind == "prio":
+            base = sched_prio.Scheduler(cfg)
+        elif kind == "win":
+            base = sched_prio.Scheduler(cfg, w_put=0.0, w_demand=0.0, w_buf=0.0)
+        elif kind == "prio_model":
+            w = json.loads((ROOT / model).read_text(encoding="utf-8"))
+            base = sched_prio.Scheduler(cfg, **{k: w[k] for k in ("w_put", "w_demand", "w_buf") if k in w})
+        else:
+            base = sched_hungarian.Scheduler(cfg)
+        sc = sched_batch.Batch(base, cfg, **o)
         return sched_batch.Stage(sc, cfg, mode=stage) if stage else sc
     if policy.startswith("batch_"):       # batch picking over H: batch_fcfs / _seed / _region / _acc (lib/sched_batch.py)
         return sched_batch.Batch(sched_hungarian.Scheduler(cfg), cfg, rule=policy[len("batch_"):],
