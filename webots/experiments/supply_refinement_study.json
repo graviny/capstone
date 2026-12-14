@@ -1,0 +1,2657 @@
+{
+  "name": "supply_refinement_v1",
+  "partial": "supply_refinement_v1",
+  "bundle": "supply_refinement",
+  "report": "supply_choices_report",
+  "split": "experiments/split_probe_v3.json",
+  "parts": [
+    "train"
+  ],
+  "scenario_seeds": {
+    "train": 42,
+    "validation": 43
+  },
+  "manifest_check": false,
+  "scenario_sets": {
+    "mixed": {
+      "folder": "logs/crossdock_lrg_mixed_base",
+      "level": 0.065,
+      "mix": "mixed",
+      "slip_p": 0.01
+    },
+    "hidden": {
+      "folder": "logs/crossdock_lrg_hidden_base",
+      "level": 0.2,
+      "mix": "hidden",
+      "slip_p": 0.01
+    }
+  },
+  "variants": [
+    {
+      "name": "r4_mixed_baseline",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_combined",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_riskless_slot",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_transit_slot",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_slot_strong",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_slot_no_fresh",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r4_mixed_inbound_only",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_inbound_combined",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_mixed_inbound_ready_combined",
+      "set": "mixed",
+      "robots": 4,
+      "error": "mixed",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_baseline",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_combined",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_riskless_slot",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_transit_slot",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_slot_strong",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_slot_no_fresh",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r4_hidden_inbound_only",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_inbound_combined",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r4_hidden_inbound_ready_combined",
+      "set": "hidden",
+      "robots": 4,
+      "error": "hidden",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_baseline",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_combined",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_riskless_slot",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_transit_slot",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_slot_strong",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_slot_no_fresh",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r8_mixed_inbound_only",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_inbound_combined",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_mixed_inbound_ready_combined",
+      "set": "mixed",
+      "robots": 8,
+      "error": "mixed",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_baseline",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_combined",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_riskless_slot",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_transit_slot",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_slot_strong",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_slot_no_fresh",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r8_hidden_inbound_only",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_inbound_combined",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r8_hidden_inbound_ready_combined",
+      "set": "hidden",
+      "robots": 8,
+      "error": "hidden",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_baseline",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_combined",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_riskless_slot",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_transit_slot",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_slot_strong",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_slot_no_fresh",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r14_mixed_inbound_only",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_inbound_combined",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_mixed_inbound_ready_combined",
+      "set": "mixed",
+      "robots": 14,
+      "error": "mixed",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_baseline",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_combined",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_riskless_slot",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_transit_slot",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_slot_strong",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_slot_no_fresh",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r14_hidden_inbound_only",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_inbound_combined",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r14_hidden_inbound_ready_combined",
+      "set": "hidden",
+      "robots": 14,
+      "error": "hidden",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_baseline",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_combined",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_riskless_slot",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_transit_slot",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_slot_strong",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_slot_no_fresh",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r32_mixed_inbound_only",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_inbound_combined",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_mixed_inbound_ready_combined",
+      "set": "mixed",
+      "robots": 32,
+      "error": "mixed",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_baseline",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "baseline",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_combined",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_riskless_slot",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "riskless_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": false,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_transit_slot",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "transit_slot",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": false,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_slot_strong",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "slot_strong",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 2.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_slot_no_fresh",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "slot_no_fresh",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": false,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 0.0
+      }
+    },
+    {
+      "name": "r32_hidden_inbound_only",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "inbound_only",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": false,
+        "demand_slotting": false,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": false,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_inbound_combined",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "inbound_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": false,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    },
+    {
+      "name": "r32_hidden_inbound_ready_combined",
+      "set": "hidden",
+      "robots": 32,
+      "error": "hidden",
+      "mode": "inbound_ready_combined",
+      "verify_deadline_s": 600,
+      "sim": {
+        "passive": "report"
+      },
+      "outbound": {
+        "load_s": 0.0,
+        "turnaround_s": 0.0
+      },
+      "belt": {
+        "speed_mps": 1.0,
+        "unload_s": 0.5
+      },
+      "wms": {
+        "cross_dock": false,
+        "cooperative_replan": false,
+        "recovery_cross_dock": false,
+        "demand_putaway": false,
+        "dynamic_cross_dock": true,
+        "demand_slotting": true,
+        "passive_skip_reserved": true,
+        "dynamic_cross_dock_transit": true,
+        "dynamic_cross_dock_buffer": true,
+        "dynamic_risk_cost": true,
+        "dynamic_putaway_credit": true,
+        "demand_inbound": true,
+        "demand_inbound_ready": true,
+        "slot_outbound_weight": 1.0,
+        "slot_stale_penalty_m": 3.0
+      }
+    }
+  ],
+  "policies": {
+    "supply_H": "Hungarian dispatch, demand priority active only in stage1"
+  },
+  "profiles": {
+    "refine": {
+      "days": {
+        "train": [
+          "2023-03-06",
+          "2023-04-21"
+        ]
+      },
+      "env_seeds": [
+        0
+      ]
+    }
+  },
+  "sample_s": 10,
+  "notes": [
+    "Independent sequential exploratory runs, 2 days x 2 errors x 4 fleet sizes. All episodes 3600s.",
+    "Same inbound quantity, arrival times, released orders and initial stock across variants.",
+    "No future orders are visible to policies. No holdout, retraining, batching, lane capacity or idle positioning changes.",
+    "Stage2 additionally reports comparisons against the previously implemented always-eligible crossdock if required; the shared baseline has crossdock off.",
+    "Combine only if pooled throughput gain >=1%, positive in at least 3/4 fleets, no fleet worse by >1%, and no increase in wrong processing/shipping. Pilot is not a generalization claim.",
+    "The initial global deficit-priority rule is retained; within_putaway separately preserves the baseline PICK allocation. No original result is replaced.",
+    "Demand-based unloading uses only arrived ASN and requires arbitrary access within the current truck. Planned manifests and arrival times are unchanged; actual staged/unloaded amounts are outcomes.",
+    "Baseline is rerun to collect unloaded and staged amounts; old combined references are reused with provenance."
+  ],
+  "validation_dates": [
+    "2023-01-11",
+    "2023-02-13",
+    "2023-05-05",
+    "2023-07-07"
+  ],
+  "selection": "On tuning dates only: no wrong processing/shipping increase and no execution errors; maximize mean of fleet-relative throughput gains among candidates with worst-fleet gain >= -1%. Validation is not used to retune."
+}

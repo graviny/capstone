@@ -79,8 +79,19 @@ def look_at(eye, target):
 def main():
     # SCENARIO_JSON: another scenario file (tools/webots_v4.py runs several scenarios at once)
     cfg = json.loads(Path(os.environ.get("SCENARIO_JSON") or ROOT / "scenario.json").read_text(encoding="utf-8"))
+    if cfg.get('demand_yard'):
+        raise RuntimeError('demand_yard is currently supported only by LiteSim')
+    # look_skip / onsite_scan (lib/look_rule.py, agent.py): the robot asks before its stop-and-look; needs passive reads
+    look_mode, look_window = cfg.get("look_skip"), float(cfg.get("look_skip_s", 120.0))
+    if look_mode and not cfg.get("passive_reads"):
+        raise RuntimeError("look_skip needs passive_reads")
+    look_stats = {"looks": 0, "skipped": 0}
+    onsite_stats = {"scans": 0, "observed": 0, "not_visible": 0, "seconds": 0.0}
+    crossdock_stats = {"sent": 0, "stale": 0}
     seed, belt_cfg, out_cfg = cfg["seed"], cfg["belt"], cfg["outbound"]
     wes = importlib.import_module(os.environ.get("WES_MODULE", "wes_standin")).WES(cfg)
+    if cfg.get('demand_inbound') and not hasattr(wes,'wms'):
+        raise RuntimeError('demand_inbound requires WMS records and arrived ASN')
     flow_metrics = FlowMetrics()
 
     sup = Supervisor()
@@ -295,7 +306,13 @@ def main():
         if dock is not None:
             entry_clear = all(b["x"] > belt_cfg["x_entry"] + belt_cfg["gap_m"] for b in belt)
             if dock["queue"] and t >= unload_at and entry_clear:
-                c = dock["queue"].pop(0)
+                index=0
+                if cfg.get('demand_inbound'):
+                    from demand_inbound import next_index
+                    index=next_index(wes.wms.view,[c['lpn'] for c in dock['queue']])
+                c = dock["queue"].pop(index)
+                if cfg.get('demand_inbound'):
+                    emit(dict(type='INBOUND_UNLOADED',lpn=c['lpn'],reordered=index!=0))
                 belt.append({"lpn": c["lpn"], "x": belt_cfg["x_entry"], "scanned": False, "read": True})
                 unload_at = t + belt_cfg["unload_s"]
             if not dock["queue"]:
@@ -374,8 +391,22 @@ def main():
                                            "phase": msg.get("phase")}
                 if msg.get("prio") is not None:
                     prio[msg["src"]] = msg["prio"]
+            elif msg["kind"] == "LOOK_ASK":
+                look_stats["looks"] += 1
+                ok = bool(look_mode) and hasattr(wes, "look_skip_ok") and wes.look_skip_ok(
+                    look_mode, look_window, msg["slot"], msg["phase"], msg["item"], t)
+                look_stats["skipped"] += ok
+                to_robot(msg["src"], {"kind": "LOOK_REPLY", "task_id": msg["task_id"], "slot": msg["slot"],
+                                      "phase": msg["phase"], "ok": ok})
+            elif msg["kind"] == "SCAN":
+                onsite_stats["scans"] += 1
+                onsite_stats["observed"] += msg["observed"]
+                onsite_stats["not_visible"] += msg["not_visible"]
+                onsite_stats["seconds"] = round(onsite_stats["seconds"] + msg.get("seconds", 0.0), 2)
             elif msg["kind"] == "EVENT":
                 ev = {k: v for k, v in msg.items() if k not in ("kind", "src")}
+                if ev.get("reason") == "CROSSDOCK_STALE":
+                    crossdock_stats["stale"] += 1
                 emit(ev)
 
         # WES decisions -> robots.
@@ -391,6 +422,10 @@ def main():
             if d["action"] == "EXECUTE":
                 task_dest[d["task_id"]] = task.get("destination")
                 task_src[d["task_id"]] = task.get("source")
+            elif d["action"] == "CROSSDOCK":
+                crossdock_stats["sent"] += 1
+                task_dest[task["task_id"]] = task.get("destination")
+                task_src[task["task_id"]] = task.get("source")
             elif d["action"] == "REROUTE":
                 task_dest[d["task_id"]] = d.get("destination")
                 task_src[d["task_id"]] = d.get("source", task_src.get(d["task_id"]))
@@ -508,6 +543,7 @@ def main():
                 "robot_busy_share": {r: round(b / t, 3) for r, b in busy_s.items()},
                 "record_slips": {"injected": sum(not x["skipped"] for x in wes.wms.record_slips), "skipped": sum(x["skipped"] for x in wes.wms.record_slips)} if hasattr(wes, "wms") else None,
                 "wes_stats": wes.stats() if hasattr(wes, "stats") else None,
+                "look_stats": look_stats, "onsite_stats": onsite_stats, "crossdock_stats": crossdock_stats,
             }
             for f in (ev_file, truth_file, ts_file, pose_file):
                 f.flush()

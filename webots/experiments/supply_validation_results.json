@@ -1,0 +1,782 @@
+[
+  {
+    "bundle": "results/supply_validation_validation_20261213-143323.json.gz",
+    "cells": [
+      {
+        "robots": 4,
+        "mode": "static_direct",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 1915,
+        "processed": 1920,
+        "gain_pct": 0.26109660574412535,
+        "date_bootstrap_ci95_pct": [
+          0.0,
+          0.791974656810982
+        ],
+        "date_wins": 1,
+        "date_ties": 3,
+        "date_results": {
+          "2023-01-11": [
+            557,
+            557
+          ],
+          "2023-02-13": [
+            553,
+            553
+          ],
+          "2023-05-05": [
+            447,
+            452
+          ],
+          "2023-07-07": [
+            358,
+            358
+          ]
+        },
+        "order_lead_all_s": 1801.658233085356,
+        "baseline_order_lead_all_s": 1827.8940099569356,
+        "busy_share": 0.9823124999999999,
+        "baseline_busy_share": 0.98175,
+        "buffer_occ_mean": 0.9795138888888888,
+        "baseline_buffer_occ_mean": 0.9796296296296296,
+        "lane_occ_mean": 0.3553385416666667,
+        "baseline_lane_occ_mean": 0.37508680555555557,
+        "no_work_share": 0.046875,
+        "baseline_no_work_share": 0.008333333333333333,
+        "idle_with_work_share": 0.03715277777777778,
+        "baseline_idle_with_work_share": 0.03090277777777778,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 434,
+        "baseline_inbound_staged": 405,
+        "inbound_unloaded": 522,
+        "baseline_inbound_unloaded": 493,
+        "distance_m": 68866.0,
+        "putaways": 238,
+        "direct_completed": 144,
+        "baseline_distance_m": 67879.5,
+        "baseline_putaways": 353,
+        "baseline_direct_completed": 0,
+        "converted": 0
+      },
+      {
+        "robots": 4,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 1915,
+        "processed": 1933,
+        "gain_pct": 0.9399477806788512,
+        "date_bootstrap_ci95_pct": [
+          -0.495785820525533,
+          3.161222339304531
+        ],
+        "date_wins": 2,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            557,
+            557
+          ],
+          "2023-02-13": [
+            553,
+            549
+          ],
+          "2023-05-05": [
+            447,
+            467
+          ],
+          "2023-07-07": [
+            358,
+            360
+          ]
+        },
+        "order_lead_all_s": 1801.8998738546131,
+        "baseline_order_lead_all_s": 1827.8940099569356,
+        "busy_share": 0.9710624999999999,
+        "baseline_busy_share": 0.98175,
+        "buffer_occ_mean": 0.9653935185185185,
+        "baseline_buffer_occ_mean": 0.9796296296296296,
+        "lane_occ_mean": 0.3526475694444445,
+        "baseline_lane_occ_mean": 0.37508680555555557,
+        "no_work_share": 0.06597222222222222,
+        "baseline_no_work_share": 0.008333333333333333,
+        "idle_with_work_share": 0.03263888888888889,
+        "baseline_idle_with_work_share": 0.03090277777777778,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 503,
+        "baseline_inbound_staged": 405,
+        "inbound_unloaded": 569,
+        "baseline_inbound_unloaded": 493,
+        "distance_m": 68749.3,
+        "putaways": 162,
+        "direct_completed": 305,
+        "baseline_distance_m": 67879.5,
+        "baseline_putaways": 353,
+        "baseline_direct_completed": 0,
+        "converted": 140
+      },
+      {
+        "robots": 8,
+        "mode": "static_direct",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 2751,
+        "processed": 2807,
+        "gain_pct": 2.035623409669211,
+        "date_bootstrap_ci95_pct": [
+          -0.7079646017699115,
+          3.948180135718692
+        ],
+        "date_wins": 2,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            806,
+            841
+          ],
+          "2023-02-13": [
+            815,
+            844
+          ],
+          "2023-05-05": [
+            770,
+            762
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1530.6794057836923,
+        "baseline_order_lead_all_s": 1546.5033664023613,
+        "busy_share": 0.887140625,
+        "baseline_busy_share": 0.89178125,
+        "buffer_occ_mean": 0.8598379629629629,
+        "baseline_buffer_occ_mean": 0.8682291666666666,
+        "lane_occ_mean": 0.3299479166666667,
+        "baseline_lane_occ_mean": 0.3384114583333333,
+        "no_work_share": 0.2517361111111111,
+        "baseline_no_work_share": 0.1440972222222222,
+        "idle_with_work_share": 0.057986111111111106,
+        "baseline_idle_with_work_share": 0.06736111111111111,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 1202,
+        "baseline_inbound_staged": 1123,
+        "inbound_unloaded": 1268,
+        "baseline_inbound_unloaded": 1189,
+        "distance_m": 118547.6,
+        "putaways": 748,
+        "direct_completed": 401,
+        "baseline_distance_m": 116584.5,
+        "baseline_putaways": 1077,
+        "baseline_direct_completed": 0,
+        "converted": 0
+      },
+      {
+        "robots": 8,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 2751,
+        "processed": 2922,
+        "gain_pct": 6.2159214830970555,
+        "date_bootstrap_ci95_pct": [
+          2.955145118733509,
+          7.810539523212046
+        ],
+        "date_wins": 3,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            806,
+            873
+          ],
+          "2023-02-13": [
+            815,
+            871
+          ],
+          "2023-05-05": [
+            770,
+            818
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1518.7640435127917,
+        "baseline_order_lead_all_s": 1546.5033664023613,
+        "busy_share": 0.862296875,
+        "baseline_busy_share": 0.89178125,
+        "buffer_occ_mean": 0.8415509259259256,
+        "baseline_buffer_occ_mean": 0.8682291666666666,
+        "lane_occ_mean": 0.3357204861111111,
+        "baseline_lane_occ_mean": 0.3384114583333333,
+        "no_work_share": 0.2875,
+        "baseline_no_work_share": 0.1440972222222222,
+        "idle_with_work_share": 0.04618055555555556,
+        "baseline_idle_with_work_share": 0.06736111111111111,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 1294,
+        "baseline_inbound_staged": 1123,
+        "inbound_unloaded": 1359,
+        "baseline_inbound_unloaded": 1189,
+        "distance_m": 118864.9,
+        "putaways": 200,
+        "direct_completed": 1043,
+        "baseline_distance_m": 116584.5,
+        "baseline_putaways": 1077,
+        "baseline_direct_completed": 0,
+        "converted": 608
+      },
+      {
+        "robots": 14,
+        "mode": "static_direct",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 3669,
+        "processed": 3710,
+        "gain_pct": 1.1174707004633415,
+        "date_bootstrap_ci95_pct": [
+          -0.3436426116838488,
+          2.4774774774774775
+        ],
+        "date_wins": 2,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            1101,
+            1115
+          ],
+          "2023-02-13": [
+            1113,
+            1145
+          ],
+          "2023-05-05": [
+            1095,
+            1090
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1303.6401043935468,
+        "baseline_order_lead_all_s": 1314.2601730377564,
+        "busy_share": 0.7853035714285714,
+        "baseline_busy_share": 0.7987142857142857,
+        "buffer_occ_mean": 0.8043402777777776,
+        "baseline_buffer_occ_mean": 0.8040509259259258,
+        "lane_occ_mean": 0.3301974826388889,
+        "baseline_lane_occ_mean": 0.3351236979166667,
+        "no_work_share": 0.5027777777777778,
+        "baseline_no_work_share": 0.46319444444444446,
+        "idle_with_work_share": 0.07847222222222222,
+        "baseline_idle_with_work_share": 0.08993055555555556,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 2033,
+        "baseline_inbound_staged": 1990,
+        "inbound_unloaded": 2099,
+        "baseline_inbound_unloaded": 2055,
+        "distance_m": 172663.4,
+        "putaways": 1544,
+        "direct_completed": 440,
+        "baseline_distance_m": 171659.1,
+        "baseline_putaways": 1937,
+        "baseline_direct_completed": 0,
+        "converted": 0
+      },
+      {
+        "robots": 14,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 3669,
+        "processed": 3885,
+        "gain_pct": 5.8871627146361405,
+        "date_bootstrap_ci95_pct": [
+          3.6023711810305517,
+          7.317073170731708
+        ],
+        "date_wins": 3,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            1101,
+            1184
+          ],
+          "2023-02-13": [
+            1113,
+            1192
+          ],
+          "2023-05-05": [
+            1095,
+            1149
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1261.8687330969665,
+        "baseline_order_lead_all_s": 1314.2601730377564,
+        "busy_share": 0.7487142857142857,
+        "baseline_busy_share": 0.7987142857142857,
+        "buffer_occ_mean": 0.7950902797950137,
+        "baseline_buffer_occ_mean": 0.8040509259259258,
+        "lane_occ_mean": 0.33616787290200206,
+        "baseline_lane_occ_mean": 0.3351236979166667,
+        "no_work_share": 0.5956214532661075,
+        "baseline_no_work_share": 0.46319444444444446,
+        "idle_with_work_share": 0.0716557011856163,
+        "baseline_idle_with_work_share": 0.08993055555555556,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 2189,
+        "baseline_inbound_staged": 1990,
+        "inbound_unloaded": 2253,
+        "baseline_inbound_unloaded": 2055,
+        "distance_m": 174287.7,
+        "putaways": 465,
+        "direct_completed": 1656,
+        "baseline_distance_m": 171659.1,
+        "baseline_putaways": 1937,
+        "baseline_direct_completed": 0,
+        "converted": 1107
+      },
+      {
+        "robots": 32,
+        "mode": "static_direct",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 4679,
+        "processed": 4707,
+        "gain_pct": 0.5984184654840778,
+        "date_bootstrap_ci95_pct": [
+          0.20508613617719443,
+          0.9859625668449198
+        ],
+        "date_wins": 3,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            1419,
+            1424
+          ],
+          "2023-02-13": [
+            1542,
+            1560
+          ],
+          "2023-05-05": [
+            1358,
+            1363
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1005.8510163810071,
+        "baseline_order_lead_all_s": 1030.4627914060209,
+        "busy_share": 0.5099609375,
+        "baseline_busy_share": 0.5210703125,
+        "buffer_occ_mean": 0.7641203703703703,
+        "baseline_buffer_occ_mean": 0.7616319444444442,
+        "lane_occ_mean": 0.3260091145833333,
+        "baseline_lane_occ_mean": 0.323828125,
+        "no_work_share": 0.8715277777777778,
+        "baseline_no_work_share": 0.8586805555555556,
+        "idle_with_work_share": 0.08125,
+        "baseline_idle_with_work_share": 0.096875,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 3495,
+        "baseline_inbound_staged": 3425,
+        "inbound_unloaded": 3558,
+        "baseline_inbound_unloaded": 3490,
+        "distance_m": 282116.9,
+        "putaways": 2899,
+        "direct_completed": 516,
+        "baseline_distance_m": 279949.2,
+        "baseline_putaways": 3349,
+        "baseline_direct_completed": 0,
+        "converted": 0
+      },
+      {
+        "robots": 32,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 4679,
+        "processed": 4779,
+        "gain_pct": 2.137208805300278,
+        "date_bootstrap_ci95_pct": [
+          0.9023789991796555,
+          3.425802139037433
+        ],
+        "date_wins": 3,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            1419,
+            1436
+          ],
+          "2023-02-13": [
+            1542,
+            1603
+          ],
+          "2023-05-05": [
+            1358,
+            1380
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 967.5995039627427,
+        "baseline_order_lead_all_s": 1030.4627914060209,
+        "busy_share": 0.4541484375,
+        "baseline_busy_share": 0.5210703125,
+        "buffer_occ_mean": 0.7589229012960453,
+        "baseline_buffer_occ_mean": 0.7616319444444442,
+        "lane_occ_mean": 0.33544358529084517,
+        "baseline_lane_occ_mean": 0.323828125,
+        "no_work_share": 0.8865005764253072,
+        "baseline_no_work_share": 0.8586805555555556,
+        "idle_with_work_share": 0.0856519484774764,
+        "baseline_idle_with_work_share": 0.096875,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 3777,
+        "baseline_inbound_staged": 3425,
+        "inbound_unloaded": 3840,
+        "baseline_inbound_unloaded": 3490,
+        "distance_m": 269324.5,
+        "putaways": 1498,
+        "direct_completed": 2203,
+        "baseline_distance_m": 279949.2,
+        "baseline_putaways": 3349,
+        "baseline_direct_completed": 0,
+        "converted": 1671
+      }
+    ],
+    "episodes": 96
+  },
+  {
+    "bundle": "results/supply_default_validation_validation_20261213-143659.json.gz",
+    "cells": [
+      {
+        "robots": 4,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 1905,
+        "processed": 1906,
+        "gain_pct": 0.05249343832020997,
+        "date_bootstrap_ci95_pct": [
+          -0.13556258472661545,
+          0.36855036855036855
+        ],
+        "date_wins": 1,
+        "date_ties": 2,
+        "date_results": {
+          "2023-01-11": [
+            554,
+            554
+          ],
+          "2023-02-13": [
+            553,
+            552
+          ],
+          "2023-05-05": [
+            440,
+            440
+          ],
+          "2023-07-07": [
+            358,
+            360
+          ]
+        },
+        "order_lead_all_s": 1811.532379969907,
+        "baseline_order_lead_all_s": 1810.173157200086,
+        "busy_share": 0.97340625,
+        "baseline_busy_share": 0.981875,
+        "buffer_occ_mean": 0.9634837962962963,
+        "baseline_buffer_occ_mean": 0.9750578703703703,
+        "lane_occ_mean": 0.39397786458333334,
+        "baseline_lane_occ_mean": 0.3895941840277778,
+        "no_work_share": 0.05694444444444444,
+        "baseline_no_work_share": 0.008333333333333333,
+        "idle_with_work_share": 0.04027777777777778,
+        "baseline_idle_with_work_share": 0.04479166666666667,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 501,
+        "baseline_inbound_staged": 408,
+        "inbound_unloaded": 567,
+        "baseline_inbound_unloaded": 496,
+        "distance_m": 68220.2,
+        "putaways": 236,
+        "direct_completed": 229,
+        "baseline_distance_m": 67950.6,
+        "baseline_putaways": 358,
+        "baseline_direct_completed": 0,
+        "converted": 127
+      },
+      {
+        "robots": 8,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 2597,
+        "processed": 2690,
+        "gain_pct": 3.5810550635348477,
+        "date_bootstrap_ci95_pct": [
+          0.20491803278688525,
+          5.6138186304750155
+        ],
+        "date_wins": 3,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            804,
+            847
+          ],
+          "2023-02-13": [
+            817,
+            865
+          ],
+          "2023-05-05": [
+            616,
+            618
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1550.880477857816,
+        "baseline_order_lead_all_s": 1569.5499356376718,
+        "busy_share": 0.86353125,
+        "baseline_busy_share": 0.891,
+        "buffer_occ_mean": 0.8433856907046322,
+        "baseline_buffer_occ_mean": 0.8735532407407408,
+        "lane_occ_mean": 0.4288770830915351,
+        "baseline_lane_occ_mean": 0.42020399305555556,
+        "no_work_share": 0.24310198081089446,
+        "baseline_no_work_share": 0.16215277777777778,
+        "idle_with_work_share": 0.050718624264933454,
+        "baseline_idle_with_work_share": 0.05625,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 1395,
+        "baseline_inbound_staged": 1206,
+        "inbound_unloaded": 1461,
+        "baseline_inbound_unloaded": 1270,
+        "distance_m": 117686.99999999999,
+        "putaways": 540,
+        "direct_completed": 806,
+        "baseline_distance_m": 117316.1,
+        "baseline_putaways": 1158,
+        "baseline_direct_completed": 0,
+        "converted": 545
+      },
+      {
+        "robots": 14,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 3067,
+        "processed": 3136,
+        "gain_pct": 2.2497554613628954,
+        "date_bootstrap_ci95_pct": [
+          0.3976143141153082,
+          3.153808830664726
+        ],
+        "date_wins": 3,
+        "date_ties": 1,
+        "date_results": {
+          "2023-01-11": [
+            968,
+            998
+          ],
+          "2023-02-13": [
+            1093,
+            1128
+          ],
+          "2023-05-05": [
+            646,
+            650
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1387.268361061216,
+        "baseline_order_lead_all_s": 1407.5149825487797,
+        "busy_share": 0.733125,
+        "baseline_busy_share": 0.7634910714285714,
+        "buffer_occ_mean": 0.7822176764159701,
+        "baseline_buffer_occ_mean": 0.7879050925925924,
+        "lane_occ_mean": 0.5412470258820798,
+        "baseline_lane_occ_mean": 0.5010959201388889,
+        "no_work_share": 0.5643782884555865,
+        "baseline_no_work_share": 0.48541666666666666,
+        "idle_with_work_share": 0.08336911946765707,
+        "baseline_idle_with_work_share": 0.08923611111111111,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 2456,
+        "baseline_inbound_staged": 2280,
+        "inbound_unloaded": 2518,
+        "baseline_inbound_unloaded": 2345,
+        "distance_m": 172052.8,
+        "putaways": 1507,
+        "direct_completed": 890,
+        "baseline_distance_m": 170886.5,
+        "baseline_putaways": 2228,
+        "baseline_direct_completed": 0,
+        "converted": 809
+      },
+      {
+        "robots": 32,
+        "mode": "selected",
+        "pairs": 8,
+        "dates": 4,
+        "baseline": 3240,
+        "processed": 3240,
+        "gain_pct": 0.0,
+        "date_bootstrap_ci95_pct": [
+          -0.14064697609001406,
+          0.1949317738791423
+        ],
+        "date_wins": 1,
+        "date_ties": 2,
+        "date_results": {
+          "2023-01-11": [
+            1062,
+            1060
+          ],
+          "2023-02-13": [
+            1152,
+            1152
+          ],
+          "2023-05-05": [
+            666,
+            668
+          ],
+          "2023-07-07": [
+            360,
+            360
+          ]
+        },
+        "order_lead_all_s": 1317.0125872175222,
+        "baseline_order_lead_all_s": 1296.742301014498,
+        "busy_share": 0.4097578125,
+        "baseline_busy_share": 0.44031640625,
+        "buffer_occ_mean": 0.7581018518518515,
+        "baseline_buffer_occ_mean": 0.7622685185185183,
+        "lane_occ_mean": 0.5625651041666666,
+        "baseline_lane_occ_mean": 0.5400499131944444,
+        "no_work_share": 0.9048611111111111,
+        "baseline_no_work_share": 0.8829861111111111,
+        "idle_with_work_share": 0.07777777777777778,
+        "baseline_idle_with_work_share": 0.07013888888888889,
+        "mis_processed": 0,
+        "baseline_mis_processed": 0,
+        "mis_shipped": 0,
+        "baseline_mis_shipped": 0,
+        "wms_rejected": 0,
+        "baseline_wms_rejected": 0,
+        "missed_cutoffs": 0,
+        "baseline_missed_cutoffs": 0,
+        "inbound_staged": 3665,
+        "baseline_inbound_staged": 3560,
+        "inbound_unloaded": 3730,
+        "baseline_inbound_unloaded": 3626,
+        "distance_m": 265031.0,
+        "putaways": 2810,
+        "direct_completed": 777,
+        "baseline_distance_m": 269101.0,
+        "baseline_putaways": 3491,
+        "baseline_direct_completed": 0,
+        "converted": 738
+      }
+    ],
+    "episodes": 64
+  }
+]

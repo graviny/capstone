@@ -1,0 +1,640 @@
+{
+ "name": "supply_val4_v1",
+ "partial": "supply_val4_v1",
+ "bundle": "supply_val4",
+ "report": "supply_choices_report",
+ "split": "experiments/split_probe_v3.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "mixed": {
+   "folder": "logs/crossdock_lrg_mixed_base",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01
+  },
+  "hidden": {
+   "folder": "logs/crossdock_lrg_hidden_base",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  }
+ },
+ "variants": [
+  {
+   "name": "val3_orig_r4_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r4_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r4_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r4_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r8_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r8_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r8_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r8_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r14_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r14_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r14_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r14_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r32_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r32_mixed_A_dyn_onsite2p",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "val3_orig_r32_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   }
+  },
+  {
+   "name": "val3_relax_r32_hidden_A_dyn_onsite2p",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "dyn_onsite2p",
+   "baseline": "A",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "onsite_scan": 2,
+    "onsite_scan_s": 3.1
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  }
+ ],
+ "policies": {
+  "supply_cem": "A: paper CEM score, greedy (fault_large_cem_r0), passive off; + flow terms when set",
+  "supply_H": "B: Hungarian + passive reads; + flow terms when set"
+ },
+ "profiles": {
+  "validation": {
+   "days": {
+    "train": [
+     "2023-01-11",
+     "2023-02-13",
+     "2023-05-05",
+     "2023-07-07"
+    ]
+   },
+   "env_seeds": [
+    0
+   ]
+  }
+ },
+ "sample_s": 10,
+ "notes": [
+  "Physically consistent onsite scan measured in Webots (agent turns to each neighbour within read_m: 2 either side on the large layout, 3.1 s per scan on 2023-01-11 smoke). A dyn+onsite2p on the 4 validation dates; base rows are those of supply_val3 (reused_from: results/supply_val3_validation_20261213-174801.json.gz). Not a retuning: the scan range and time come from the Webots geometry, not from validation results."
+ ],
+ "validation_dates": [
+  "2023-01-11",
+  "2023-02-13",
+  "2023-05-05",
+  "2023-07-07"
+ ],
+ "selection": "On tuning dates only: no wrong processing/shipping increase and no execution errors; maximize mean of fleet-relative throughput gains among candidates with worst-fleet gain >= -1%. Validation is not used to retune.",
+ "models": {
+  "supply_cem": "models/assign_weights_fault_large_cem_r0.json"
+ }
+}

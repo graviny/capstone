@@ -1,0 +1,138 @@
+{
+  "name": "supply_selected_v2",
+  "selected_mode": "yard_slot4",
+  "selection": {
+    "mode": "yard_slot4",
+    "mean_fleet_gain_pct": 4.92540179748829,
+    "worst_fleet_gain_pct": -0.3568242640499554,
+    "admissible": true
+  },
+  "scores": [
+    {
+      "mode": "slot_strong",
+      "mean_fleet_gain_pct": 3.875206560097525,
+      "worst_fleet_gain_pct": -0.26761819803746656,
+      "admissible": true
+    },
+    {
+      "mode": "yard_r1",
+      "mean_fleet_gain_pct": 4.886461915426978,
+      "worst_fleet_gain_pct": -0.26761819803746656,
+      "admissible": true
+    },
+    {
+      "mode": "yard_r3",
+      "mean_fleet_gain_pct": 4.83620055635983,
+      "worst_fleet_gain_pct": -0.26761819803746656,
+      "admissible": true
+    },
+    {
+      "mode": "yard_r10",
+      "mean_fleet_gain_pct": 4.685416479158382,
+      "worst_fleet_gain_pct": -0.26761819803746656,
+      "admissible": true
+    },
+    {
+      "mode": "yard_slot3",
+      "mean_fleet_gain_pct": 4.899018184361924,
+      "worst_fleet_gain_pct": -0.3568242640499554,
+      "admissible": true
+    },
+    {
+      "mode": "yard_slot4",
+      "mean_fleet_gain_pct": 4.92540179748829,
+      "worst_fleet_gain_pct": -0.3568242640499554,
+      "admissible": true
+    }
+  ],
+  "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "demand_slotting": true,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_transit": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "slot_outbound_weight": 4.0,
+    "slot_stale_penalty_m": 3.0,
+    "demand_yard": true,
+    "demand_yard_ready": 1.0
+  },
+  "policy": "supply_H",
+  "frozen_at_utc": "2026-12-13T15:07:58.539032+00:00",
+  "tuning_dates": [
+    "2023-03-06",
+    "2023-04-21"
+  ],
+  "validation_dates": [
+    "2023-01-11",
+    "2023-02-13",
+    "2023-05-05",
+    "2023-07-07"
+  ],
+  "tuning_bundle": "results/supply_yard_refine_20261213-150259.json.gz",
+  "source_sha256": {
+    "lib/sched_ppo.py": "07e99d27d148fce723bf5bf1cf4b23c6c91cbdd198710e19bf5b83b0cc2f3b37",
+    "lib/research_metrics.py": "7fe616bd18ea053fde64c1431fea633a27e06d772c1ff8333778435dc242c4e6",
+    "lib/sched_ppo_weights_webots.py": "421bd048b3e179cc2c4f2665c4f785addb0fc5f34ec85e43f78edcee67788420",
+    "lib/demand_slotting.py": "c26edbb8ec23cd852d572b49c56d30ec18d8ff67f876f2140b28d54902f44dfe",
+    "lib/wms.py": "63927f6a940d8ca7c6e7698ffe719545b2be9e6a0912f3fa66779f74ebc7d4a8",
+    "lib/patrol.py": "122a7b8e018c8227ad6e55085df104053a063612c83f1130ffc93ce6476f9bcd",
+    "lib/nav.py": "491aa6c4fb4e4208d56cb95b736fbd61088b88453c6b43eb8ad75d4f2544520d",
+    "lib/supply_policies.py": "77a866f0334538fe18bd513f720f1a50652d316a0af7aa8018af67d23bd51817",
+    "lib/wms_queries.py": "b3b41038dfb57e3f91cc6ec9ca4a55dde1f52cb9877f94dd9b4c478c658c2f58",
+    "lib/sched_learned.py": "43ecc8f992ead909e6de29f3c1ad132878f7d3c873b2e05ecb3ad669f8693067",
+    "lib/travel_time.py": "ab9f1c50bf772c847148eb1ece3cd60ea2883774fa78659a33c2bcba8ead3d9f",
+    "lib/sched_hungarian.py": "fc36d9d75c9523532252450ceb1c4021304669cb5be5da0986be94182d71b829",
+    "lib/sched_batch.py": "3fd2e596aaa40e68960d0695b109295a6ab5a3ba52478309e35efcc0cb5325c2",
+    "lib/lite_sim.py": "6ceb0800efa32bd052e29872a934b84d71da2eba371dc5652d8060cb4de5d21d",
+    "lib/verify_deadline.py": "e96a0827392b96967a313a9380a66129be38857ebd5c30dd0a87307558ccedbf",
+    "lib/sched_research.py": "9ddb0956f3b97ebff3670572bd4762b6182a5f5f3d696c3c758ad143b5df9af8",
+    "lib/record_quality.py": "5759fa2b21780e06eca68d8e8460dcd3c3fc525b45326d3926b348205aa71055",
+    "lib/crossdock_transfer.py": "1daf2fe7eaa48c143d2e018e1bcc0e13873e1d60a8b73812afde2de68e6629f5",
+    "lib/sched_standin.py": "b3213c1ce6f3a9ef59102d34742590b3e73a8bf6a81db01da181abec8b53c471",
+    "lib/sched_ppo_webots.py": "dd2efca366e40889dd5107f27c43d3d6fa9e9e1cd5572e0becaa599a43c85906",
+    "lib/sched_rollout.py": "40c7eba4a800d023b881df7efc7f51439a126cd98c8318e43d1236d1daf0ab49",
+    "lib/supply_costs.py": "ce071b9abd060dbbb3f1f759e203add4c93784fc69ad95a5043f10b3d2279830",
+    "lib/sched_supply.py": "d7b7d17bee0c40b3db1ab896b93c3457bd885ff2247583004d2964542c57cdb2",
+    "lib/chain_bound.py": "a98ef20f9dbf69168e776cb37bc5e08416b4cd38404f5a90a8fdc4f60e005d89",
+    "lib/sched_ppo_weights.py": "7b467fb1a2c38fa55e42eccb68f7d3da2379f5f31ab474ceb9bb4ce004e1496d",
+    "lib/sched_distil.py": "c17b75f1ae6f44f3507747a90d2cf206e36f42ba77165639f4e12c19e448f35b",
+    "lib/demand_inbound.py": "181c1ddf0d9d94fee96b6b86cd6677799249717f4798abd038d5ddb1cd89ab21",
+    "lib/sched_learned_hungarian.py": "01542774039b4c8ccbd91f77cf23139fbbf9fbcac70b2bad5b6f07661ecd617a",
+    "lib/wes_standin.py": "41985fd79a934a089e5f37c4d5a4d2a2e3e4ea47f6576a52b5cabb5127abbac4",
+    "lib/wes_runner.py": "124aca56e9ec49938f105ac62d6e9ef0d3ac8a228612143f32f30d9cf486a9cf",
+    "lib/sched_verify.py": "e6e3065ce80d0470388c0e24fc67a4b1734be98f9a4efb7c31f58198178c9a5d",
+    "lib/pick_recovery.py": "a62cda7685a0c0dbf4e8b8d0b505f1a9e4ed0d01785f745f166d4e9e7ec2aead",
+    "lib/sched_info.py": "9662f6e9df6107372f54175048ad244b9585e5f690e2d5cc69de8d72f6a5c8bc",
+    "tools/bound_study.py": "8cec9ae1dfda1d9897a1af07b04a089cb84abbb34781ca1ebd12cdff8e781b22",
+    "results/supply_yard_refine_20261213-150259.json.gz": "f577423dcd62aac654f4ab45dbe8112b5adabf38841355932e6a6b608653f968",
+    "tools/select_supply_policy.py": "de541556ed7070182b2222056935f77cc0e36042e88317b0dcfcffb24967266d"
+  },
+  "benchmark_controls": {
+    "outbound": {
+      "load_s": 0.0,
+      "turnaround_s": 0.0
+    },
+    "belt": {
+      "speed_mps": 1.0,
+      "unload_s": 0.5
+    },
+    "verify_deadline_s": 600,
+    "sim": {
+      "passive": "report"
+    }
+  },
+  "limitations": [
+    "Selected on two tuning dates only; validation has not yet run.",
+    "Performance refers to LiteSim. In-transit conversion is not supported in Webots.",
+    "Demand-based unloading, if enabled, assumes arbitrary access inside an arrived truck.",
+    "Yard selection (demand_yard), if enabled, chooses among arrived trucks only and is not supported in Webots."
+  ]
+}

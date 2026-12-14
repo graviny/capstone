@@ -74,7 +74,11 @@ class WES:
         self.wms.update_robots(t, robots)
         from pick_recovery import decisions
         recovery = decisions(self.wms.view) if self.wms.cooperative_replan else []
-        self._accept(recovery or self.sched.plan(self.wms.view))
+        conversions = []
+        if self.wms.dynamic_cross_dock_transit:
+            from supply_costs import conversion_decisions
+            conversions = conversion_decisions(self.wms.view)
+        self._accept(conversions or recovery or self.sched.plan(self.wms.view))
         out, self.out = self.out, []
         return out
 
@@ -85,6 +89,11 @@ class WES:
             sent = self.wms.apply_decision(d)
             if sent is not None:
                 self.out.append(sent)
+
+    def look_skip_ok(self, mode, window_s, slot, phase, item, t):
+        """look_skip (lib/look_rule.py) on the WMS record of slot, for the Webots supervisor."""
+        from look_rule import skip_ok
+        return skip_ok(mode, window_s, self.wms.rec.get(slot), self.wms.slots[slot]["kind"], phase, item, t)
 
     def record_snapshot(self):
         self.wms.flush()

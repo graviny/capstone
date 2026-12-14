@@ -1,0 +1,41 @@
+{
+ "name": "supply_holdout_inputs",
+ "split": "experiments/split_holdout.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "mixed": {
+   "folder": "logs/supply_holdout_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  },
+  "hidden": {
+   "folder": "logs/supply_holdout_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01,
+   "generator": {
+    "layout": "large",
+    "transports": 14,
+    "truck_cartons": 24,
+    "truck_min_gap": 60.0
+   }
+  }
+ },
+ "notes": [
+  "Large-layout scenarios of the reserved Sep-Oct 25 days (experiments/split_holdout.json), same generator overrides as holdout_study lrg sets; for the one-time final evaluation of the supply study."
+ ]
+}

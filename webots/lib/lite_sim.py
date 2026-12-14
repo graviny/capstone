@@ -58,6 +58,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "lib"))
 from nav import NEIGHBORS, GridMap  # noqa: E402
+import look_rule  # noqa: E402
 from record_quality import RecordQuality
 from research_metrics import FlowMetrics, order_metrics, task_metrics
 
@@ -91,7 +92,8 @@ def distance_field(grid, goal):
 
 class LiteSim:
     def __init__(self, cfg, wes, dt=0.5, slowdown=1.0, leg_s=2.0, yield_s=1.0, grid=None, fields=None, event_sink=None,
-                 passive=None, passive_side="both", read_fail_p=0.0, route="short", route_tau=600.0):
+                 passive=None, passive_side="both", read_fail_p=0.0, route="short", route_tau=600.0,
+                 look_skip=None, look_skip_s=120.0, onsite_scan=0, onsite_scan_s=None):
         """grid, fields: pass the same GridMap and dict to many episodes of one layout, so the
         distance fields are computed once. passive: None, "measure" or "report" (module docstring).
         route="stale": of the equally short routes of a leg, the one passing the most rack slots whose record
@@ -103,8 +105,32 @@ class LiteSim:
         if route not in ("short", "stale", "risk"):
             raise ValueError(f"route: {route}")
         self.cfg, self.wes, self.dt = cfg, wes, dt
+        if (cfg.get('demand_inbound') or cfg.get('demand_yard')) and not hasattr(wes,'wms'):
+            raise ValueError('demand_inbound requires WMS records and arrived ASN')
         self.passive, self.passive_side, self.read_fail_p = passive, passive_side, float(read_fail_p)
         self.route, self.route_tau = route, float(route_tau)
+        # look_skip (needs passive reads): the stop-and-look at a source/destination is skipped, the label check
+        # itself still happens at that moment (so a wrong record is still caught there).
+        #   "confirmed": only if the WMS had that slot confirmed by a read within look_skip_s and the record
+        #                matches what the task expects (the item at a source, empty at a destination)
+        #   "approach":  always (optimistic bound: the label is always read on the final approach)
+        #   "confirmed_lane": "confirmed", and an outbound lane destination recorded empty also counts (lanes are
+        #                robot-only: the worker errors move rack cartons, a lane slot is emptied by its truck)
+        if look_skip not in look_rule.MODES:
+            raise ValueError(f"look_skip: {look_skip}")
+        if look_skip and passive is None:
+            raise ValueError("look_skip needs passive reads")
+        self.look_skip, self.look_skip_s = look_skip, float(look_skip_s)
+        self.look_stats = {"looks": 0, "skipped": 0}
+        # onsite_scan=N: a robot whose source label does not match looks one more time (look_s) at the N slots on
+        # each side of it on the same rack face, before reporting the exception, and reports what it sees.
+        # Slots reserved by other tasks are not reported (like passive_skip_reserved).
+        self.onsite_scan = int(onsite_scan)
+        # onsite_scan_s: how long the scan takes (default look_s). The Webots agent turns to each neighbour within
+        # read_m (2 either side on the large layout) and takes about 3 s for that.
+        self._onsite_scan_s = None if onsite_scan_s is None else float(onsite_scan_s)
+        self.onsite_stats = {"scans": 0, "observed": 0}
+        self._face_ids = None
         self.route_stats = {"legs": 0, "changed": 0}
         self._read_rng = random.Random(f"{cfg.get('seed', 0)}:passive-reads")
         self.event_sink = event_sink
@@ -150,6 +176,7 @@ class LiteSim:
                 o["units"] += ln["qty"]
         self.trucks = sorted(cfg["inbound"]["trucks"], key=lambda tr: tr["arrive_t"])
         self.next_truck, self.dock, self.unload_at = 0, None, 0.0
+        self.docked, self.yard_waits = set(), []        # demand_yard: truck indices docked, s waited
         self.zones = self.belt_cfg["zones"]
         self.zone_x = {z: self.slots[z]["pos"][0] for z in self.zones}
         self.belt = []
@@ -157,7 +184,7 @@ class LiteSim:
         self.lane_state = {r: {"present": True, "loading_until": None, "back_at": None} for r in self.lanes}
         self.quality = RecordQuality()
         self.n = {"events": 0, "released": 0, "shipped": 0, "mis_shipped": 0, "missed_cutoffs": 0,
-                  "shipments": 0, "staged_in": 0}
+                  "shipments": 0, "staged_in": 0, 'unloaded':0}
         self.counts = {}
         self.unit_wait = {}                # order -> release times of its units not shipped yet
         self.unit_leads = []               # release -> shipped, s, per shipped unit
@@ -427,6 +454,13 @@ class LiteSim:
     def on_decision(self, d, t):
         r = self.robots[d["robot_id"]]
         action = d["action"]
+        if action == 'CROSSDOCK':
+            if (not r['task'] or r['task']['task_id']!=d['task_id'] or not r['holding']
+                    or r['phase']!='go_dst' or self.sku_of[r['holding']]!=d['task']['item_id']):
+                raise RuntimeError('stale dynamic crossdock transfer')
+            r['task']=dict(d['task'])
+            self.go_slot(r,r['task']['destination'],'go_dst',t)
+            return
         if action == "TRIP":                   # several PICKs: pick them in this order, then drop at the lanes
             if r["task"] is not None or r["cargo"]:
                 for leg in d["tasks"]:
@@ -471,6 +505,49 @@ class LiteSim:
             else:
                 self.finish(r, t)
 
+    def onsite_report(self, r, task, t):
+        """End of an onsite scan: report the neighbours, then the exception (as look_src would have)."""
+        sid, rid, tid = task["source"], r["id"], task["task_id"]
+        if self._face_ids is None:
+            faces = {}
+            for x, sl in self.slots.items():
+                if sl["kind"] == "rack":
+                    faces.setdefault(sl["face"], []).append(x)
+            self._face_ids = {f: sorted(ids) for f, ids in faces.items()}
+        ids = self._face_ids[self.slots[sid]["face"]]
+        k = ids.index(sid)
+        rec = self.wes.wms.rec if hasattr(self.wes, "wms") else {}
+        self.onsite_stats["scans"] += 1
+        for j in range(max(0, k - self.onsite_scan), min(len(ids), k + self.onsite_scan + 1)):
+            other = ids[j]
+            if other == sid or (other in rec and rec[other]["reserved_by"] is not None):
+                continue
+            self.onsite_stats["observed"] += 1
+            self.emit({"type": "OBSERVATION_RESULT", "robot_id": rid, "slot": other,
+                       "observed": self.gt_sku(other) or "EMPTY", "source": "onsite"}, t)
+        seen = self.gt_sku(sid) or "EMPTY"
+        if seen == task["item_id"]:                # put back meanwhile: pick it after all
+            r.update(phase="pick", timer=t + self.nav["act_s"])
+            return
+        self.emit({"type": "SHORT_PICK" if seen == "EMPTY" else "ITEM_MISMATCH", "robot_id": rid,
+                   "task_id": tid, "slot": sid, "item_id": task["item_id"], "observed": seen}, t)
+        self.wait(r, t)
+
+    def skip_look(self, r, t):
+        if r["phase"] not in ("look_src", "look_dst"):
+            return False
+        self.look_stats["looks"] += 1
+        if not self.look_skip:
+            return False
+        task = r["task"]
+        sid = task["source"] if r["phase"] == "look_src" else task["destination"]
+        rec = self.wes.wms.rec.get(sid) if hasattr(self.wes, "wms") else None
+        if not look_rule.skip_ok(self.look_skip, self.look_skip_s, rec, self.slots[sid]["kind"], r["phase"],
+                                 task["item_id"], t):
+            return False
+        self.look_stats["skipped"] += 1
+        return True
+
     def phase_end(self, r, t):
         """What agent.py does when a phase is over (arrived, looked, picked, placed)."""
         task, phase, rid = r["task"], r["phase"], r["id"]
@@ -481,7 +558,10 @@ class LiteSim:
         if phase.startswith("go_"):
             self.stop(r, t)
             r["phase"] = phase.replace("go_", "look_")
-            r["timer"] = t + self.per["look_s"]
+            r["timer"] = t + (0.0 if self.skip_look(r, t) else self.per["look_s"])
+            return
+        if phase == "scan":
+            self.onsite_report(r, task, t)
             return
         sid = task["destination"] if phase in ("look_dst", "look_verify", "place") else task["source"]
         seen = self.gt_sku(sid) or "EMPTY"
@@ -495,6 +575,9 @@ class LiteSim:
         elif phase == "look_src":
             if seen == task["item_id"]:
                 r.update(phase="pick", timer=t + self.nav["act_s"])
+            elif self.onsite_scan and r["trip"] is None and self.slots[sid]["kind"] == "rack":
+                r.update(phase="scan", timer=t + (self.per["look_s"] if self._onsite_scan_s is None
+                                                  else self._onsite_scan_s))
             else:
                 self.emit({"type": "SHORT_PICK" if seen == "EMPTY" else "ITEM_MISMATCH", "robot_id": rid,
                            "task_id": tid, "slot": sid, "item_id": task["item_id"], "observed": seen}, t)
@@ -586,7 +669,24 @@ class LiteSim:
             self.emit({"type": "ORDER_RELEASED", "wave": w["wave"], "lines": w["lines"]})
 
         bc = self.belt_cfg
-        if self.dock is None and self.next_truck < len(self.trucks) and self.trucks[self.next_truck]["arrive_t"] <= t:
+        if self.dock is None and self.cfg.get('demand_yard'):
+            # Yard: of the trucks already arrived and not docked, the one covering most released
+            # shortage (demand_inbound.yard_index); same arrival times and cartons, FIFO on ties.
+            waiting = [i for i, tr in enumerate(self.trucks) if i not in self.docked and tr["arrive_t"] <= t]
+            if waiting:
+                from demand_inbound import yard_index
+                pick = waiting[yard_index(self.wes.wms.view, [[c["sku"] for c in self.trucks[i]["cartons"]]
+                                                                for i in waiting],
+                                          float(self.cfg.get('demand_yard_ready', 0.)))]
+                tr = self.trucks[pick]
+                self.docked.add(pick)
+                self.yard_waits.append(t - tr["arrive_t"])
+                self.dock = {"truck": tr["truck"], "queue": list(tr["cartons"])}
+                self.next_truck += 1
+                self.unload_at = t
+                self.emit({"type": "TRUCK_ARRIVED", "truck": tr["truck"],
+                           "asn": [{"lpn": c["lpn"], "item": c["sku"]} for c in tr["cartons"]]})
+        elif self.dock is None and self.next_truck < len(self.trucks) and self.trucks[self.next_truck]["arrive_t"] <= t:
             tr = self.trucks[self.next_truck]
             self.dock = {"truck": tr["truck"], "queue": list(tr["cartons"])}
             self.next_truck += 1
@@ -596,7 +696,14 @@ class LiteSim:
         if self.dock is not None:
             entry_clear = all(b["x"] > bc["x_entry"] + bc["gap_m"] for b in self.belt)
             if self.dock["queue"] and t >= self.unload_at and entry_clear:
-                c = self.dock["queue"].pop(0)
+                index=0
+                if self.cfg.get('demand_inbound'):
+                    from demand_inbound import next_index
+                    index=next_index(self.wes.wms.view,[c['lpn'] for c in self.dock['queue']])
+                c = self.dock["queue"].pop(index)
+                self.n['unloaded']+=1
+                if self.cfg.get('demand_inbound'):
+                    self.emit(dict(type='INBOUND_UNLOADED',lpn=c['lpn'],reordered=index!=0))
                 self.belt.append({"lpn": c["lpn"], "x": bc["x_entry"]})
                 self.unload_at = t + bc["unload_s"]
             if not self.dock["queue"]:
@@ -693,6 +800,10 @@ class LiteSim:
             if d["action"] == "EXECUTE":
                 self.task_dest[d["task_id"]] = d["task"].get("destination")
                 self.task_src[d["task_id"]] = d["task"].get("source")
+            elif d['action']=='CROSSDOCK':
+                tk=d['task']
+                self.task_dest[tk['task_id']]=tk.get('destination')
+                self.task_src[tk['task_id']]=tk.get('source')
             elif d["action"] == "TRIP":
                 for leg in d["tasks"]:
                     self.task_dest[leg["task_id"]] = leg.get("destination")
@@ -787,6 +898,9 @@ class LiteSim:
             "mis_shipped": self.n["mis_shipped"], "outbound_trucks": self.n["shipments"],
             "missed_cutoffs": self.n["missed_cutoffs"], "inbound_trucks_arrived": self.next_truck,
             "inbound_staged": self.n["staged_in"], "cartons_on_belt_at_end": len(self.belt),
+            'inbound_unloaded':self.n['unloaded'], 'look_stats': dict(self.look_stats), 'onsite_stats': dict(self.onsite_stats),
+            'yard_wait_mean_s': sum(self.yard_waits)/len(self.yard_waits) if self.yard_waits else None,
+            'yard_wait_max_s': max(self.yard_waits) if self.yard_waits else None,
             "events": self.counts, "diagnostics": {},
             "record_mismatch_at_end": sum(1 for s, v in rec.items() if v != self.gt_sku(s)),
             "record_quality": self.quality.summary(t),

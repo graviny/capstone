@@ -9,6 +9,15 @@ Roles
   Passive reads (scenario key "passive_reads": true): a transport also reports the rack labels
   its camera passes while it works (OBSERVATION_RESULT, source "passive"), at most once per slot
   every PASSIVE_REPEAT_S, with the patrol's reading rule (near the camera axis, within read_m).
+  look_skip (scenario keys "look_skip", "look_skip_s"; lib/look_rule.py): on arriving at a source /
+  destination the robot asks the supervisor (LOOK_ASK) whether the WMS had that slot confirmed just
+  now; if so it reads the label as soon as it faces the slot, without the look_s pause.
+  onsite_scan (scenario key "onsite_scan": N): when the source label does not match, the robot turns in
+  place to each slot of the same rack face up to N either side that is within read_m of it, reads its
+  label once facing it (one camera frame) and reports it (OBSERVATION_RESULT, source "onsite"), then
+  turns back and reads the source again (the carton may have been put back meanwhile).
+  CROSSDOCK (dynamic_cross_dock_transit): the carton this robot carries to a shelf goes to an
+  outbound lane instead, under the PICK task in the decision.
 
 A robot only knows what its camera shows (labels within read_m); the supervisor
 checks that a pick / place is physically possible. A robot does not notice a
@@ -143,6 +152,17 @@ def main():
     parked, idle_since = False, None
     plan_retries, act_retries = 0, 0
     aside, aside_until, aside_ready, aside_replan = None, 0.0, 0.0, False
+    look_skip = bool(cfg.get("look_skip"))
+    look_fast = False                  # the supervisor said this look may skip the look_s pause
+    frame_s = 4 * dt / 1000.0          # one camera frame (recognition period)
+    scan_queue, scan_t0 = [], 0.0
+    onsite_n = int(cfg.get("onsite_scan", 0))
+    face_ids = {}
+    for s in sorted(rack_slots, key=lambda s: s["id"]):
+        face_ids.setdefault(s["face"], []).append(s["id"])
+    # dynamic_cross_dock_transit: the WMS converts a carried carton only while the robot is driving to the shelf,
+    # so the robot also reports when it gets there
+    report_looks = bool(cfg.get("dynamic_cross_dock_transit"))
 
     def set_goal(x, y, target):
         nonlocal goal, blocked_since
@@ -217,8 +237,22 @@ def main():
                           if j in poses and math.hypot(p[0] - poses[j][0], p[1] - poses[j][1]) > MOVING_M}
                 poses = new_poses
                 prio = {int(k): v for k, v in msg.get("prio", {}).items()}
+            elif kind == "LOOK_REPLY":
+                if (msg["ok"] and task is not None and msg["task_id"] == task["task_id"] and phase == msg["phase"]
+                        and msg["slot"] == (task["source"] if phase == "look_src" else task["destination"])):
+                    look_fast = True       # the look ends as soon as the robot faces the slot (motion, below)
             elif kind == "DECISION":
                 action = msg["action"]
+                if action == "CROSSDOCK":
+                    new = msg["task"]
+                    if (task is not None and msg["task_id"] == task["task_id"] and holding == new["item_id"]
+                            and phase in ("go_dst", "look_dst", "place") and not waiting_act):
+                        task = dict(new)
+                        go_slot(x, y, task["destination"], "go_dst")
+                        print(f"[robot_{rid}] crossdock -> {task['task_id']} {task['destination']}")
+                    else:
+                        event("TASK_FAILED", task_id=new["task_id"], reason="CROSSDOCK_STALE")
+                    continue
                 if action == "EXECUTE":
                     if task is None:
                         start(msg, x, y)
@@ -286,6 +320,34 @@ def main():
                 continue
             phase = {"go_src": "look_src", "go_dst": "look_dst", "go_verify": "look_verify"}[phase]
             timer = t + per["look_s"]
+            look_fast = False
+            if look_skip and phase in ("look_src", "look_dst"):
+                send("LOOK_ASK", task_id=task["task_id"], phase=phase, item=task["item_id"],
+                     slot=task["source"] if phase == "look_src" else task["destination"])
+            if report_looks:
+                state()
+        elif phase == "scan" and t >= timer:
+            # onsite scan: facing the current target for one camera frame -> read it, then the next one
+            if scan_queue:
+                o = slots[scan_queue.pop(0)]
+                if visible(o, x, y, yaw, fov / 2):
+                    event("OBSERVATION_RESULT", slot=o["id"], observed=observe(o, objs), source="onsite")
+                    scan_stats[0] += 1
+                else:
+                    scan_stats[1] += 1
+                face_point = slots[scan_queue[0]]["pos"] if scan_queue else slots[task["source"]]["pos"]
+                timer = t + frame_s
+            else:
+                send("SCAN", observed=scan_stats[0], not_visible=scan_stats[1], seconds=round(t - scan_t0, 2))
+                s = slots[task["source"]]
+                seen = observe(s, objs) if visible(s, x, y, yaw, fov / 2) else "UNREADABLE"
+                if seen == task["item_id"]:            # put back meanwhile: pick it after all
+                    phase, timer = "pick", t + nav["act_s"]
+                else:
+                    event("SHORT_PICK" if seen == "EMPTY" else "ITEM_MISMATCH", task_id=task["task_id"],
+                          slot=s["id"], item_id=task["item_id"], observed=seen)
+                    phase = "wait"
+                    state()
         elif phase in ("look_src", "look_dst", "look_verify") and t >= timer:
             sid = {"look_src": task["source"], "look_dst": task["destination"],
                    "look_verify": task["destination"]}[phase]
@@ -298,6 +360,16 @@ def main():
             elif phase == "look_src":
                 if seen == task["item_id"]:
                     phase, timer = "pick", t + nav["act_s"]
+                elif onsite_n and s["kind"] == "rack" and seen != "UNREADABLE":
+                    ids = face_ids[s["face"]]
+                    k = ids.index(sid)
+                    scan_queue = [o for o in ids[max(0, k - onsite_n):k + onsite_n + 1] if o != sid
+                                  and math.hypot(slots[o]["pos"][0] - x, slots[o]["pos"][1] - y) <= per["read_m"]]
+                    scan_queue.sort(key=lambda o: abs(slots[o]["pos"][0] - s["pos"][0]))
+                    scan_stats, scan_t0 = [0, 0], t
+                    phase, timer = "scan", t + frame_s
+                    if scan_queue:
+                        face_point = slots[scan_queue[0]]["pos"]
                 else:
                     event("SHORT_PICK" if seen == "EMPTY" else "ITEM_MISMATCH", task_id=task["task_id"],
                           slot=sid, item_id=task["item_id"], observed=seen)
@@ -377,13 +449,17 @@ def main():
                 else:
                     drive(0.0 if close else 0.5, 1.5 * err)
                 continue
-        if phase in ("look_src", "look_dst", "look_verify", "pick", "place"):
+        if phase in ("look_src", "look_dst", "look_verify", "pick", "place", "scan"):
             # Turn so the slot is on the camera side (left).
             fx, fy = face_point
             err = wrap(math.atan2(fy - y, fx - x) - CAM_YAW - yaw)
             drive(0.0, 0.0 if abs(err) < 0.08 else math.copysign(0.3, err))
+            if phase == "scan" and abs(err) >= 0.08:
+                timer = t + frame_s            # read once facing the target for a camera frame
             if phase.startswith("look") and abs(err) >= 0.08:
                 timer = t + per["look_s"]      # look only once facing the slot
+            elif phase.startswith("look") and look_fast:
+                timer = min(timer, t)          # look_skip: read the label now, without the look_s pause
             continue
         if phase == "wait" or not path:
             drive(0.0, 0.0)

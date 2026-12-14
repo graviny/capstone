@@ -133,6 +133,12 @@ def make_sched(policy, cfg, model=None):
         return sched_learned.Scheduler(cfg, weights=[sched_learned.HEURISTIC.get(f, 0.0) for f in sched_learned.FEATURES])
     if policy == "H":
         return sched_hungarian.Scheduler(cfg)
+    if policy == "supply_H":
+        import sched_supply
+        return sched_supply.Scheduler(cfg)
+    if policy == "supply_cem":                 # the paper's learned score (+ lib/flow_costs.py when set)
+        import sched_supply
+        return sched_supply.LearnedFlow(cfg, weights(model))
     if policy in ROLLOUT:                 # lookahead over H (lib/sched_rollout.py)
         return sched_rollout.Rollout(sched_hungarian.Scheduler(cfg), cfg, **ROLLOUT[policy])
     if policy.startswith("batch_"):       # batch picking over H: batch_fcfs / _seed / _region / _acc (lib/sched_batch.py)
@@ -343,6 +349,9 @@ def run(job):
             row["pick_recovery"] = {k: sim.wes.wms.counts.get(k, 0) for k in (
                 "cooperative_source_invalidated", "cooperative_rerouted", "cooperative_requeued",
                 "recovery_cross_dock_assigned")}
+            row["supply_controls"] = {k: sim.wes.wms.counts.get(k, 0) for k in (
+                "demand_putaway_assigned", "dynamic_cross_dock_assigned", "dynamic_cross_dock_converted",
+                "demand_slot_selected",'demand_inbound_unloaded','demand_inbound_reordered')}
         rm, a = s["research_metrics"], probe.acc
         n = max(1, a["samples"])
         transport = [b for r, b in s["robot_busy_share"].items() if s["robot_roles"][r] == "transport"]
@@ -351,6 +360,9 @@ def run(job):
             processed=rm["units_processed"], mis_processed=rm["mis_processed"], mis_shipped=s["mis_shipped"],
             missed_cutoffs=s["missed_cutoffs"],
             released=s["units_released"], shipped=s["units_shipped"],
+            inbound_staged=s['inbound_staged'],inbound_unloaded=s.get('inbound_unloaded'),
+            yard_wait_mean_s=s.get('yard_wait_mean_s'),look_stats=s.get('look_stats'),onsite_stats=s.get('onsite_stats'),yard_wait_max_s=s.get('yard_wait_max_s'),
+            inbound_trucks_arrived=s['inbound_trucks_arrived'],
             processing_backlog_auc_s=rm.get("unit_processing_backlog_auc_s"),
             processing_backlog_end=rm.get("unit_processing_backlog_at_end"),
             backlog_auc_s=rm.get("unit_backlog_auc_s"),
