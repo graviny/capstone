@@ -64,7 +64,10 @@ ROLLOUT_DATA = ROOT / "results" / "rollout_data"   # roll_b's options and values
 # probe v9 candidates on top of batch picking (lib/sched_batch.py): late lane binding, dual command, idle placement
 BX = {"bx_late3": {"rule": "fcfs", "cap": 3, "late": True}, "bx_late5": {"rule": "fcfs", "cap": 5, "late": True},
       "bx_dual": {"rule": "fcfs", "cap": 3, "dual": True}, "bx_stay": {"rule": "fcfs", "cap": 3, "stage": "stay"},
-      "bx_stage": {"rule": "fcfs", "cap": 3, "stage": "aisle"}}
+      "bx_stage": {"rule": "fcfs", "cap": 3, "stage": "aisle"},
+      # probe v10: zone picking (2 / 4 bands of rack rows) and order-first batching
+      "bx_zone2": {"rule": "fcfs", "cap": 3, "zones": 2}, "bx_zone4": {"rule": "fcfs", "cap": 3, "zones": 4},
+      "bx_order": {"rule": "order", "cap": 3}}
 _cache = {}
 
 
@@ -355,6 +358,7 @@ def run(job):
             processing_backlog_end=rm.get("unit_processing_backlog_at_end"),
             backlog_auc_s=rm.get("unit_backlog_auc_s"),
             unit_lead_s=s.get("unit_lead_s"), order_lead_all_s=s.get("order_lead_all_s"),
+            order_tardiness_s=s.get("order_tardiness_s"), orders_completed=s.get("orders_completed"),
             busy_share=sum(transport) / len(transport) if transport else None,
             idle_mean=a["idle"] / n, feasible_mean=a["feasible"] / n,
             idle_with_work_share=a["idle_with_work"] / n, no_work_share=a["no_work"] / n,

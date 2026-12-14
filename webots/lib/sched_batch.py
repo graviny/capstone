@@ -7,6 +7,7 @@ drops each at its lane, nearest first; lib/lite_sim.py, lib/wms.py). Which PICKs
     region  as seed, but PICKs for the seed's outbound region first (one lane area to drop at)
     acc     as seed, but a shelf whose record is unconfirmed (never confirmed, or changed since) counts risk_m metres
             farther: risky sources are left to single trips, so a wrong record breaks fewer trips
+    order   PICKs of the seed's order first (an order leaves in one trip), then its outbound region, then the oldest
 
 Options (probe v9):
     late=True   late lane binding: a trip's PICKs get no lane slot when the trip is sent (so a full lane does not
@@ -16,6 +17,10 @@ Options (probe v9):
     dual=True   putaway then pick (dual command): when a robot is sent on a PUTAWAY, the startable PICK whose shelf is
                 nearest the putaway's destination is kept for it (hidden from the other robots); when the robot is free
                 it starts its next trip from that PICK.
+    zones=Z     zone picking (probe v10): the rack rows are split into Z bands and robot i works band i % Z. A trip's
+                PICKs come from shelves of the robot's band: the base policy's first PICK is moved to an in-band shelf
+                of the same item, or swapped for the oldest PICK that has one; if none, the robot takes the base
+                choice anyway (overflow), so a robot never waits for its band.
 
 The base policy (H by default) decides everything else (which robot, putaways, checks). Picks are visited nearest
 first from the robot. Lite simulator only (the Webots robots carry one carton).
@@ -29,18 +34,28 @@ import math
 
 from verify_deadline import _View
 
-RULES = ("fcfs", "seed", "region", "acc")
+RULES = ("fcfs", "seed", "region", "acc", "order")
 ACTIVE = ("ASSIGNED", "IN_PROGRESS", "ON_HOLD")
 
 
 class Batch:
-    def __init__(self, base, cfg, rule="seed", cap=3, risk_m=5.0, late=False, dual=False):
+    def __init__(self, base, cfg, rule="seed", cap=3, risk_m=5.0, late=False, dual=False, zones=0):
         if rule not in RULES:
             raise ValueError(f"rule: {rule}")
         self.base, self.rule, self.cap, self.risk_m = base, rule, int(cap), float(risk_m)
-        self.late, self.dual = bool(late), bool(dual)
-        self.name = f"batch-{rule}{self.cap}{'-late' if late else ''}{'-dual' if dual else ''}-{base.name}"
-        self.stats = {"trips": 0, "trip_picks": 0, "single_picks": 0, "lane_reroutes": 0, "chains": 0, "chain_used": 0}
+        self.late, self.dual, self.zones = bool(late), bool(dual), int(zones)
+        self.name = (f"batch-{rule}{self.cap}{'-late' if late else ''}{'-dual' if dual else ''}"
+                     f"{f'-zone{self.zones}' if self.zones else ''}-{base.name}")
+        self.stats = {"trips": 0, "trip_picks": 0, "single_picks": 0, "lane_reroutes": 0, "chains": 0, "chain_used": 0,
+                      "zone_moved": 0, "zone_swapped": 0, "zone_overflow": 0}
+        self.zone_of_slot, self.zone_of_robot = {}, {}
+        if self.zones:
+            racks = [sl for sl in cfg["slots"] if sl["kind"] == "rack"]
+            rows = sorted({round(sl["pos"][1], 2) for sl in racks})
+            band = {y: min(self.zones - 1, k * self.zones // len(rows)) for k, y in enumerate(rows)}
+            self.zone_of_slot = {sl["id"]: band[round(sl["pos"][1], 2)] for sl in racks}
+            self.zone_of_robot = {r["id"]: i % self.zones for i, r in enumerate(
+                [r for r in cfg["robots"] if r["role"] == "transport"])}
         self.need = {}            # task id -> robot id: trip cartons waiting for a lane slot (late)
         self.chain = {}           # robot id -> PICK task id kept for it (dual)
 
@@ -107,8 +122,22 @@ class Batch:
             out += self.assign_lanes(s, set(taken))
         return out
 
-    def endpoints_of(self, s, task, taken):
-        """(source, lane slot) of a PICK; with late lane binding the lane slot may be None."""
+    def zone_source(self, s, item, zone, taken):
+        """The item's recorded shelf in the zone nearest the outbound side, or None."""
+        cands = [sid for sid in s.slots_with(item, exclude=taken) if self.zone_of_slot.get(sid) == zone]
+        return min(cands, key=lambda sid: s.dist(s.pos(sid), s.out_xy)) if cands else None
+
+    def endpoints_of(self, s, task, taken, zone=None):
+        """(source, lane slot) of a PICK; with late lane binding the lane slot may be None; with a zone, the source is
+        a shelf of that zone (None if the item has none there)."""
+        if zone is not None:
+            src = self.zone_source(s, task["item_id"], zone, taken)
+            if src is None:
+                return None
+            if self.late:
+                return (src, None)
+            dst = s.lane_free_slot(task["region"], exclude=taken)
+            return (src, dst) if dst else None
         if self.late:
             src = self.base.source_of(s, task["item_id"], exclude=taken)
             return (src, None) if src else None
@@ -123,6 +152,11 @@ class Batch:
             seed = s.task(d["task_id"])
             if seed is None or seed["task_type"] != "PICK" or not d.get("source"):
                 continue
+            zone = self.zone_of_robot.get(d["robot_id"]) if self.zones else None
+            if zone is not None and self.zone_of_slot.get(d["source"]) != zone:
+                d, seed = self.zone_seed(s, d, seed, zone, taken, used, out, i)
+                if self.zone_of_slot.get(d["source"]) != zone:
+                    zone = None                           # overflow: this trip works where the base choice is
             if pool is None:
                 if self.late:
                     # PICKs whose carton is on a shelf now (lane slots do not matter yet), oldest first, 30 at most
@@ -144,7 +178,7 @@ class Batch:
                 for t in pool:
                     if t["task_id"] in used or any(t["task_id"] == x[0]["task_id"] for x in legs):
                         continue
-                    ep = self.endpoints_of(s, t, taken)
+                    ep = self.endpoints_of(s, t, taken, zone)
                     if ep is None:
                         continue
                     key = self.key(s, seed, legs, t, ep)
@@ -173,6 +207,36 @@ class Batch:
             self.stats["trips"] += 1
             self.stats["trip_picks"] += len(order)
         return out
+
+    def zone_seed(self, s, d, seed, zone, taken, used, out, i):
+        """Move the base policy's first PICK into the robot's zone: the same item from an in-zone shelf, or else the
+        oldest startable PICK with an in-zone shelf. Returns the (possibly new) decision and its task."""
+        own = {d.get("source"), d.get("destination")} - {None}
+        free = taken - own
+        ep = self.endpoints_of(s, seed, free, zone)
+        if ep is not None:
+            nd = {**d, "source": ep[0], "destination": ep[1] if ep[1] else d.get("destination")}
+            self.stats["zone_moved"] += 1
+        else:
+            nd = None
+            for t in self.base.candidate_tasks(s, free):
+                if t["task_type"] != "PICK" or t["task_id"] in used:
+                    continue
+                ep = self.endpoints_of(s, t, free, zone)
+                if ep is not None:
+                    used.add(t["task_id"])
+                    nd = {"robot_id": d["robot_id"], "task_id": t["task_id"], "action": "EXECUTE", "source": ep[0],
+                          "destination": ep[1] if ep[1] else d.get("destination")}
+                    seed = t
+                    self.stats["zone_swapped"] += 1
+                    break
+            if nd is None:
+                self.stats["zone_overflow"] += 1
+                return d, seed
+        taken.difference_update(own)
+        taken.update(x for x in (nd["source"], nd["destination"]) if x)
+        out[i] = nd
+        return nd, seed
 
     def keep_picks(self, s, out, taken, used):
         """dual: for each robot sent on a PUTAWAY now, keep the startable PICK nearest the putaway's destination."""
@@ -207,6 +271,10 @@ class Batch:
             return (0 if t.get("region") == seed.get("region") else 1, near)
         if self.rule == "acc":
             return (near + (self.risk_m if self.risky(s, src) else 0.0),)
+        if self.rule == "order":
+            same = 0 if t.get("order") is not None and t.get("order") == seed.get("order") else \
+                1 if t.get("region") == seed.get("region") else 2
+            return (same, t["created_t"], near)
         return (near,)
 
 
