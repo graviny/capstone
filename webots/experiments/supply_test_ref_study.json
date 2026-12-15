@@ -1,0 +1,1579 @@
+{
+ "name": "supply_test_ref_v1",
+ "partial": "supply_test_ref_v1",
+ "bundle": "supply_test_ref",
+ "report": "supply_choices_report",
+ "split": "experiments/split_holdout.json",
+ "parts": [
+  "train"
+ ],
+ "scenario_seeds": {
+  "train": 42,
+  "validation": 43
+ },
+ "manifest_check": false,
+ "scenario_sets": {
+  "mixed": {
+   "folder": "logs/supply_holdout_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01
+  },
+  "hidden": {
+   "folder": "logs/supply_holdout_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  }
+ },
+ "policies": {
+  "team": "paper: team default WES (sched_verify), passive off",
+  "supply_cem": "paper CEM score (fault_large_cem_r0)",
+  "H": "paper: Hungarian distance matching, passive off"
+ },
+ "sample_s": 10,
+ "selection": "On tuning dates only: no wrong processing/shipping increase and no execution errors; maximize mean of fleet-relative throughput gains among candidates with worst-fleet gain >= -1%. Validation is not used to retune.",
+ "models": {
+  "supply_cem": "models/assign_weights_fault_large_cem_r0.json"
+ },
+ "variants": [
+  {
+   "name": "test_orig_r4_mixed_ref_team",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r4_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r4_mixed_ref_H",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r4_mixed_ref_team",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r4_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r4_mixed_ref_H",
+   "set": "mixed",
+   "robots": 4,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r4_hidden_ref_team",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r4_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r4_hidden_ref_H",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r4_hidden_ref_team",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r4_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r4_hidden_ref_H",
+   "set": "hidden",
+   "robots": 4,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r8_mixed_ref_team",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r8_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r8_mixed_ref_H",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r8_mixed_ref_team",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r8_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r8_mixed_ref_H",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r8_hidden_ref_team",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r8_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r8_hidden_ref_H",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r8_hidden_ref_team",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r8_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r8_hidden_ref_H",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r14_mixed_ref_team",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r14_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r14_mixed_ref_H",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r14_mixed_ref_team",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r14_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r14_mixed_ref_H",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r14_hidden_ref_team",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r14_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r14_hidden_ref_H",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r14_hidden_ref_team",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r14_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r14_hidden_ref_H",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r32_mixed_ref_team",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r32_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r32_mixed_ref_H",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r32_mixed_ref_team",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r32_mixed_ref_cem_passive",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r32_mixed_ref_H",
+   "set": "mixed",
+   "robots": 32,
+   "error": "mixed",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_orig_r32_hidden_ref_team",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r32_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_orig_r32_hidden_ref_H",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "orig",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   }
+  },
+  {
+   "name": "test_relax_r32_hidden_ref_team",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r32_hidden_ref_cem_passive",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "cem_passive",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  },
+  {
+   "name": "test_relax_r32_hidden_ref_H",
+   "set": "hidden",
+   "robots": 32,
+   "error": "hidden",
+   "mode": "H",
+   "baseline": "ref",
+   "phys": "relax",
+   "policies": [
+    "H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true
+   },
+   "belt": {
+    "speed_mps": 1.0,
+    "unload_s": 0.5
+   },
+   "outbound": {
+    "load_s": 0.0,
+    "turnaround_s": 0.0
+   }
+  }
+ ],
+ "profiles": {
+  "test": {
+   "days": {
+    "train": [
+     "2023-09-01",
+     "2023-09-05",
+     "2023-09-06",
+     "2023-09-07",
+     "2023-09-08",
+     "2023-09-10",
+     "2023-09-12",
+     "2023-09-13",
+     "2023-09-17",
+     "2023-09-19",
+     "2023-09-21",
+     "2023-09-25",
+     "2023-09-26",
+     "2023-09-29",
+     "2023-10-02",
+     "2023-10-03",
+     "2023-10-05",
+     "2023-10-06",
+     "2023-10-11",
+     "2023-10-12",
+     "2023-10-13",
+     "2023-10-16",
+     "2023-10-17",
+     "2023-10-18",
+     "2023-10-19"
+    ]
+   },
+   "env_seeds": [
+    0
+   ]
+  }
+ },
+ "test_dates": [
+  "2023-09-01",
+  "2023-09-05",
+  "2023-09-06",
+  "2023-09-07",
+  "2023-09-08",
+  "2023-09-10",
+  "2023-09-12",
+  "2023-09-13",
+  "2023-09-17",
+  "2023-09-19",
+  "2023-09-21",
+  "2023-09-25",
+  "2023-09-26",
+  "2023-09-29",
+  "2023-10-02",
+  "2023-10-03",
+  "2023-10-05",
+  "2023-10-06",
+  "2023-10-11",
+  "2023-10-12",
+  "2023-10-13",
+  "2023-10-16",
+  "2023-10-17",
+  "2023-10-18",
+  "2023-10-19"
+ ],
+ "notes": [
+  "Reference rungs added after the one-time test (2026-12-15) at the user's request, to read the test results against the paper's comparison: team default WES, paper CEM + passive reads, Hungarian without passive. All untuned, fixed before running; the frozen methods and their test numbers are unchanged and nothing is selected or retuned on these days. Same 25 days, physics, fleets and error sets as experiments/supply_test_study.json."
+ ]
+}
