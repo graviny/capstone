@@ -20,9 +20,16 @@ WES는 감독(supervisor)이 부르는 인터페이스 하나다. 실제 차량 
 
 실행 환경 변수(Webots 기준): `WES_MODULE=wes_runner WES_SCHEDULER=sched_supply_webots SUPPLY_POLICY=B VERIFY_POLICY=event`. scipy 필요.
 
-## 2. 최종 방법 (예약 날짜에서 평가)
+## 2. 넣을 것: 배정 + 지나가며 읽기 + 동적 직접 출고 + 확인 생략
 
-`SUPPLY_POLICY=B` + 아래 설정. 같은 기능을 CEM(`SUPPLY_POLICY=A` + passive)에 얹어도 같은 수준이었다(차이 0.5%p 이내).
+배정은 둘 중 하나를 고르고, 그 위 설정(아래 JSON)은 같다.
+
+| 배정 | 환경 변수 | 예약 날짜, 팀 기본 WES 대비 처리량 4/8/14/32대 |
+|---|---|---|
+| 헝가리안 (공식 최종) | `SUPPLY_POLICY=B` | 원래 +11.0/+10.8/+7.0/+1.0%, 완화 +12.3/+15.0/+11.7/+8.4% |
+| 논문 CEM (참고) | `SUPPLY_POLICY=A ASSIGN_WEIGHTS=models/assign_weights_fault_large_cem_r0.json` | 원래 +10.5/+10.7/+7.0/+0.8%, 완화 +12.0/+14.9/+11.7/+8.0% |
+
+두 배정의 차이는 0.5%p 이내다. 헝가리안은 학습 파일이 필요 없고, 이 조합은 Webots에서도 확인했다(CEM + 읽기 조합은 LiteSim에서만 실행).
 
 scenario.json 최상위 키(Webots 기준, `tools/webots_supply.py`가 이렇게 만든다):
 
@@ -35,7 +42,6 @@ scenario.json 최상위 키(Webots 기준, `tools/webots_supply.py`가 이렇게
 
 (LiteSim 실험 설정에서는 `sim: {"passive": "report", "look_skip": "confirmed_lane"}` + `wms: {...}`로 나뉘어 있다.)
 
-예약 날짜 25일, 팀 기본 WES 대비 처리량 4/8/14/32대: 원래 물리 +11.0/+10.8/+7.0/+1.0%, 완화 물리 +12.3/+15.0/+11.7/+8.4%.
 주의: 평가 조건은 지나가며 읽기 연구(bound-study)의 조건(초기 기록 오류 mixed 6.5% / hidden 20%, 트럭 24상자)이다. 논문 CEM의 학습 조건과 다르다.
 
 ## 3. 기능별 정리: 로봇에 필요한 것
