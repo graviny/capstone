@@ -9,6 +9,14 @@ Roles
   Passive reads (scenario key "passive_reads": true): a transport also reports the rack labels
   its camera passes while it works (OBSERVATION_RESULT, source "passive"), at most once per slot
   every PASSIVE_REPEAT_S, with the patrol's reading rule (near the camera axis, within read_m).
+  With "passive_occlusion": true, a passive read that sees no carton at the slot but another carton in front of
+  it on the line of sight (seen at a slant, e.g. from the end aisle) is not reported: the label is hidden, so
+  the slot cannot be called empty.
+  With "passive_empty_max_slant_deg": A, a passive read is not reported as EMPTY when the line of sight is more
+  than A degrees off the slot's facing direction (approach side), e.g. from the end aisle: too oblique to tell.
+  With "dst_recheck": true, a destination that looks taken is looked at once more after a look_s pause (standing
+  still, facing it) before DESTINATION_OCCUPIED is reported; with look_skip the first read is taken right as the
+  robot stops turning and can place a neighboring carton on the slot.
   look_skip (scenario keys "look_skip", "look_skip_s"; lib/look_rule.py): on arriving at a source /
   destination the robot asks the supervisor (LOOK_ASK) whether the WMS had that slot confirmed just
   now; if so it reads the label as soon as it faces the slot, without the look_s pause.
@@ -92,7 +100,8 @@ def main():
     for m in (left, right):
         m.setPosition(float("inf"))
         m.setVelocity(0.0)
-    v_max = nav["speed_mps"] / nav["wheel_radius"]
+    # mixed fleets: a robot's own speed_mps (scenario robots[]) overrides nav.speed_mps
+    v_max = float(me.get("speed_mps", nav["speed_mps"])) / nav["wheel_radius"]
 
     def drive(fwd, turn):
         left.setVelocity(max(-v_max, min(v_max, v_max * (fwd - turn))))
@@ -135,6 +144,36 @@ def main():
                 and math.hypot(o["pos"][0] - s["pos"][0], o["pos"][1] - s["pos"][1]) <= per["slot_match_m"]]
         return min(hits, key=lambda o: o["dist"])["item"] if hits else "EMPTY"
 
+    box_half = max(cfg["box_size"][0], cfg["box_size"][1]) / 2
+
+    def hidden_by_carton(s, objs, x, y):
+        """Another shelved carton lies between the camera and the slot (within a box half-width of the line)."""
+        dx, dy = s["pos"][0] - x, s["pos"][1] - y
+        d = math.hypot(dx, dy)
+        if d < 1e-6:
+            return False
+        ux, uy = dx / d, dy / d
+        for o in objs:
+            if o["z"] >= per["carried_z"]:
+                continue
+            ox, oy = o["pos"][0] - x, o["pos"][1] - y
+            along = ox * ux + oy * uy
+            if 0.0 < along < d - per["slot_match_m"] and abs(ox * uy - oy * ux) < box_half:
+                return True
+        return False
+
+    def slant_deg(s, x, y):
+        """Angle between the slot's facing direction (towards its approach point) and the slot->camera line."""
+        a = s.get("approach")
+        if not a:
+            return 0.0
+        nx, ny = a[0] - s["pos"][0], a[1] - s["pos"][1]
+        vx, vy = x - s["pos"][0], y - s["pos"][1]
+        dn, dv = math.hypot(nx, ny), math.hypot(vx, vy)
+        if dn < 1e-6 or dv < 1e-6:
+            return 0.0
+        return math.degrees(math.acos(max(-1.0, min(1.0, (nx * vx + ny * vy) / (dn * dv)))))
+
     poses, moving, prio = {}, set(), {}
     # docs: "task" = right of way by task (default for new worlds); "id" = lower id first (older scenarios).
     by_task = nav.get("traffic_priority", "id") == "task"
@@ -147,6 +186,9 @@ def main():
     k0 = patrol_ids.index(rid) * n_faces // len(patrol_ids) if rid in patrol_ids else 0
     sweep = {"face": None, "mode": None, "seen": set(), "k": k0 - 1}
     passive = me["role"] == "transport" and bool(cfg.get("passive_reads"))
+    passive_occl = bool(cfg.get("passive_occlusion"))
+    max_slant = cfg.get("passive_empty_max_slant_deg")
+    dst_recheck, rechecked = bool(cfg.get("dst_recheck")), False
     rack_slots = [s for s in slots.values() if s["kind"] == "rack"]
     last_read, next_read = {}, 0.0
     parked, idle_since = False, None
@@ -321,6 +363,7 @@ def main():
             phase = {"go_src": "look_src", "go_dst": "look_dst", "go_verify": "look_verify"}[phase]
             timer = t + per["look_s"]
             look_fast = False
+            rechecked = False
             if look_skip and phase in ("look_src", "look_dst"):
                 send("LOOK_ASK", task_id=task["task_id"], phase=phase, item=task["item_id"],
                      slot=task["source"] if phase == "look_src" else task["destination"])
@@ -379,6 +422,10 @@ def main():
                 # Cannot see the slot: try anyway, the place itself fails if it is taken.
                 if seen in ("EMPTY", "UNREADABLE"):
                     phase, timer = "place", t + nav["act_s"]
+                elif dst_recheck and not rechecked:
+                    # Looks taken: stand still for a full look and read it again before reporting.
+                    rechecked, look_fast = True, False
+                    timer = t + per["look_s"]
                 else:
                     event("DESTINATION_OCCUPIED", task_id=task["task_id"], slot=sid, item_id=holding,
                           observed=seen)
@@ -421,8 +468,12 @@ def main():
             next_read = t + PASSIVE_PERIOD_S
             for s in rack_slots:
                 if t - last_read.get(s["id"], -1e9) >= PASSIVE_REPEAT_S and visible(s, x, y, yaw, SWEEP_ANGLE):
+                    seen = observe(s, objs)
+                    if seen == "EMPTY" and ((passive_occl and hidden_by_carton(s, objs, x, y))
+                                            or (max_slant is not None and slant_deg(s, x, y) > max_slant)):
+                        continue
                     last_read[s["id"]] = t
-                    event("OBSERVATION_RESULT", slot=s["id"], observed=observe(s, objs), source="passive")
+                    event("OBSERVATION_RESULT", slot=s["id"], observed=seen, source="passive")
 
         # ---- motion ----
         # Stepping aside: yielding by stopping alone can lock robots in a cycle (A waits for B,

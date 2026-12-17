@@ -1,0 +1,798 @@
+{
+ "name": "webots_picar",
+ "scenario_sets": {
+  "mixed": {
+   "folder": "logs/supply_holdout_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01
+  },
+  "hidden": {
+   "folder": "logs/supply_holdout_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  }
+ },
+ "models": {
+  "supply_cem": "models/assign_weights_fault_large_cem_r0.json"
+ },
+ "profiles": {
+  "test2": {
+   "days": [
+    "2023-09-01",
+    "2023-09-29"
+   ]
+  },
+  "smoke": {
+   "days": [
+    "2023-09-01"
+   ]
+  }
+ },
+ "notes": [
+  "Webots check of the LiteSim PiCar speed-ratio fleet (experiments/supply_picar_ratio_orig_study.json), original physics only.",
+  "Mixed: B2 1.143 / 4WD 0.8 / VAC 0.183 m/s (robot i gets fleet[i % 3]), dispatch_speed_aware. Uniform: the same variants without fleet (all 0.8 m/s).",
+  "Methods: team default WES (T), paper CEM (A, no features), Hungarian best (B: passive reads + dynamic cross-dock + look_skip confirmed_lane). 8 and 14 robots, mixed and hidden errors.",
+  "Days fixed before any Webots result: first and 14th of the 25 reserved test days (2023-09-01, 2023-09-29). Frozen methods, nothing tuned.",
+  "Webots needs protos/SimpleBot.proto maxVelocity 36 rad/s (1.19 m/s) for B2 1.143 m/s."
+ ],
+ "variants": [
+  {
+   "name": "wp_mix_r8_mixed_team",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r8_mixed_team",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r8_mixed_cem",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "cem",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_mix_r8_mixed_best_H",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r8_mixed_best_H",
+   "set": "mixed",
+   "robots": 8,
+   "error": "mixed",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r8_hidden_team",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r8_hidden_team",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r8_hidden_cem",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "cem",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_mix_r8_hidden_best_H",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r8_hidden_best_H",
+   "set": "hidden",
+   "robots": 8,
+   "error": "hidden",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r14_mixed_team",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r14_mixed_team",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r14_mixed_cem",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "cem",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_mix_r14_mixed_best_H",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r14_mixed_best_H",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r14_hidden_team",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r14_hidden_team",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "team",
+   "baseline": "T",
+   "phys": "orig",
+   "policies": [
+    "team"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wp_mix_r14_hidden_cem",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "cem",
+   "baseline": "A",
+   "phys": "orig",
+   "policies": [
+    "supply_cem"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {},
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": false,
+    "dynamic_cross_dock_transit": false,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_mix_r14_hidden_best_H",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wp_uni_r14_hidden_best_H",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane"
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": false
+   }
+  }
+ ]
+}

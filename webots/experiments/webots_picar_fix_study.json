@@ -1,0 +1,200 @@
+{
+ "name": "webots_picar_fix_study",
+ "scenario_sets": {
+  "mixed": {
+   "folder": "logs/supply_holdout_lrg_mixed",
+   "level": 0.065,
+   "mix": "mixed",
+   "slip_p": 0.01
+  },
+  "hidden": {
+   "folder": "logs/supply_holdout_lrg_hidden",
+   "level": 0.2,
+   "mix": "hidden",
+   "slip_p": 0.01
+  }
+ },
+ "models": {
+  "supply_cem": "models/assign_weights_fault_large_cem_r0.json"
+ },
+ "profiles": {
+  "test2": {
+   "days": [
+    "2023-09-01",
+    "2023-09-29"
+   ]
+  },
+  "smoke": {
+   "days": [
+    "2023-09-01"
+   ]
+  }
+ },
+ "notes": "Rerun of the 14-robot best_H cells of webots_picar_study with sim.passive_occlusion (Webots agent: a passive read hidden by another carton is not reported as EMPTY). Evaluation only; same days, same settings otherwise. Reason: 87-135 false EMPTY passive reads per run at slots 38/01 (rack ends) in the first study.",
+ "variants": [
+  {
+   "name": "wpfix_mix_r14_mixed_best_H",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane",
+    "passive_occlusion": true
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wpfix_uni_r14_mixed_best_H",
+   "set": "mixed",
+   "robots": 14,
+   "error": "mixed",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane",
+    "passive_occlusion": true
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": false
+   }
+  },
+  {
+   "name": "wpfix_mix_r14_hidden_best_H",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane",
+    "passive_occlusion": true
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": true
+   },
+   "fleet": [
+    {
+     "type": "B2",
+     "speed_mps": 1.143
+    },
+    {
+     "type": "4WD",
+     "speed_mps": 0.8
+    },
+    {
+     "type": "VAC",
+     "speed_mps": 0.183
+    }
+   ]
+  },
+  {
+   "name": "wpfix_uni_r14_hidden_best_H",
+   "set": "hidden",
+   "robots": 14,
+   "error": "hidden",
+   "mode": "best_H",
+   "baseline": "B",
+   "phys": "orig",
+   "policies": [
+    "supply_H"
+   ],
+   "verify_deadline_s": 600,
+   "sim": {
+    "passive": "report",
+    "look_skip": "confirmed_lane",
+    "passive_occlusion": true
+   },
+   "wms": {
+    "cross_dock": false,
+    "cooperative_replan": false,
+    "recovery_cross_dock": false,
+    "demand_putaway": false,
+    "dynamic_cross_dock": true,
+    "dynamic_cross_dock_transit": true,
+    "demand_slotting": false,
+    "demand_inbound": false,
+    "demand_inbound_ready": false,
+    "passive_skip_reserved": true,
+    "dynamic_cross_dock_buffer": true,
+    "dynamic_risk_cost": true,
+    "dynamic_putaway_credit": true,
+    "dispatch_speed_aware": false
+   }
+  }
+ ]
+}

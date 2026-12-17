@@ -6,11 +6,12 @@
 Every variant of the design (keys: set, robots, baseline A/B, sim, wms, belt, outbound) becomes one Webots run per
 day: the scenario of the set (<folder>/train/<day>_s42_l<level>.json) with
   robots[:robots], seed 0 (bound_study's env seed), the wms keys, belt / outbound overrides (physics),
-  sim.passive "report" -> passive_reads, sim.look_skip / look_skip_s / onsite_scan -> the same scenario keys,
-  run_name = the variant name.
+  sim.passive "report" -> passive_reads, sim.look_skip / look_skip_s / onsite_scan / passive_occlusion / passive_empty_max_slant_deg / dst_recheck (Webots only:
+  a passive read hidden by another carton is not reported as EMPTY) -> the same scenario keys,
+  run_name = the variant name, fleet (robot i gets fleet[i % len], e.g. its speed_mps) as in bound_study.
 Its world is rebuilt with gen_world.py --config <scenario> --transports <robots> into worlds/_sup_<key>.wbt (robots
 and initial stock checked against the scenario). Scheduler: WES_SCHEDULER=sched_supply_webots, SUPPLY_POLICY=A|B
-(A: ASSIGN_WEIGHTS = the design's supply_cem model), VERIFY_POLICY=event, enforced 600 s verify deadline.
+(A: ASSIGN_WEIGHTS = the design's supply_cem model; T: team default WES), VERIFY_POLICY=event, enforced 600 s verify deadline.
 A run whose folder already has summary.json is skipped (resume). Ledger: results/webots_supply_manifest.json.
 Overwrites the tracked scenario.json and worlds/warehouse.wbt while building worlds and restores them.
 """
@@ -35,7 +36,8 @@ OPTS = ["--batch", "--mode=fast", "--minimize", "--no-rendering", "--stdout", "-
 TRACKED = ("scenario.json", "worlds/warehouse.wbt")
 CODE = ("lib/wms.py", "lib/wes_runner.py", "lib/sched_supply.py", "lib/sched_supply_webots.py", "lib/look_rule.py",
         "lib/supply_costs.py", "lib/crossdock_transfer.py", "controllers/agent/agent.py",
-        "controllers/supervisor/supervisor.py", "tools/gen_world.py")
+        "controllers/supervisor/supervisor.py", "tools/gen_world.py", "lib/sched_standin.py", "lib/sched_verify.py",
+        "protos/SimpleBot.proto")
 
 
 def sha(p):
@@ -54,7 +56,11 @@ def restore(saved):
 
 def scenario(src_cfg, v, seconds):
     sim = v.get("sim", {})
-    cfg = {**src_cfg, "robots": src_cfg["robots"][:v["robots"]], "seed": 0,
+    robots = [dict(r) for r in src_cfg["robots"][:v["robots"]]]
+    for i, r in enumerate(robots):           # mixed fleet, as bound_study: robot i gets fleet[i % len(fleet)]
+        if v.get("fleet"):
+            r.update(v["fleet"][i % len(v["fleet"])])
+    cfg = {**src_cfg, "robots": robots, "seed": 0,
            "run_name": v["name"] + ("" if seconds == 3600 else f"_t{seconds:g}"),
            "episode": {**src_cfg["episode"], "duration_s": seconds}}
     if "belt" in v:
@@ -62,11 +68,12 @@ def scenario(src_cfg, v, seconds):
     if "outbound" in v:
         cfg["outbound"] = {**src_cfg["outbound"], **v["outbound"]}
     cfg.update(v.get("wms", {}))
-    unknown = set(sim) - {"passive", "look_skip", "look_skip_s", "onsite_scan"}
+    unknown = set(sim) - {"passive", "look_skip", "look_skip_s", "onsite_scan", "passive_occlusion",
+                        "passive_empty_max_slant_deg", "dst_recheck"}
     if unknown or sim.get("passive") not in (None, "report"):
         raise SystemExit(f"{v['name']}: sim options {sim} not supported in Webots")
     cfg["passive_reads"] = sim.get("passive") == "report"
-    for k in ("look_skip", "look_skip_s", "onsite_scan"):
+    for k in ("look_skip", "look_skip_s", "onsite_scan", "passive_occlusion", "passive_empty_max_slant_deg", "dst_recheck"):
         if k in sim:
             cfg[k] = sim[k]
     return cfg
